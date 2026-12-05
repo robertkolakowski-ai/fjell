@@ -95,8 +95,14 @@ export function conditionsError(rows: readonly ConditionRow[]): BridgeError | nu
 /** Stabil nøkkel for «har vilkårene endret seg siden forhåndsvisningen». */
 export const conditionsKey = (rows: readonly ConditionRow[]): string => JSON.stringify(conditionsOf(rows));
 
-/** Ett vilkår som tekst fra i18n. `bytes` formaterer størrelser i gjeldende språk. */
-export function describeCondition(c: Condition, t: TFunction, bytes: (n: number) => string): string {
+/** Ett vilkår som tekst fra i18n. `bytes` formaterer størrelser i gjeldende språk.
+ *  `albums` (valgfritt, album-id -> navn): «i album» viser navn når det finnes; ukjent/antall vises som id. */
+export function describeCondition(
+  c: Condition,
+  t: TFunction,
+  bytes: (n: number) => string,
+  albums?: ReadonlyMap<number, string>,
+): string {
   switch (c.kind) {
     case "is_screenshot": return t("rules.cond.screenshot");
     case "is_blurry": return t("rules.cond.blurry");
@@ -104,15 +110,23 @@ export function describeCondition(c: Condition, t: TFunction, bytes: (n: number)
     case "older_than_days": return t("rules.cond.older_than", { days: c.value });
     case "larger_than_bytes": return t("rules.cond.larger_than", { size: bytes(c.value) });
     case "smaller_than_bytes": return t("rules.cond.smaller_than", { size: bytes(c.value) });
-    case "in_album": return t("rules.cond.in_album", { name: String(c.value) });
+    case "in_album": {
+      const name = albums?.get(c.value);
+      return name !== undefined ? t("rules.cond.in_album.named", { name }) : t("rules.cond.in_album", { name: String(c.value) });
+    }
     case "in_folder": return t("rules.cond.in_folder", { name: c.value });
     case "mime": return t("rules.cond.mime", { type: c.value });
   }
 }
 
 /** Hele regelen som én lesbar setning. */
-export function describeRule(conditions: readonly Condition[], t: TFunction, bytes: (n: number) => string): string {
-  return t("rules.sentence", { conditions: conditions.map((c) => describeCondition(c, t, bytes)).join("; ") });
+export function describeRule(
+  conditions: readonly Condition[],
+  t: TFunction,
+  bytes: (n: number) => string,
+  albums?: ReadonlyMap<number, string>,
+): string {
+  return t("rules.sentence", { conditions: conditions.map((c) => describeCondition(c, t, bytes, albums)).join("; ") });
 }
 
 export const kindLabelKey = (k: ConditionKind): MessageKey => `rules.kind.${k}` as MessageKey;

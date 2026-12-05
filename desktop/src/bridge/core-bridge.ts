@@ -3,7 +3,7 @@ import type {
   AppSettings, AppState, CardPage, Decision, EmptyResult, KindCode, LibraryRoot, PermanentAck, RestoreResult, Thumbnail, TrashedItem, UpdateCheck,
 } from "./types";
 import type {
-  Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
+  Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
 } from "./types-v1";
 import type {
   Backup, DiagReport, RebuildResult, IndexingSettings, IndexingStatus, IntegrityCode, RestoreReport,
@@ -101,6 +101,10 @@ export interface CoreBridge {
   /** Mykt: regelen skjules og kan hentes tilbake med `restoreRule`. */
   deleteRule(id: number): Promise<void>;
   restoreRule(id: number): Promise<void>;
+
+  /** Albumnavn til regelvillkoren «i album». Avvises med `unsupported` der skallet/kjernen ikke har
+   *  albumliste ennå: UI viser da generisk tekst (ingen feil, ingen «dømming»). */
+  listAlbums(): Promise<Album[]>;
 
   /** Personer (tom liste når ansiktsindeksen er av). */
   listPeople(): Promise<Person[]>;

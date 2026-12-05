@@ -26,7 +26,7 @@ describe("identisk grensesnitt", () => {
       "listRules", "mergePeople", "namePerson", "previewRule", "protect", "protectPerson", "restoreRule", "saveRule", "setFaceIndex",
       "setSuggestionSettings", "toggleRule", "unmergePerson", "wipeFaceIndex",
       // Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md)
-      "cancelIndexing", "checkIntegrity", "createBackup", "exportDiagnostics", "getIndexingSettings", "getIndexingStatus", "listBackups",
+      "cancelIndexing", "checkIntegrity", "createBackup", "exportDiagnostics", "getIndexingSettings", "getIndexingStatus", "listAlbums", "listBackups",
       "pauseIndexing", "previewDiagnostics", "rebuildIndex", "restoreBackup", "resumeIndexing", "setIndexingSettings", "undoRestoreBackup",
     ].sort();
     expect(names(new TauriBridge())).toEqual(pub);
@@ -339,5 +339,16 @@ describe("MockBridge: oppdatering", () => {
     expect(await b.getAutoUpdate()).toBe(false);
     expect(await b.setAutoUpdate(true)).toBe(true);
     expect(await b.getAutoUpdate()).toBe(true);
+  });
+});
+
+describe("listAlbums", () => {
+  it("MockBridge returnerer album med id og navn, sortert etter id", async () => {
+    const albums = await new MockBridge().listAlbums();
+    expect(albums).toEqual([{ id: 1, name: "Skjermbilder" }, { id: 2, name: "Ferie" }]);
+    expect([...albums].map((a) => a.id)).toEqual([...albums].map((a) => a.id).sort((a, b) => a - b));
+  });
+  it("TauriBridge: unsupported-feil med list_albums-detail (Rust-kjernen har ennå ingen kommando)", async () => {
+    await expect(new TauriBridge(vi.fn()).listAlbums()).rejects.toMatchObject({ code: "unsupported", detail: "list_albums" });
   });
 });

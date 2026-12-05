@@ -224,6 +224,16 @@ export interface MessageParams {
   "home.folder.browse.picked": { path: string | number };
   "home.folder.current": { path: string | number };
   "home.folder.none": Record<never, never>;
+  "home.roots.title": Record<never, never>;
+  "home.roots.add": Record<never, never>;
+  "home.roots.primary": Record<never, never>;
+  "home.roots.cloud_sync": Record<never, never>;
+  "home.roots.remove": Record<never, never>;
+  "home.roots.error.not_a_folder": { path: string | number };
+  "home.roots.confirm.title": Record<never, never>;
+  "home.roots.confirm.body": { path: string | number };
+  "home.roots.confirm.keep": Record<never, never>;
+  "home.roots.confirm.go": Record<never, never>;
   "home.idle.body": Record<never, never>;
   "home.scan.start": Record<never, never>;
   "home.scan.paused": Record<never, never>;
@@ -389,6 +399,7 @@ export interface MessageParams {
   "rules.cond.larger_than": { size: string | number };
   "rules.cond.smaller_than": { size: string | number };
   "rules.cond.in_album": { name: string | number };
+  "rules.cond.in_album.named": { name: string | number };
   "rules.cond.in_folder": { name: string | number };
   "rules.cond.mime": { type: string | number };
   "rules.error.empty": Record<never, never>;
@@ -573,6 +584,7 @@ export interface MessageParams {
   "rules.value.size": Record<never, never>;
   "rules.value.unit": Record<never, never>;
   "rules.value.album": Record<never, never>;
+  "rules.value.album.select": Record<never, never>;
   "rules.value.folder": Record<never, never>;
   "rules.value.mime": Record<never, never>;
   "rules.unit.kb": Record<never, never>;
@@ -822,6 +834,12 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "home.folder.add",
   "home.folder.submit",
   "home.folder.browse",
+  "home.roots.add",
+  "home.roots.primary",
+  "home.roots.cloud_sync",
+  "home.roots.remove",
+  "home.roots.confirm.keep",
+  "home.roots.confirm.go",
   "home.scan.start",
   "home.scan.resume",
   "home.scan.controls",
@@ -916,6 +934,7 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "rules.value.size",
   "rules.value.unit",
   "rules.value.album",
+  "rules.value.album.select",
   "rules.value.folder",
   "rules.unit.kb",
   "rules.unit.mb",

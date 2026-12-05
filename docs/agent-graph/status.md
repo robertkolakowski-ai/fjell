@@ -1,0 +1,20 @@
+# Statuslogg — agentgrafen (Fjell)
+
+Eier: **O** (orkestrator). Opdateres ved hver fase-avslutning. Formatet har **ingen «stopp»-status**:
+hver linje har alltid en handling eller en default-valg. Referanser: `docs/FULLVERDIG-PLAN.md`,
+`docs/agent-graph/AGENT-GRAF.md`.
+
+## Runde 1 — 2026-12-05 (kjøring startet)
+
+| Fase | Status | Gjenstår / handling | Eier |
+|---|---|---|---|
+| N0 Konsolidering | **Gjennomført** | LICENSE (MIT), statuslogg, beslutningslogg, ikke-kommersiell dokumentlinje i README/VEIKART/RELEASE; CHANGELOG-innslag | O, Doc |
+| N1 Windows-verifisering | **Queuet** | Krever Windows-maskin (referansemaskin eies av eier) — kjøres når maskin er tilgjengelig; gates G1 | W, T |
+| N2 Sikkerhet & robusthet | **Queuet (Rust)** | Red team-funn og ytelse på store biblioteker er Rust-kjernarbeid; **verktøykassen mangler i dette miljøet** (ingen rustc/cargo, krates.io sperret). Kode skrives kun når CI-kjørbar; queuet med plan-default | S, K |
+| N3 AI-kvalitet | **Delvis startet** | Ekte kalibreringskorpus (eier bringer bilder); modellintegrasjon vei A (tract/YuNet/SFace) — manifest og TS-side på vei, Rust-delen queuet | C, M |
+| N4 V1-fullføring & UI | **Gjennomført (del 1)** | Multi-roots UI **gjennomført**: roots-strip med primær/cloudSync-badges + fjern-bekreftelse i Home.svelte; `listAlbums` i bridge-laget (Mock fullverdig, TauriBridge `unsupported`-safe-default); albumnavn i regeleditor + regelliste; 483 tests / svelte-check 0 / WCAG AA green. Rust-delen av kjernen (`list_albums`-kommando) er queuet med plan-default | U, T |
+| N5 Fullstendig UX & dokumentasjon | **Delvis startet** | Visuelle baselines, polish-backlog (Q), SECURITY.md, BETA.md-struktur | D, B, Doc |
+| N6 Distribusjon | **Delvis startet** | SignPath-trinn i beta.yml (av som standard, Plan-default), OPPDATERING.md oppdatert | R |
+
+**Milepæl:** Alt som kan kjøres og verifiseres i dette miljøet er green; alt som kreves av eksterne ressurser
+(Windows-maskin, ekte fotokorpus, SignPath-søknad) er queuet med plan-default og merkes tydelig i DoD.

@@ -25,7 +25,7 @@ export type AddFolderResult = { ok: true; path: string } | { ok: false; error: B
  */
 export async function addFolder(b: CoreBridge, raw: string, scan = true): Promise<AddFolderResult> {
   const path = raw.trim();
-  if (path === "") return { ok: false, error: { code: "not_a_folder", detail: "" } };
+  if (path === "") return { ok: false, error: { code: "not_a_folder", detail: path } };
   try {
     await b.setLibrary(path);
   } catch (e) {
@@ -39,6 +39,32 @@ export async function addFolder(b: CoreBridge, raw: string, scan = true): Promis
     }
   }
   return { ok: true, path };
+}
+
+export type AddRootResult = { ok: true; roots: import("../bridge/types").LibraryRoot[] } | { ok: false; error: BridgeError };
+
+/** Legger til en mappe **uten** å erstatte den primære (`addLibraryRoot`). Avvises med `root_overlap`,
+ *  `root_has_quarantine` og `not_a_folder` (samme reglene som skallet). Ingen filer røres. */
+export async function addRoot(b: CoreBridge, raw: string): Promise<AddRootResult> {
+  const path = raw.trim();
+  if (path === "") return { ok: false, error: { code: "not_a_folder", detail: path } };
+  try {
+    const roots = await b.addLibraryRoot(path);
+    return { ok: true, roots };
+  } catch (e) {
+    return { ok: false, error: e as BridgeError };
+  }
+}
+
+/** Fjerner en mappe (`key` fra `LibraryRoot`). Primær mappen kan ikke fjernes (`root_is_primary`);
+ *  en mappe med papirkurv må tømmes eller gjenopprettes først (`root_has_trash`). Ingen filer røres. */
+export async function removeRoot(b: CoreBridge, key: number): Promise<AddRootResult> {
+  try {
+    const roots = await b.removeLibraryRoot(key);
+    return { ok: true, roots };
+  } catch (e) {
+    return { ok: false, error: e as BridgeError };
+  }
 }
 
 export type BrowseResult = { kind: "picked"; path: string } | { kind: "cancelled" } | { kind: "failed" };
