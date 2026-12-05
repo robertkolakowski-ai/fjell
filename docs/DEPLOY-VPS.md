@@ -1,9 +1,23 @@
 # VPS — hvordan du kan bruke serveren din
 
-**Enkleste vei:** kjør `bash scripts/vps-setup.sh` på VPS-en (som root). Det installerer
-Rust + just, kloner repoet, kjører hele kjernen-sjekken (`just check`), i18n,
-frontend-sjekk og bygget av statisk demo. Se `scripts/vps-setup.sh` for detaljene.
-Det er idempotent — kjør den flere ganger uten bivirkninger.
+**Enkleste vei:** kjør dette på VPS-en (som root) — det laster skriptet direkte
+fra GitHub `main` og kjører det, **uten å trenge lokal klon**:
+
+```sh
+sudo curl -fsSL -o /tmp/vps-setup.sh https://raw.githubusercontent.com/robertkolakowski-ai/fjell/main/scripts/vps-setup.sh && sudo bash /tmp/vps-setup.sh
+```
+
+Eller, direkte i ett steg:
+
+```sh
+sudo bash -c 'curl -fsSL https://raw.githubusercontent.com/robertkolakowski-ai/fjell/main/scripts/vps-setup.sh | bash'
+```
+
+Samme skrift som `scripts/vps-setup.sh` i repoet: det installerer Rust + just,
+kloner repoet, kjører hele kjernen-sjekken (`just check`), i18n, frontend-sjekk
+og bygget av statisk demo. Det er idempotent — kjør den flere ganger uten
+bivirkninger. Hvis du allerede har repoet klonet, kan du også bare
+`git pull && sudo bash scripts/vps-setup.sh`.
 
 Fjell er en **lokal desktop-app**: den scanner bildene på maskinen der den kjører,
 sletter ingenting uten bekreftelse, og har ingen backend. En VPS kan derfor **ikke**
