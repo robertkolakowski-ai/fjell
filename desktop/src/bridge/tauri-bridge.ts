@@ -270,7 +270,7 @@ export class TauriBridge implements CoreBridge {
   /** Albumnavn: skallet har ennå ingen `list_albums`-kommando (Rust-side, queuet i statuslogg).
    *  Typed `unsupported` slik UI viser generisk tekst og ingen feil — ingen «dømming». */
   async listAlbums(): Promise<Album[]> {
-    throw { code: "unsupported", detail: "list_albums" };
+    return this.call<Album[]>("list_albums");
   }
   listPeople(): Promise<Person[]> {
     return this.call<Person[]>("list_people");

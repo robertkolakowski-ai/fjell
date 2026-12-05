@@ -46,6 +46,7 @@ mod thumb;
 mod v1;
 
 use crate::core::Core;
+use dto_v1::AlbumDto;
 use dto::{
     parse_consequence, parse_kind, CardPageDto, DecisionDto, EmptyDto, ErrorDto, PermanentAckDto,
     RestoreDto, RootDto, SettingsDto, StateDto, ThumbDto, TrashSummaryDto, TrashedDto,
@@ -261,6 +262,11 @@ impl Shell {
     /// Bibliotekets røtter med tall (antall/størrelse fra indeksen) og om mappen er tilgjengelig.
     pub fn list_library_roots(&self) -> Result<Vec<RootDto>, ErrorDto> {
         Ok(self.core()?.root_stats())
+    }
+
+    /// Alle album i biblioteket (sortert etter id). Ingen bildefiler åpnes.
+    pub fn list_albums(&self) -> Result<Vec<AlbumDto>, ErrorDto> {
+        Ok(self.core()?.list_albums())
     }
 
     /// Legger en mappe til i biblioteket. Avvises hvis den ikke er en mappe (`not_a_folder`),

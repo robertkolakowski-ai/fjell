@@ -43,6 +43,14 @@ impl From<ReasonDetail> for DetailDto {
     }
 }
 
+/// Én album i biblioteket. `id` er stabil og brukes i regelvillkoren «i album».
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct AlbumDto {
+    pub id: u64,
+    pub name: String,
+}
+
 /// Omfang for en beskyttelse: `scope` er `asset|folder|album|person`, `target` er id eller mappeprefiks.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]

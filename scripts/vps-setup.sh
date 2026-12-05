@@ -19,7 +19,9 @@ die()  { echo "FEIL: $*" >&2; exit 1; }
 command -v root >/dev/null 2>&1 || true
 [[ $(id -u) == 0 ]] || die "Kjør som root: sudo bash scripts/vps-setup.sh"
 
-# 1. Rust toolchain (stable) —den eneste installasjon som kreves for Rust-kjernen.
+# 1. Rust toolchain (stable). `minimal`-profilen gir rustc + cargo, men IKKE
+#    rustfmt/clippy — og `just check` kjører `cargo fmt --check` + `cargo clippy`.
+#    Komponentene legges til ubetinget (idempotent, også når rustup allerede er installert).
 if ! command -v cargo >/dev/null 2>&1; then
   log "Installerer Rust (rustup, stable)…"
   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --default-toolchain stable --profile minimal
@@ -28,6 +30,10 @@ if ! command -v cargo >/dev/null 2>&1; then
 else
   log "Rust allerede installert: $(cargo --version)"
 fi
+
+log "Sikter rustfmt + clippy (del av just check)…"
+rustup component add rustfmt clippy
+cargo fmt --version && cargo clippy --version
 
 # 2. just — oppskriftsverktøyet som CI og dokumentasjon bruker.
 if ! command -v just >/dev/null 2>&1; then
