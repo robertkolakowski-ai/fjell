@@ -19,6 +19,7 @@
 pub mod backup;
 mod config;
 mod core;
+mod models;
 pub mod diag;
 pub mod dto;
 pub mod dto_robust;

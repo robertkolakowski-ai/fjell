@@ -120,7 +120,16 @@ impl Core {
             .iter()
             .map(|r| (r.key, Core::root_cloud(r)))
             .collect();
-        let fjell = Arc::new(Fjell::new(store, source.clone(), clock));
+        // Vei A: last ansikts/øye-modeller fra `<data_dir>/models/`. Ingen modell =>
+        // Null-analysatorer (Unavailable, aldri falske «ingen funn»). Se `models`-modulen.
+        let analyzers = crate::models::load_analyzers(db.parent().unwrap_or(db));
+        let fjell = Arc::new(Fjell::with_analyzers(
+            store,
+            source.clone(),
+            clock,
+            analyzers.eye,
+            analyzers.face,
+        ));
         crate::indexing::wire_default_platform(&fjell);
         let core = Core {
             fjell,

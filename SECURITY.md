@@ -8,6 +8,10 @@ Fjell er en ikke-kommersiell, gratis app som opererer direkte på biblioteket di
 - **Originalfiler endres aldri.** De flyttes til en karantene som bare forlates ved «Tøm» med bekreftelse.
 - **Ingen nettverk i analysen.** Bilder, stier og metadata forlater aldri maskinen. Den eneste nettverkskallen
   er oppdateringssjekken, som er brukerstyrt og av som standard.
+- **Modeller lastes og kjøres lokalt.** Ansikts/øye-modeller (vei A, tract) lastes fra `<app-data>/models/`,
+  verifiseres med BLAKE3-hash og lisenssjekk før noe kjøres, og ingen nettverkkall skjer ved lastning.
+  Når ingen modell finnes, svarer analysen «ikke analysert» (Unavailable) — **aldri falske «ingen funn»**
+  (safe default, se `docs/v1/MODELLER.md`).
 
 ## Sjekkliste for bidragsytere
 

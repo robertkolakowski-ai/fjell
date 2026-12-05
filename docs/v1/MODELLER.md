@@ -43,13 +43,14 @@ Modellen må levere dette; en ekte modell pakkes (grafetterbehandling i ONNX ell
 }
 ```
 
-### Hva mangler (ikke gjort)
+### Hva mangler (ikkje gjort)
 
-- Ingen ONNX-runtime (`ort` eller `tract`) er lagt inn i arbeidsområdet (kjøremotorene er vurdert i avsnitt 7.3; valget er eiers). `ort` bruker dessuten en innebygd native bibliotek-binær (ONNX Runtime), som må vurderes mot offline-krav, lisens og installasjonsstørrelse; `tract` er ren Rust og antakelig enklere å revidere, men ikke alle operatorer støttes. Må avgjøres og verifiseres av eier/integratør.
-- Ingen ekte modell, ingen kalibrerte terskler, ingen måling av ytelse. Tersklene i testene er illustrasjoner.
-- Per-modell-etterbehandling (ankere, NMS, ansiktsjustering før embedding) er ikke skrevet: avhenger av valgt modell.
-- Ingen integrasjon: `fjell-core`, `fjell-ffi` og skallet injiserer ennå bare `NullEyeAnalyzer`/`NullFaceAnalyzer`. Å koble inn `Model*Analyzer` hører til integrasjonsfasen. Her trengs også en installasjonsløype for modellmappen.
-- `cargo deny check` er ikke kjørt (ikke installert her).
+- **Kjøremotor:** `tract` (ren Rust) er lagt inn bak feature `onnx` i `fjell-models` (`tract-onnx`/`tract-ndarray` 0.23). `OnnxFactory` laster ONNX via `parse_into_plan` + `into_optimized` + `SimplePlan::for_plan`; `TractSession::run` konverterer flat `Tensor` ↔ `ndarray` ↔ `TValue`. Ikke kompilert ennå — må `cargo check --features onnx` på VPS.
+- **Integrasjon:** skallet (`shell/src/models.rs`) laster modeller fra `<app-data>/models/` med **safe default**: ingen modell ⇒ `NullEyeAnalyzer`/`NullFaceAnalyzer` (Unavailable, aldri falske «ingen funn»). Ansiktsmodell (SFace) er obligatorisk, øyemodell valgfri.
+- **Per-modell-etterbehandling** (YuNet-dekoding: ankere, NMS, justering før embedding; SFace-justering) er ikke skrevet.
+- **Manifest med hashene** (§7.1) er ikke lagt inn som filer i `models/` — bare formaten støttes (`ModelManifest`, BLAKE3, lisenssjekk, 40 MiB).
+- **`cargo deny check`** ikke kjørt (ingen verktøykasse i sandkassen); config ikke skrevet.
+- Ingen ekte modell-filer, ingen kalibrerte terskler, ingen måling av ytelse. Tersklene i testene er illustrasjoner.
 
 ## 3. Kandidater
 
@@ -209,4 +210,4 @@ Robert valgte **vei A: `tract` + SFace fp32**. Dette er det som er avgjort og de
 - Treningsdatavilkår for YuNet og SFace (juridisk vurdering).
 - Kalibrering og terskler.
 
-**Ikke gjort i denne endringen:** `tract` er ikke lagt inn som avhengighet, og ingen modell er sjekket inn eller koblet til. Det gjenstår (se 7.6, punkt 1): legge `tract-onnx` bak feature `onnx` i `fjell-models`, `cargo deny`, `--locked` og `just third-party`; skrive YuNet-dekoding og SFace-justering; manifest med hashene i 7.1; måling på Windows. Modellen kopieres ikke inn i repoet før den siste lisens- og treningsdatavurderingen er gjort.
+**Gjenstår:** shell-wiring er levert (`shell/src/models.rs` med safe default); YuNet-dekoding + SFace-justering, manifest-filer med hashene i 7.1, `cargo deny`, `--locked` og `just third-party` (alle på VPS); måling på Windows. Modellen kopieres ikke inn i repoet før den siste lisens- og treningsdatavurderingen er gjort.
