@@ -2,18 +2,19 @@
      med Pause/Fortsett/Avbryt, «Legg til mappe», papirkurvlenke, utløpt-banner. Tilstand i homeState.ts, effekter i homeFlow.ts.
      Ringen har alltid tekstekvivalent. -->
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy, onMount, tick } from "svelte";
   import type { CoreBridge } from "../bridge/core-bridge";
-  import { KIND_CODES, type BridgeError, type KindCode } from "../bridge/types";
+  import { KIND_CODES, type BridgeError, type KindCode, type LibraryRoot } from "../bridge/types";
   import { useBridge } from "../context";
-  import { Banner, Button, Card, CloudWarning, LiveRegion, PageHeader, Ring, StatTile } from "../lib";
+  import { Badge, Banner, Button, Card, CloudWarning, LiveRegion, PageHeader, Ring, StatTile } from "../lib";
   import { fmt, tr } from "../lib/i18n";
   import { formatHash, navigate } from "../router";
   import { pendingUpdate } from "./updateFlow";
   import DashboardPanel from "./DashboardPanel.svelte";
   import FolderDialog from "./FolderDialog.svelte";
   import IndexingStatus from "./IndexingStatus.svelte";
-  import { addFolder, controlScan, type ScanNote } from "./homeFlow";
+  import "./sheet.css";
+  import { addFolder, addRoot, controlScan, removeRoot, type ScanNote } from "./homeFlow";
   import { initialHome, kindOf, neverScanned, pendingCount, reduceHome, ringFraction, type HomeEvent, type HomeView } from "./homeState";
 
   interface Props {
@@ -50,6 +51,10 @@
   let library: string | null = $state(null);
   let note: ScanNote = $state(null);
   let folderOpen = $state(false);
+  let rootError: BridgeError | null = $state(null);
+  let removing: LibraryRoot | null = $state(null);
+  let removeBusy = $state(false);
+  let removeDlg: HTMLDialogElement | undefined = $state();
 
   async function control(action: "pause" | "resume" | "cancel" | "start"): Promise<void> {
     note = await controlScan(b, action);
@@ -63,6 +68,38 @@
     await load();
     return true;
   }
+  /** Legg til en mappe **uten** å erstatte primærmappen. Feil (overlapp, karantene) vises, ingen andre endringer. */
+  async function chooseRoot(path: string): Promise<boolean> {
+    const r = await addRoot(b, path);
+    if (!r.ok) {
+      rootError = r.error;
+      return false;
+    }
+    folderOpen = false;
+    rootError = null;
+    await load();
+    return true;
+  }
+  function askRemove(root: LibraryRoot): void {
+    removing = root;
+    rootError = null;
+    void tick().then(() => removeDlg?.showModal());
+  }
+  async function confirmRemove(): Promise<void> {
+    if (!removing) return;
+    removeBusy = true;
+    const key = removing.key;
+    const r = await removeRoot(b, key);
+    removeBusy = false;
+    if (r.ok) {
+      removing = null;
+      removeDlg?.close();
+      await load();
+    } else {
+      rootError = r.error;
+      removeDlg?.close();
+    }
+  }
   function retry(): void {
     send({ type: "retry" });
     void load();
@@ -71,6 +108,8 @@
   onDestroy(() => { gone = true; clearTimeout(timer); });
 
   const summary = $derived(view.kind === "scanning" || view.kind === "ready" || view.kind === "allClean" ? view.summary : null);
+  /** «Legg til mappe»: flermapper → ny rot (addRoot), ellers erstatter primærmappen (addFolder). */
+  const addIsRoot = $derived(summary?.roots != null && summary.roots.length > 1);
 </script>
 
 <section class="home">
@@ -97,10 +136,33 @@
       </Banner>
     {/if}
 
-    <div class="strip folder">
-      <p class="path">{library ? $tr("home.folder.current", { path: library }) : $tr("home.folder.none")}</p>
-      <Button size="sm" onclick={() => (folderOpen = true)}>{$tr("home.folder.add")}</Button>
-    </div>
+    {#if summary.roots && summary.roots.length > 1}
+      <div class="strip roots">
+        <ul class="roots-list" role="list" aria-label={$tr("home.roots.title")}>
+          {#each summary.roots as r (r.key)}
+            <li class="root">
+              <div class="root-info">
+                <p class="path" title={r.path}>{r.path}</p>
+                <div class="tags">
+                  {#if r.primary}<Badge label={$tr("home.roots.primary")} />{/if}
+                  {#if r.cloudSync}<Badge label={$tr("home.roots.cloud_sync")} tone="warn" />{/if}
+                </div>
+              </div>
+              {#if !r.primary}
+                <Button size="sm" onclick={() => askRemove(r)}>{$tr("home.roots.remove")}</Button>
+              {/if}
+            </li>
+          {/each}
+        </ul>
+        <Button size="sm" onclick={() => (folderOpen = true)}>{$tr("home.roots.add")}</Button>
+      </div>
+      {#if rootError}<p role="alert" class="muted">{$tr("home.roots.error.not_a_folder", { path: rootError.detail })}</p>{/if}
+    {:else}
+      <div class="strip folder">
+        <p class="path">{library ? $tr("home.folder.current", { path: library }) : $tr("home.folder.none")}</p>
+        <Button size="sm" onclick={() => (folderOpen = true)}>{$tr("home.folder.add")}</Button>
+      </div>
+    {/if}
 
     {#if view.kind === "scanning" || view.kind === "paused"}
       <div class="strip scan">
@@ -169,7 +231,21 @@
       <div class="dash"><DashboardPanel /></div>
     {/if}
   {/if}
-  <FolderDialog bridge={b} open={folderOpen} onSubmit={chooseFolder} onClose={() => (folderOpen = false)} />
+  <FolderDialog bridge={b} open={folderOpen} onSubmit={addIsRoot ? chooseRoot : chooseFolder} onClose={() => (folderOpen = false)} />
+  <dialog class="sheet confirm" bind:this={removeDlg} aria-labelledby="rm-t" onclose={() => (removing = null)}>
+    <form onsubmit={confirmRemove} novalidate>
+      <div class="sheet-body">
+        <h2 id="rm-t">{$tr("home.roots.confirm.title")}</h2>
+        <p>{$tr("home.roots.confirm.body", { path: removing?.path ?? "" })}</p>
+        <div class="acts-row">
+          <Button onclick={() => removeDlg?.close()}>{$tr("home.roots.confirm.keep")}</Button>
+          <Button variant="danger" disabled={removeBusy} onclick={() => void confirmRemove()}>
+            {$tr("home.roots.confirm.go")}
+          </Button>
+        </div>
+      </div>
+    </form>
+  </dialog>
 </section>
 
 <style>
@@ -182,6 +258,16 @@
   .strip p { margin: 0; }
   .path { flex: 1 1 14rem; min-inline-size: 0; overflow-wrap: anywhere; }
   .folder .path { color: var(--c-text-muted); }
+  /* Flere mapper: hver rot med sti, merke og (for ikke-primære) fjern-knapp. */
+  .roots { gap: var(--space-2) var(--space-3); }
+  .roots-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-1); flex: 1 1 14rem; min-inline-size: 0; }
+  .root { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+  .root-info { flex: 1 1 auto; min-inline-size: 0; display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }
+  .root .path { flex: 1 1 12rem; color: var(--c-text); }
+  .tags { display: inline-flex; gap: var(--space-1); flex-wrap: wrap; }
+  .sheet.confirm { inset-inline: auto; max-inline-size: 28rem; }
+  .sheet.confirm .sheet-body { display: flex; flex-direction: column; gap: var(--space-3); }
+  .acts-row { display: flex; justify-content: flex-end; gap: var(--space-2); margin-block-start: var(--space-2); }
   progress { flex: 1 1 8rem; max-inline-size: 16rem; block-size: var(--space-2); accent-color: var(--c-accent); }
   .ctl { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .dash { margin-block-start: var(--space-4); }

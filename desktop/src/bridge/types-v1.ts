@@ -13,6 +13,12 @@ export interface Scope {
   target: string;
 }
 
+/** Albumnavn til regelvillkoren «i album» (`in_album`). Kjernen sender id; navn hentes via `listAlbums`. */
+export interface Album {
+  id: number;
+  name: string;
+}
+
 export interface Protection {
   scope: Scope;
   createdAt: number;

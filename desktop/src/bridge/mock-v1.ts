@@ -111,6 +111,12 @@ export const MOCK_ALBUMS: Readonly<Record<number, readonly number[]>> = {
   2: [1, 2, 3, 4, 5, 6],
 };
 
+/** Albumnavn i mocken (id -> navn). Brukes av `listAlbums` i MockBridge til «i album {name}». */
+export const MOCK_ALBUM_NAMES: Readonly<Record<number, string>> = {
+  1: "Skjermbilder",
+  2: "Ferie",
+};
+
 const FOLDERS = ["Ferie", "Familie", "Skjermbilder"] as const;
 
 /** Mappe-stien et bilde ligger i (til mappebeskyttelse). */

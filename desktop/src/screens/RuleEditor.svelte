@@ -6,7 +6,7 @@
 <script lang="ts">
   import { tick, untrack } from "svelte";
   import type { CoreBridge } from "../bridge/core-bridge";
-  import type { Rule } from "../bridge/types-v1";
+  import type { Album, Rule } from "../bridge/types-v1";
   import { Banner, Button, LiveRegion } from "../lib";
   import Thumb from "../lib/components/Thumb.svelte";
   import { fmt, tr } from "../lib/i18n";
@@ -33,6 +33,16 @@
   let addBtn: HTMLElement | undefined = $state();
   let list: HTMLElement | undefined = $state();
   let announce = $state("");
+  /** Albumnavn fra `listAlbums`. Utomknullig (skallet har ennå ingen kommando) = tom: «i album» viser tall. */
+  let albums: Album[] = $state([]);
+
+  async function loadAlbums(): Promise<void> {
+    try {
+      albums = await bridge.listAlbums();
+    } catch {
+      albums = [];
+    }
+  }
 
   const fresh = $derived(previewIsFresh(ed));
   const ready = $derived(canSave(ed));
@@ -51,6 +61,7 @@
         nameInput?.focus();
         if (r) void preview();
       });
+      void loadAlbums();
     } else if (!open && dlg.open) dlg.close();
   });
 
@@ -105,7 +116,7 @@
   }
   const valueLabel = (k: ConditionKind): string =>
     k === "older_than_days" ? $tr("rules.value.days")
-    : k === "in_album" ? $tr("rules.value.album")
+    : k === "in_album" ? (albums.length > 0 ? $tr("rules.value.album.select") : $tr("rules.value.album"))
     : k === "in_folder" ? $tr("rules.value.folder")
     : k === "mime" ? $tr("rules.value.mime")
     : $tr("rules.value.size");
@@ -138,9 +149,18 @@
               {#if kindHasValue(row.kind)}
                 <div class="cell valuecell">
                   <label for={`re-v-${row.key}`}>{valueLabel(row.kind)}</label>
-                  <input id={`re-v-${row.key}`} type="text" value={row.text} autocomplete="off" spellcheck="false"
-                    inputmode={kindIsNumeric(row.kind) ? "decimal" : "text"}
-                    oninput={(e) => setText(row.key, e.currentTarget.value)} />
+                  {#if row.kind === "in_album" && albums.length > 0}
+                    <select id={`re-v-${row.key}`} value={row.text}
+                      onchange={(e) => setText(row.key, e.currentTarget.value)}>
+                      {#each albums as a (a.id)}
+                        <option value={String(a.id)} selected={String(a.id) === row.text}>{a.name}</option>
+                      {/each}
+                    </select>
+                  {:else}
+                    <input id={`re-v-${row.key}`} type="text" value={row.text} autocomplete="off" spellcheck="false"
+                      inputmode={kindIsNumeric(row.kind) ? "decimal" : "text"}
+                      oninput={(e) => setText(row.key, e.currentTarget.value)} />
+                  {/if}
                 </div>
                 {#if row.kind === "larger_than_bytes" || row.kind === "smaller_than_bytes"}
                   <div class="cell unitcell">

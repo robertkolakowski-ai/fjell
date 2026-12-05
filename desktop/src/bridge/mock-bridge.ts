@@ -7,11 +7,11 @@ import {
   type ScanPhase, type Thumbnail, type ThumbErrorCode, type TrashedItem, type UpdateCheck,
 } from "./types";
 import type {
-  Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SensitivityCode, SeriesCompare, SeriesMember,
+  Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SensitivityCode, SeriesCompare, SeriesMember,
   SuggestionSettings, Thresholds,
 } from "./types-v1";
 import {
-  cleanRuleName, folderMatches, MOCK_ALBUMS, MOCK_ASSETS, MOCK_BYTES, monthSeries, normalizeScope, PERSON_NAME_MAX, ruleCandidates, ruleHitBytes,
+  cleanRuleName, folderMatches, MOCK_ALBUMS, MOCK_ALBUM_NAMES, MOCK_ASSETS, MOCK_BYTES, monthSeries, normalizeScope, PERSON_NAME_MAX, ruleCandidates, ruleHitBytes,
   SCOPE_FLAG, previewHasNoMatches, scopeKey, seedPeople, seedRules, thresholdsFor, TOP_FOLDERS, validateConditions, yearMonthOf, type MockPerson, type MockRule,
 } from "./mock-v1";
 import { MockRobust, type MockRobustOptions } from "./mock-robust";
@@ -695,6 +695,12 @@ export class MockBridge implements CoreBridge {
     const r = this.rules.find((x) => x.id === id);
     if (!r) throw err("rule_not_found");
     r.deleted = false;
+  }
+
+  /** Albumnavn til «i album»-villkoren (ren lesing, ingen endring). */
+  async listAlbums(): Promise<Album[]> {
+    await this.wait();
+    return Object.entries(MOCK_ALBUM_NAMES).map(([id, name]) => ({ id: Number(id), name })).sort((a, b) => a.id - b.id);
   }
 
   async listPeople(): Promise<Person[]> {

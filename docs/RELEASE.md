@@ -8,7 +8,7 @@ Status: beslutningsgrunnlag for MVP-PLAN åpne spørsmål 11–13. **Ingenting h
 |---|---|
 | Format | **NSIS per bruker** (`installMode: currentUser`, ingen administrator). MSIX vurderes etter 1.0 (Microsoft Store). |
 | WebView2 | Bootstrapper i installasjonsprogrammet (`embedBootstrapper` i dag). Offline-variant bare for bedrifter/isolerte maskiner. |
-| Signering | **Azure Trusted Signing** (hvis kvalifisert utgiver), ellers OV-sertifikat i skybasert HSM. Usignert bare i intern alfa. |
+| Signering | **SignPath Foundation** (gratis for åpne kildekode-prosjekter; søkes av eier). Betalt alternativer (Azure Trusted Signing, OV/EV-sertifikat) er **utelukket** av kostnadskravet. Usignert bare som plan-fallback med dokumentert SmartScreen-behandlelse. |
 | Oppdatering | Beta-kanalen oppdaterer fra en rullerende GitHub Release («beta»); brukeren trykker selv «Installer og start på nytt» (aldri automatisk installasjon). Se `docs/OPPDATERING.md`. Uten kanal: nytt installasjonsprogram over gammelt. |
 | Versjonering | SemVer `MAJOR.MINOR.PATCH`, én kilde, `0.x` til brukbarhetsmålene i BETA.md er nådd. |
 
@@ -48,20 +48,23 @@ Status: beslutningsgrunnlag for MVP-PLAN åpne spørsmål 11–13. **Ingenting h
 
 ## 4. Kodesignering: alternativer og kostnader
 
-Usignerte installasjonsprogrammer gir SmartScreen-advarsel («Windows beskyttet PC-en din») og noen antivirus-treff. Siden juni 2023 må OV/EV-nøkler ligge på maskinvaresikre moduler (HSM/token), så «PFX-fil i CI» er ikke lenger mulig for nye sertifikater.
+Prosjektet skal **ikke koste noe**, og er ikke-kommersiell — derfor er kun **gratis** signing aktuelle.
+Konsumplaner og sertifikatkjøp er utlukket av rammebetingelsene (se `docs/FULLVERDIG-PLAN.md` §10).
 
-| Alternativ | Veiledende pris | SmartScreen | Praktisk | Merknad |
-|---|---|---|---|---|
-| **Azure Trusted Signing** (Microsoft) | ca. 10 USD/mnd (Basic) | Bygger omdømme raskt; ingen «EV-bonus», men korte sertifikater og tilgjengelig for CI | Bare for organisasjoner/utviklere som oppfyller Microsofts identitetskrav (tilgjengelighet per land må sjekkes; Norge er ikke bekreftet her) | Beste pris/ytelse hvis kvalifisert |
-| **OV-sertifikat** (Sectigo, DigiCert, SSL.com m.fl.) | ca. 200–450 USD/år | Omdømme må bygges opp over tid (uker til måneder) | Lagres på token eller skybasert HSM; CI via leverandørens skysigner | Billigst for vanlig sertifikat |
-| **EV-sertifikat** | ca. 350–700 USD/år | Ingen automatisk umiddelbar SmartScreen-fritak lenger, men sterkere start | Maskinvaretoken eller skysigner | Kun hvis OV gir for treg start |
-| **Skysignering** (SSL.com eSigner, DigiCert KeyLocker, Certum cloud) | ca. 20–100 USD/mnd eller inkludert | som sertifikattypen | Egnet for GitHub Actions | Hemmeligheter i CI (legges i repo-secrets, aldri i repo) |
-| **Microsoft Store (MSIX)** | engangsgebyr ca. 19 USD (privat) / 99 USD (firma) | Microsoft signerer; ingen SmartScreen-advarsel | Krever MSIX og Store-gjennomgang | Se avsnitt 2 om filtilgang |
-| **Usignert** | 0 | Advarsel; noen blokkerer | Bare intern alfa og nærmeste testere med instruks | Ikke til beta ute |
+| Route | Kostnad | Vurdering |
+|---|---|---|
+| **SignPath Foundation** | **$0** | **Primærvalg.** Fri OV-nivå kodesignering for åpne kildekode-prosjekter som oppfyller vilkårene (OSI-lisens uten kommersiell dobbellisens, offentlig repo, vedlikeholdt, CI-bygde utgivelser, MFA, offentlig signeringspolicy). Søknad gjøres av eieren på signpath.org; integration via GitHub Action. Utgivernavn som vises er «SignPath Foundation». |
+| Usignert (plan-fallback) | $0 | SmartScreen-varsel («Windows beskyttet PC-en din») med «Mer info → Utfør likevel». Dokumenteres tydelig i README/installasjonsvei. |
+| Azure Trusted Signing | $9,99/mnd | Utlutet — bryter kostnadskravet. |
+| OV/EV-sertifikat fra CA | $130–400+/år | Utlutet — bryter kostnadskravet. |
+
+Usignerte installasjonsprogrammer gir SmartScreen-advarsel («Windows beskyttet PC-en din») og noen antivirus-treff. Betalte signing-alternativer (Azure Trusted Signing, OV/EV-sertifikat, skysignering, Microsoft Store-gebyr) er **utelukket** av prosjektets kostnads- og ikke-kommersielle rammebetingelser — se `docs/FULLVERDIG-PLAN.md` §10. Valgmulighetene er **SignPath Foundation** (primær, gratis) og **usignert** (plan-fallback, dokumentert).
+
+Microsoft Store (MSIX) er et **valgfritt langtidsalternativ** (gratis signing, men Store-gjennomgang og MSIX-pakke med filtilgang-komplikasjoner for en filflyt-app). Ute av 1.0-plan.
 
 Krav uansett: tidsstempling (RFC 3161), SHA-256, signer **både** installasjonsprogrammet og `fjell.exe`/uninstaller. I Tauri: `bundle.windows.signCommand` eller `certificateThumbprint` + `timestampUrl`. **Tidsstempel-URL er et nettverkskall i byggeprosessen, ikke i appen.**
 
-Åpent spørsmål 11 til produkteier: hvem eier sertifikatet/kontoen, og når (senest før beta). Ikke avklart; CI bygger usignert (`desktop.yml`).
+**Beslutning (2026-12-05):** Signering skjer via **SignPath Foundation** (gratis, icke-kommersiell). Søknaden gjøres av eieren på signpath.org; workflowen (`beta.yml`) har SignPath-trinnet **av som standard** og slås på etter godkjenning. Usignert er plan-fallback med dokumentert SmartScreen-behandlelse i README. Ingen betalte signing-alternativer tas i bruk.
 
 ## 5. Versjonering
 
