@@ -22,6 +22,7 @@
 //!   og (3) legges filen tilbake i karantenen når en gjenoppretting angres (`restage_trashed`).
 
 use crate::dto::{EmptyDto, ErrorDto, PermanentAckDto, RestoreDto, RootDto, TrashedDto};
+use crate::dto_v1::AlbumDto;
 use crate::thumb;
 use fjell_core::api::{Fjell, FjellApi};
 use fjell_core::model::{
@@ -327,6 +328,17 @@ impl Core {
             }
         }
         dtos
+    }
+
+    /// Alle album i biblioteket (sortert etter id). Leser indeksen med egen lesetilkobling;
+    /// ingen bildefiler åpnes. Brukes av regelbyggeren for «i album».
+    pub fn list_albums(&self) -> Vec<AlbumDto> {
+        self.fjell
+            .with_store(|s| s.list_albums())
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(id, name, _shared)| AlbumDto { id, name })
+            .collect()
     }
 
     /// Alle id-er i «Nylig slettet». Leser indeksen med egen lesetilkobling; faller tilbake til

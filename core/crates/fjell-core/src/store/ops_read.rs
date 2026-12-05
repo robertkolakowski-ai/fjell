@@ -104,6 +104,22 @@ impl Store {
         Ok(rows.collect::<Result<_, _>>()?)
     }
 
+    /// Alle album i biblioteket, sortert etter id (stabil rekkefølge for UI).
+    /// `shared` er 1 der albumet er et delt album (plattformflagg fra adapteren).
+    pub fn list_albums(&self) -> Result<Vec<(u64, String, bool)>, StoreError> {
+        let mut st = self
+            .conn
+            .prepare_cached("SELECT id, name, shared FROM album ORDER BY id")?;
+        let rows = st.query_map([], |r| {
+            Ok((
+                r.get::<_, i64>(0)? as u64,
+                r.get(1)?,
+                r.get::<_, i64>(2)? != 0,
+            ))
+        })?;
+        Ok(rows.collect::<Result<_, _>>()?)
+    }
+
     /// (bilde, album-id, albumnavn) for alle album bildene ligger i.
     pub fn albums_for(&self, ids: &[AssetId]) -> Result<Vec<(AssetId, u64, String)>, StoreError> {
         let mut st = self.conn.prepare_cached(

@@ -348,7 +348,10 @@ describe("listAlbums", () => {
     expect(albums).toEqual([{ id: 1, name: "Skjermbilder" }, { id: 2, name: "Ferie" }]);
     expect([...albums].map((a) => a.id)).toEqual([...albums].map((a) => a.id).sort((a, b) => a - b));
   });
-  it("TauriBridge: unsupported-feil med list_albums-detail (Rust-kjernen har ennå ingen kommando)", async () => {
-    await expect(new TauriBridge(vi.fn()).listAlbums()).rejects.toMatchObject({ code: "unsupported", detail: "list_albums" });
+  it("TauriBridge: kaller list_albums-kommandoen (Rust-kjernen leverer album)", async () => {
+    const call = vi.fn().mockResolvedValue([{ id: 1, name: "Skjermbilder" }]);
+    const b = new TauriBridge(call);
+    await expect(b.listAlbums()).resolves.toEqual([{ id: 1, name: "Skjermbilder" }]);
+    expect(call.mock.calls[0][0]).toBe("list_albums");
   });
 });
