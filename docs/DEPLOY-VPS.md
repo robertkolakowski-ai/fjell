@@ -1,5 +1,10 @@
 # VPS — hvordan du kan bruke serveren din
 
+**Enkleste vei:** kjør `bash scripts/vps-setup.sh` på VPS-en (som root). Det installerer
+Rust + just, kloner repoet, kjører hele kjernen-sjekken (`just check`), i18n,
+frontend-sjekk og bygget av statisk demo. Se `scripts/vps-setup.sh` for detaljene.
+Det er idempotent — kjør den flere ganger uten bivirkninger.
+
 Fjell er en **lokal desktop-app**: den scanner bildene på maskinen der den kjører,
 sletter ingenting uten bekreftelse, og har ingen backend. En VPS kan derfor **ikke**
 kjøre appen som en tjeneste — og det er forsikringen om at bildene aldri forlader
