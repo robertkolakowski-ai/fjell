@@ -1,0 +1,19 @@
+{
+  "name": "yunet-2026may",
+  "purpose": "face",
+  "version": "1",
+  "blake3": "226e749f6dba5390a1b1415d8177c54d2d74328824b111cdc4a136416c6de365",
+  "bytes": 229738,
+  "license": "MIT",
+  "source_url": "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2026may.onnx",
+  "file": "face_detection_yunet_2026may.onnx",
+  "input_shape": [1, 3, 0, 0],
+  "output_shape": [0],
+  "embedding_dim": 0,
+  "input_mean": 0.0,
+  "input_std": 1.0,
+  "thresholds": {
+    "face_min_quality": 0.6,
+    "face_min_score": 0.6
+  }
+}

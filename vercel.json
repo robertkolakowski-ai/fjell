@@ -1,0 +1,6 @@
+{
+  "//": "Fjell: statisk frontend-build (Vite/Svelte) til Vercel. Desktop-appen (Tauri/Rust) kjører ikke her —",
+  "//2": "nettleseren kjører hele UI-en med MockBridge (mock-bibliotek). Se docs/DEPLOY-VERCEL.md.",
+  "buildCommand": "npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build",
+  "outputDirectory": "desktop/dist"
+}

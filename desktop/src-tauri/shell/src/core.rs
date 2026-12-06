@@ -22,6 +22,7 @@
 //!   og (3) legges filen tilbake i karantenen når en gjenoppretting angres (`restage_trashed`).
 
 use crate::dto::{EmptyDto, ErrorDto, PermanentAckDto, RestoreDto, RootDto, TrashedDto};
+use crate::dto_v1::AlbumDto;
 use crate::thumb;
 use fjell_core::api::{Fjell, FjellApi};
 use fjell_core::model::{
@@ -119,7 +120,16 @@ impl Core {
             .iter()
             .map(|r| (r.key, Core::root_cloud(r)))
             .collect();
-        let fjell = Arc::new(Fjell::new(store, source.clone(), clock));
+        // Vei A: last ansikts/øye-modeller fra `<data_dir>/models/`. Ingen modell =>
+        // Null-analysatorer (Unavailable, aldri falske «ingen funn»). Se `models`-modulen.
+        let analyzers = crate::models::load_analyzers(db.parent().unwrap_or(db));
+        let fjell = Arc::new(Fjell::with_analyzers(
+            store,
+            source.clone(),
+            clock,
+            analyzers.eye,
+            analyzers.face,
+        ));
         crate::indexing::wire_default_platform(&fjell);
         let core = Core {
             fjell,
@@ -327,6 +337,17 @@ impl Core {
             }
         }
         dtos
+    }
+
+    /// Alle album i biblioteket (sortert etter id). Leser indeksen med egen lesetilkobling;
+    /// ingen bildefiler åpnes. Brukes av regelbyggeren for «i album».
+    pub fn list_albums(&self) -> Vec<AlbumDto> {
+        self.fjell
+            .with_store(|s| s.list_albums())
+            .unwrap_or_default()
+            .into_iter()
+            .map(|(id, name, _shared)| AlbumDto { id, name })
+            .collect()
     }
 
     /// Alle id-er i «Nylig slettet». Leser indeksen med egen lesetilkobling; faller tilbake til

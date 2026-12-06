@@ -3,7 +3,7 @@
 //! Avhenger av: `tauri`, `tauri-plugin-dialog`, `tauri-plugin-process`, `tauri-plugin-updater`, `fjell-shell`.
 //! Grensesnitt: `run()` (kalles fra `main.rs`). Kommandoer: `get_state`, `start_scan`,
 //! `cancel_scan`, `list_cards`, `decide_cards`, `set_keeper`, `undo`, `trash_summary`,
-//! `empty_trash`, `set_library`, `get_library`, `list_library_roots`, `add_library_root`, `remove_library_root`, `pause_scan`, `resume_scan`, `list_trashed`,
+//! `empty_trash`, `set_library`, `get_library`, `list_library_roots`, `list_albums`, `add_library_root`, `remove_library_root`, `pause_scan`, `resume_scan`, `list_trashed`,
 //! `restore_trashed`, `restore_all_trashed`, `get_thumbnail`, `get_settings`, `set_trash_days`, `get_first_run`,
 //! `complete_onboarding`, `get_auto_update`, `set_auto_update`, `get_update_download_url`, `get_language`, `set_language`.
 //! V1 (ingen skjermer bruker dem ennå): `protect`, `list_protections`, `list_rules`, `save_rule`, `preview_rule`,
@@ -29,8 +29,8 @@ use fjell_shell::dto_robust::{
     BackupDto, DiagDto, IndexingSettingsDto, IndexingStatusDto, RestoreReportDto,
 };
 use fjell_shell::dto_v1::{
-    ConditionDto, DashboardDto, PersonDto, ProtectionDto, RuleDraftDto, RuleDto, RulePreviewDto,
-    ScopeDto, SeriesCompareDto, SuggestionSettingsDto, ThresholdsDto,
+    AlbumDto, ConditionDto, DashboardDto, PersonDto, ProtectionDto, RuleDraftDto, RuleDto,
+    RulePreviewDto, ScopeDto, SeriesCompareDto, SuggestionSettingsDto, ThresholdsDto,
 };
 use fjell_shell::{default_recycle_bin, Shell};
 use std::sync::Arc;
@@ -122,6 +122,15 @@ async fn get_library(shell: State<'_, Arc<Shell>>) -> Res<Option<String>> {
 async fn list_library_roots(shell: State<'_, Arc<Shell>>) -> Res<Vec<RootDto>> {
     let sh = shell.inner().clone();
     tauri::async_runtime::spawn_blocking(move || sh.list_library_roots())
+        .await
+        .map_err(|e| ErrorDto::new("internal", e.to_string()))?
+}
+
+/// Alle album i biblioteket (sortert etter id; ingen bildefiler åpnes).
+#[tauri::command]
+async fn list_albums(shell: State<'_, Arc<Shell>>) -> Res<Vec<AlbumDto>> {
+    let sh = shell.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || sh.list_albums())
         .await
         .map_err(|e| ErrorDto::new("internal", e.to_string()))?
 }
@@ -477,6 +486,7 @@ pub fn run() {
             set_library,
             get_library,
             list_library_roots,
+            list_albums,
             add_library_root,
             remove_library_root,
             pause_scan,

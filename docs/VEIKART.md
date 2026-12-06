@@ -37,10 +37,9 @@ Detaljer og åpne spørsmål: `v1/V1-PLAN.md`.
 4. Kjernefunn å avgjøre (se `v1/V1-PLAN.md`, avklaringene og «Åpne funn etter integrasjon»): manuelt valgt keeper vs. øyeanalyse, ny gruppering ved endret sensitivitet, mappebeskyttelse på tegnnivå og Windows-skrivemåte, `older_than_days` 0, overføring av beskyttelse ved flytting, `listAlbums`.
 
 ## Forretningsmodell
-- **Gratis:** skann, eksakte duplikater, manuell kortsortering, månedlig grense
-- **Pro:** ubegrenset opprydding, AI-culling, serier, regler, RAW, Lightroom-eksport
-- **Familie:** deling av regler og beskyttede personer
-- Ingen skremmekampanjer om lagring. Tydelig pris.
+- **Fjell er gratis og ikke-kommersiell** (MIT). Ingen betalingsvegger, betalingsautomasjon, annonser eller telemetri for inntekt. Appen distribueres fritt, og alle funksjoner er tilgjengelige for alle.
+- Inntekt er ikke et mål. Der det finnes alternative businessmodeller (sky-analyse, fotograf-verktøy, mobil), vurderes de kun som frivillige donasjoner/støtte — aldri som en forutsetning for bruk.
+- Ingen skremmekampanjer om lagring. Ingen skjulte kostnader.
 
 ## Suksessmål
 - Tid til første sletting < 2 min

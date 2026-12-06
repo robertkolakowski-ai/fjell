@@ -235,3 +235,26 @@ fn relocate_source_moves_only_the_pointer_and_refuses_an_occupied_path() {
         State::Active
     );
 }
+
+#[test]
+fn list_albums_sorted_by_id_with_shared_flag() {
+    let s = Store::open_in_memory().unwrap();
+    // To album, et med shared=1, insertet i颠倒 rekkefølge for å kjenne sortering.
+    s.conn()
+        .execute(
+            "INSERT INTO album(id, name, shared) VALUES (7, 'Ferie', 0), (3, 'Skjermbilder', 1)",
+            [],
+        )
+        .unwrap();
+    let out = s.list_albums().unwrap();
+    assert_eq!(
+        out,
+        vec![(3, "Skjermbilder".to_string(), true), (7, "Ferie".to_string(), false)]
+    );
+}
+
+#[test]
+fn list_albums_empty_library() {
+    let s = Store::open_in_memory().unwrap();
+    assert!(s.list_albums().unwrap().is_empty());
+}

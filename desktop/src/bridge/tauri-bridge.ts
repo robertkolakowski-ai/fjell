@@ -5,7 +5,7 @@ import type {
   AppSettings, AppState, CardPage, Decision, EmptyResult, KindCode, LibraryRoot, PermanentAck, RestoreResult, ThumbDto, Thumbnail, TrashedItem, UpdateCheck,
 } from "./types";
 import type {
-  Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
+  Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
 } from "./types-v1";
 import type {
   Backup, DiagReport, RebuildResult, IndexingSettings, IndexingStatus, IntegrityCode, RestoreReport,
@@ -266,6 +266,11 @@ export class TauriBridge implements CoreBridge {
   }
   restoreRule(id: number): Promise<void> {
     return this.call<void>("restore_rule", { id });
+  }
+  /** Albumnavn: skallet har ennå ingen `list_albums`-kommando (Rust-side, queuet i statuslogg).
+   *  Typed `unsupported` slik UI viser generisk tekst og ingen feil — ingen «dømming». */
+  async listAlbums(): Promise<Album[]> {
+    return this.call<Album[]>("list_albums");
   }
   listPeople(): Promise<Person[]> {
     return this.call<Person[]>("list_people");

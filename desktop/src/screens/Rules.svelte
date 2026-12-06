@@ -4,7 +4,7 @@
 <script lang="ts">
   import { onDestroy, onMount, tick } from "svelte";
   import type { CoreBridge } from "../bridge/core-bridge";
-  import type { Rule } from "../bridge/types-v1";
+  import type { Album, Rule } from "../bridge/types-v1";
   import { useBridge } from "../context";
   import { Banner, Button, Card, EmptyState, LiveRegion, PageHeader, Toast } from "../lib";
   import { fmt, tr } from "../lib/i18n";
@@ -25,6 +25,9 @@
   let editorOpen = $state(false);
   let host: HTMLElement | undefined = $state();
   let lastTrigger: HTMLElement | null = null;
+  /** Albumnavn til «i album» i regellister. Tom der skallet ikke har albumliste ennå (generisk tekst). */
+  let albums: Album[] = $state([]);
+  const albumNames = $derived(new Map(albums.map((a) => [a.id, a.name] as const)));
 
   const note = $derived(view.note);
   const noteText = $derived(
@@ -35,7 +38,7 @@
     : $tr("rules.restored", { name: note.name }),
   );
   const announce = $derived(view.error ? $tr(errorKeyOf(view.error)) : note?.kind === "deleted" ? "" : noteText);
-  const sentence = (r: Rule): string => describeRule(r.conditions, $tr, fmt.bytes);
+  const sentence = (r: Rule): string => describeRule(r.conditions, $tr, fmt.bytes, albumNames);
 
   function openEditor(rule: Rule | null, trigger: HTMLElement | null): void {
     lastTrigger = trigger;
@@ -64,7 +67,11 @@
     host?.querySelector<HTMLElement>("li button, li input")?.focus();
   }
 
-  onMount(() => void session.load());
+  onMount(() => {
+    void session.load();
+    // Albumnavn (valgfritt): feil (unsupported) gir tom liste og generisk «i album {id}»-tekst.
+    void b.listAlbums().then((a) => (albums = a)).catch(() => (albums = []));
+  });
   onDestroy(() => session.dispose());
 </script>
 
