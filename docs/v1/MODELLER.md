@@ -45,11 +45,11 @@ Modellen må levere dette; en ekte modell pakkes (grafetterbehandling i ONNX ell
 
 ### Hva mangler (ikkje gjort)
 
-- **Kjøremotor:** `tract` (ren Rust) er lagt inn bak feature `onnx` i `fjell-models` (`tract-onnx`/`tract-ndarray` 0.23). `OnnxFactory` laster ONNX via `parse_into_plan` + `into_optimized` + `SimplePlan::for_plan`; `TractSession::run` konverterer flat `Tensor` ↔ `ndarray` ↔ `TValue`. Ikke kompilert ennå — må `cargo check --features onnx` på VPS.
-- **Integrasjon:** skallet (`shell/src/models.rs`) laster modeller fra `<app-data>/models/` med **safe default**: ingen modell ⇒ `NullEyeAnalyzer`/`NullFaceAnalyzer` (Unavailable, aldri falske «ingen funn»). Ansiktsmodell (SFace) er obligatorisk, øyemodell valgfri.
-- **Per-modell-etterbehandling** (YuNet-dekoding: ankere, NMS, justering før embedding; SFace-justering) er ikke skrevet.
-- **Manifest med hashene** (§7.1) er ikke lagt inn som filer i `models/` — bare formaten støttes (`ModelManifest`, BLAKE3, lisenssjekk, 40 MiB).
-- **`cargo deny check`** ikke kjørt (ingen verktøykasse i sandkassen); config ikke skrevet.
+- **Kjøremotor:** `tract` (ren Rust) er lagt inn bak feature `onnx` i `fjell-models` (`tract-onnx`/`tract-ndarray` 0.23). `OnnxFactory` laster ONNX via `parse_into_plan` + `into_optimized` + `SimplePlan::for_plan`; `TractSession::run`/`run_all` konverterer flat `Tensor` ↔ `ndarray` ↔ `TValue`. Ikke kompilert ennå — må `cargo check --features onnx` på VPS.
+- **Integrasjon:** skallet (`shell/src/models.rs`) laster modeller fra `<app-data>/models/` med **safe default**: ingen modell ⇒ `NullEyeAnalyzer`/`NullFaceAnalyzer` (Unavailable, aldri falske «ingen funn»). Ansiktspipeline (YuNet + SFace) er obligatorisk; øyemodell valgfri.
+- **Per-modell-etterbehandling:** YuNet-dekoding (`yunet.rs`: ankere, NMS, landemerker, skalering) og SFace-justering (`sface.rs`: geometri fra 5 landemerker) er **levert** som ren testbar logikk. `FacePipeline` i `adapters.rs` kombinerer YuNet→SFace i én `FaceAnalyzer` med `OnnxSession::run_all` for de 12 YuNet-utgangene.
+- **Manifest med hashene** (§7.1): referansemetadata i `models/yunet.json` + `models/sface.json`. Modelfilene selv lastes separat (ikke i git).
+- **`cargo deny check`** ikke kjørt (ingen verktøykasse i sandkassen); `deny.toml` finnes i roten med tilstrekkelig lisensliste (tract er Apache-2.0).
 - Ingen ekte modell-filer, ingen kalibrerte terskler, ingen måling av ytelse. Tersklene i testene er illustrasjoner.
 
 ## 3. Kandidater
@@ -179,8 +179,8 @@ Veiledende, ikke et kalibreringssett: to bilder fra Zoo-en (en gruppeselfie 2048
 ### 7.6 Hva som må gjøres for å ta modellene i bruk (ikke gjort)
 
 - Velge vei A eller B; deretter legge motoren inn i `fjell-models` bak feature `onnx` (i dag en `OnnxFactory` som feiler lukket), kjøre `cargo deny`, `--locked` og `just third-party`.
-- Skrive etterbehandling: YuNet-dekoding (tre skalaer, `cls`/`obj`/`bbox`/`kps`, NMS) og ansiktsjustering med 5 landemerker før SFace. Utdatakontrakten i avsnitt 2 passer ikke direkte til modellenes råutdata, så det trengs en omformer per modell (som avsnitt 2 allerede sier).
-- Manifest per modell med hashene over, lisens (`MIT`/`Apache-2.0`) og `source_url` som ren metadata.
+- Skrive etterbehandling: YuNet-dekoding (tre skalaer, `cls`/`obj`/`bbox`/`kps`, NMS) og ansiktsjustering med 5 landemerker før SFace. Utdatakontrakten i avsnitt 2 passer ikke direkte til modellenes råutdata, så det trengs en omformer per modell (som avsnitt 2 allerede sier). **Levert:** `fjell-models/src/yunet.rs` (dekoding), `fjell-models/src/sface.rs` (geometri), og `FacePipeline` i `adapters.rs` som kombinerer YuNet→SFace i én `FaceAnalyzer`. `OnnxSession::run_all` leverer alle 12 YuNet-utganger.
+- Manifest per modell med hashene over, lisens (`MIT`/`Apache-2.0`) og `source_url` som ren metadata. **Levert:** `models/yunet.json` + `models/sface.json` som referansemetadata (modellfilene selv lastes separat, ikke i git).
 - Oppdatere `THIRD_PARTY.md` og `docs/juridisk/LISENSER.md` med lisensteksten (YuNet MIT, SFace Apache-2.0, og ONNX Runtime hvis vei B).
 - Måle på Windows (WIC-dekoding, ytelse, `onnxruntime.dll`-lasting hvis vei B).
 
@@ -210,4 +210,4 @@ Robert valgte **vei A: `tract` + SFace fp32**. Dette er det som er avgjort og de
 - Treningsdatavilkår for YuNet og SFace (juridisk vurdering).
 - Kalibrering og terskler.
 
-**Gjenstår:** shell-wiring er levert (`shell/src/models.rs` med safe default); YuNet-dekoding + SFace-justering, manifest-filer med hashene i 7.1, `cargo deny`, `--locked` og `just third-party` (alle på VPS); måling på Windows. Modellen kopieres ikke inn i repoet før den siste lisens- og treningsdatavurderingen er gjort.
+**Gjenstår:** shell-wiring (`shell/src/models.rs` med safe default), YuNet-dekoding (`yunet.rs`), SFace-justering (`sface.rs`) og `FacePipeline` (`adapters.rs`) er **levert i kode** (ukompl. kompilert — VPS-verifisering); manifest-referanser med hashene i 7.1 er i `models/`. **Krysser Sage:** `cargo check/test --features onnx`, `cargo deny`, `just third-party` (alle på VPS); ekte kalibrering (fotokorpus); måling på Windows. Modellen kopieres ikke inn i repoet før den siste lisens- og treningsdatavurderingen er gjort.
