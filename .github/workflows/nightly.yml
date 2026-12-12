@@ -35,8 +35,10 @@ jobs:
         run: just bench
 
   # Playwright mot vite dev med MockBridge (hele settet, inkludert ytelses- og aksetestene).
+  # På egen VPS (CI_RUNNER, docs/DEPLOY-VPS.md del 3) hoppes ytelsestestene («p95» i tittelen) over: maskinen deler last med
+  # andre tjenester, så tallene sier ingenting. Ytelsen måles i `desktop` på windows-latest og i `bench` over.
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -49,10 +51,11 @@ jobs:
         working-directory: desktop
         run: |
           npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          if [ "${{ runner.environment }}" = "github-hosted" ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
       - name: Playwright (e2e, axe, ytelse)
         working-directory: desktop
-        run: npx playwright test
+        run: |
+          if [ "${{ runner.environment }}" = "github-hosted" ]; then npx playwright test; else npx playwright test --grep-invert p95; fi
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
