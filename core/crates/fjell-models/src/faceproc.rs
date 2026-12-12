@@ -221,7 +221,7 @@ pub fn similarity(src: &[[f32; 2]; 5], dst: &[[f32; 2]; 5]) -> Option<[f32; 4]> 
         num_b += sx * dy - sy * dx;
         den += sx * sx + sy * sy;
     }
-    if !(den > 1e-6) {
+    if den.is_nan() || den <= 1e-6 {
         return None;
     }
     let (a, b) = (num_a / den, num_b / den);
@@ -236,7 +236,7 @@ pub fn similarity(src: &[[f32; 2]; 5], dst: &[[f32; 2]; 5]) -> Option<[f32; 4]> 
 pub fn align_rgb(thumb: &Thumb, kps: &[[f32; 2]; 5]) -> Option<Tensor> {
     let [a, b, tx, ty] = similarity(kps, &ALIGN_REF)?;
     let det = a * a + b * b;
-    if !(det > 1e-9) {
+    if det.is_nan() || det <= 1e-9 {
         return None;
     }
     let n = ALIGN_SIZE;
@@ -259,7 +259,7 @@ pub fn align_rgb(thumb: &Thumb, kps: &[[f32; 2]; 5]) -> Option<Tensor> {
 /// L2-normaliserer; `None` ved nullvektor eller ikke-endelige tall.
 pub fn l2_normalize(v: &[f32]) -> Option<Vec<f32>> {
     let n = v.iter().map(|x| x * x).sum::<f32>().sqrt();
-    if !(n > 1e-9) || !n.is_finite() {
+    if n.is_nan() || n <= 1e-9 || !n.is_finite() {
         return None;
     }
     Some(v.iter().map(|x| x / n).collect())

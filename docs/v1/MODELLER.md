@@ -204,9 +204,27 @@ Robert valgte **vei A: `tract` + SFace fp32**. Dette er det som er avgjort og de
 - Detektoren er foreløpig anbefalt, ikke bekreftet: YuNet `2026may` (se 7.5). Siden `tract` støtter den dynamiske modellen, er den kompatibel med vei A.
 
 **Fortsatt åpent (ikke avgjort)**
-- Oppløsning for ansiktsdeteksjon (256 px mot 512–640 px, avsnitt 7.4).
+- Oppløsning for ansiktsdeteksjon: valgt 640 px (avsnitt 10), men kan ikke tas i bruk før miniatyrtaket i kjernen er avklart.
 - Øyemodell (ingen kandidat verifisert).
 - Treningsdatavilkår for YuNet og SFace (juridisk vurdering).
 - Kalibrering og terskler.
 
-**Ikke gjort i denne endringen:** `tract` er ikke lagt inn som avhengighet, og ingen modell er sjekket inn eller koblet til. Det gjenstår (se 7.6, punkt 1): legge `tract-onnx` bak feature `onnx` i `fjell-models`, `cargo deny`, `--locked` og `just third-party`; skrive YuNet-dekoding og SFace-justering; manifest med hashene i 7.1; måling på Windows. Modellen kopieres ikke inn i repoet før den siste lisens- og treningsdatavurderingen er gjort.
+**Ikke gjort i avsnitt 9-endringen (gjort i avsnitt 10):** `tract` er ikke lagt inn som avhengighet, og ingen modell er sjekket inn eller koblet til. Det gjenstår (se 7.6, punkt 1): legge `tract-onnx` bak feature `onnx` i `fjell-models`, `cargo deny`, `--locked` og `just third-party`; skrive YuNet-dekoding og SFace-justering; manifest med hashene i 7.1; måling på Windows. Modellen kopieres ikke inn i repoet før den siste lisens- og treningsdatavurderingen er gjort.
+
+## 10. `tract`-integrasjon og detektoroppløsning (2026-12-12)
+
+**Gjort (kjørt på Linux, ikke Windows):**
+- `tract-onnx` er lagt inn i `fjell-models`, pinnet til `=0.23.10` og bare bak featuren `onnx` (av som standard). `cargo clippy -D warnings` er grønn med og uten featuren. `OnnxFactory` bygger planen ved `open` fra de verifiserte bytene med fast inndataform fra manifestet; int8-modeller feiler ved åpning (`SessionOpen`).
+- Ren Rust-etterbehandling i `faceproc.rs` (testet uten modellfiler): letterbox til detektorvinduet (BGR 0..255), YuNet-dekoding over stride 8/16/32 med NMS (IoU 0,3), 5-punkts likhetstransform til 112×112 (referansepunktene i `ALIGN_REF`), RGB 0..255 til SFace, L2-normalisert embedding.
+- `PipelineFaceAnalyzer` (to modeller) implementerer `FaceAnalyzer`. To nye manifestformål: `facedetect` (inndata `[1,3,h,w]`, h og w multipler av 32, terskel `face_min_quality` = deteksjonssikkerhet) og `faceembed` (inndata `[1,3,112,112]`, utdata `[1,embedding_dim]`). Det gamle `face`-formålet med pakket utdata er uendret. Mangler modell eller kjøremotor, svarer adapteren `Unavailable`.
+- Ende-til-ende mot de ekte modellene (YuNet 2026may + SFace fp32) er kjørt med `crates/fjell-models/tests/real_models.rs` (`--ignored`, trenger `FJELL_MODEL_DIR` og `FJELL_TEST_PPM`): ett ansikt funnet på et 256 px testbilde, kvalitet 0,94, embedding-norm 1,000, deterministisk mellom kall. **Tid i release på Linux (4 vCPU): ca. 90 ms per bilde med 640×640-vindu** (YuNet ca. 40 ms + SFace ca. 40 ms + justering), første kall like raskt fordi planen bygges ved `open`. Det er ett bilde og ett ansikt; det er ikke en kvalitetsmåling.
+
+**Valg 1: detektoroppløsning = 640 px (eiers delegerte valg, 2026-12-12).** Begrunnelse: 256 px fant 8 av 53 ansikter på gruppeselfien (avsnitt 7.4). Prisen er ca. 40 ms i detektoren per bilde (tract), akseptabelt fordi analysen kjører i bakgrunnen.
+
+**Funn som stopper valg 1 i praksis:** `Thumb` i kjernen har et hardt tak på `THUMB_MAX_SIDE = 256` (`fjell_core::model`, brukt av `fjell-fs/src/thumb.rs`), og `FaceAnalyzer::detect` tar en `Thumb`. Adapteren kan derfor bare få 256 px, og et 640-vindu forstørrer bare bildet (90 ms uten gevinst). For at 640 skal ha effekt må kjernen få en egen, større inndata til ansiktsanalyse (egen type eller høyere tak for ansiktsstien) og `fjell-fs` må dekode til 640 px. Det er en endring i L0 og i miniatyrstien, og etter CLAUDE.md skal `docs/mvp/ARKITEKTUR.md` og `tools/check-layers/layers.toml` oppdateres først. **Ikke gjort her; eier må velge fase.** Inntil da bør detektor-manifestet ha `input_shape` `[1,3,256,256]` (ca. 6 ms) hvis analysen kobles på.
+
+**Ikke gjort / ikke verifisert:**
+- Ingen modellfil og ingen manifest er sjekket inn (lisens- og treningsdatavurdering gjenstår, avsnitt 9). Ingenting er koblet til appen.
+- Ikke kjørt på Windows (tider og `tract`-bygg). `cargo deny` er ikke kjørt lokalt (verktøyet er ikke installert her); CI-jobben `deny` avgjør. `THIRD_PARTY.md` er ikke regenerert: `fjell-models` er ikke en avhengighet i `fjell-desktop`, så `tract` leveres ikke. Sjekken `--check` melder «utdatert» også uten disse endringene, uavhengig av dem.
+- Terskel for deteksjon (`face_min_quality`) og likhetsterskler er ikke kalibrert.
+- Justeringen er verifisert mot en kjent transformasjon i test og mot ett ansikt, ikke mot et kalibreringssett.

@@ -530,4 +530,111 @@ mod tests {
         let f = ModelFaceAnalyzer::from_verified(face_model(4), &NoRuntime);
         _face(&f);
     }
+
+    // --- Ansiktspar (YuNet + SFace) med mock-økter ---
+
+    struct FakeDetector(Vec<Tensor>);
+    impl OnnxSession for FakeDetector {
+        fn run(&self, _: &Tensor) -> Result<Tensor, ModelError> {
+            Ok(self.0[0].clone())
+        }
+        fn run_all(&self, _: &Tensor) -> Result<Vec<Tensor>, ModelError> {
+            Ok(self.0.clone())
+        }
+    }
+    struct PairFactory(Vec<Tensor>, Vec<f32>);
+    impl SessionFactory for PairFactory {
+        fn open(&self, m: &VerifiedModel) -> Result<Box<dyn OnnxSession>, ModelError> {
+            Ok(match m.manifest().purpose {
+                Purpose::FaceDetect => Box::new(FakeDetector(self.0.clone())),
+                _ => Box::new(MockSession::returning(
+                    Tensor::new(vec![1, self.1.len()], self.1.clone()).unwrap(),
+                )),
+            })
+        }
+    }
+
+    fn pair_models() -> (VerifiedModel, VerifiedModel) {
+        let h = blake3::hash(DATA).to_hex().to_string();
+        let mk = |purpose: &str, shape: &str, out: &str, dim: usize| {
+            let j = format!(
+                r#"{{"name":"m","purpose":"{purpose}","version":"1","blake3":"{h}","bytes":{},
+"license":"MIT","file":"m.onnx","input_shape":{shape},"output_shape":{out},"embedding_dim":{dim},
+"thresholds":{{"face_min_quality":0.5}}}}"#,
+                DATA.len()
+            );
+            verify_bytes(ModelManifest::from_json(&j).unwrap(), DATA.to_vec()).unwrap()
+        };
+        (
+            mk("facedetect", "[1,3,64,64]", "[1,0,1]", 0),
+            mk("faceembed", "[1,3,112,112]", "[1,4]", 4),
+        )
+    }
+
+    fn detector_outputs() -> Vec<Tensor> {
+        let mut v = Vec::new();
+        for width in [1usize, 1, 4, 10] {
+            for s in [8usize, 16, 32] {
+                let n = (64 / s) * (64 / s);
+                v.push(Tensor::new(vec![1, n, width], vec![0.0; n * width]).unwrap());
+            }
+        }
+        // ett ansikt i rute (r=2, c=3) på stride 8, 8×8 px, landemerker i midten av ruten
+        v[0].data[2 * 8 + 3] = 0.95;
+        v[3].data[2 * 8 + 3] = 0.95;
+        v[6].data[(2 * 8 + 3) * 4] = 0.5;
+        v[6].data[(2 * 8 + 3) * 4 + 1] = 0.5;
+        for k in 0..5 {
+            v[9].data[(2 * 8 + 3) * 10 + 2 * k] = 0.2 + 0.15 * k as f32;
+            v[9].data[(2 * 8 + 3) * 10 + 2 * k + 1] = 0.3 + 0.1 * k as f32;
+        }
+        v
+    }
+
+    #[test]
+    fn pipeline_gives_normalized_embedding_and_box_in_permille() {
+        let (d, e) = pair_models();
+        let a = PipelineFaceAnalyzer::from_verified(
+            d,
+            e,
+            &PairFactory(detector_outputs(), vec![3.0, 0.0, 4.0, 0.0]),
+        );
+        let th = Thumb::new(32, 32, ThumbFmt::Rgba8, vec![128; 32 * 32 * 4]).unwrap();
+        let faces = a.detect(&th).unwrap();
+        assert_eq!(faces.len(), 1);
+        assert_eq!(faces[0].embedding.0, vec![0.6, 0.0, 0.8, 0.0]);
+        assert!((faces[0].quality - 0.95).abs() < 1e-6);
+        // 8 px av 64-px vindu = 125 promille; boksen starter ved x = 24/64
+        assert_eq!(
+            (faces[0].bbox.x, faces[0].bbox.y, faces[0].bbox.w),
+            (375, 250, 125)
+        );
+    }
+
+    #[test]
+    fn pipeline_is_unavailable_without_runtime_wrong_purpose_or_bad_output() {
+        let (d, e) = pair_models();
+        let a = PipelineFaceAnalyzer::from_verified(d, e, &NoRuntime);
+        let th = Thumb::new(4, 4, ThumbFmt::Rgba8, vec![0; 64]).unwrap();
+        assert_eq!(a.detect(&th), Err(AnalyzeError::Unavailable));
+        assert_eq!(
+            a.unavailable_reason(),
+            Some(&ModelError::RuntimeUnavailable)
+        );
+
+        // Byttet rekkefølge: embedder som detektor gir WrongPurpose, ikke et tomt funn.
+        let (d, e) = pair_models();
+        let a = PipelineFaceAnalyzer::from_verified(e, d, &NoRuntime);
+        assert_eq!(a.unavailable_reason(), Some(&ModelError::WrongPurpose));
+
+        // Embedding med feil lengde feiler tydelig (Failed), ikke stille.
+        let (d, e) = pair_models();
+        let a = PipelineFaceAnalyzer::from_verified(
+            d,
+            e,
+            &PairFactory(detector_outputs(), vec![1.0, 2.0]),
+        );
+        let th = Thumb::new(32, 32, ThumbFmt::Rgba8, vec![128; 32 * 32 * 4]).unwrap();
+        assert!(matches!(a.detect(&th), Err(AnalyzeError::Failed(_))));
+    }
 }
