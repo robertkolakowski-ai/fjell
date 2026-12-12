@@ -20,8 +20,10 @@
     /** Det andre bildet i sammenligningen (bare `mode="compare"`). */
     peer?: number;
     bridge?: CoreBridge;
+    /** På den mørke scenen i Kortmodus: knappene bruker scenefargene. */
+    onStage?: boolean;
   }
-  let { mode, asset, peer, bridge }: Props = $props();
+  let { mode, asset, peer, bridge, onStage = false }: Props = $props();
   // svelte-ignore state_referenced_locally
   const store = thumbsFor(useBridge(bridge));
 
@@ -125,7 +127,7 @@
 </script>
 
 <div class="xv" data-mode={mode} data-open={open} onkeydown={onkey} role="presentation">
-  <Button size="sm" onclick={toggle}>
+  <Button size="sm" {onStage} onclick={toggle}>
     {#if mode === "sharpness"}{open ? $tr("explainvis.sharp.hide") : $tr("explainvis.sharp.show")}{:else}{open ? $tr("explainvis.compare.hide") : $tr("explainvis.compare.show")}{/if}
   </Button>
   {#if open}
@@ -145,8 +147,8 @@
           </p>
         {:else if mode === "compare" && other}
           <div class="seg" role="group" aria-label={$tr("explainvis.compare.mode")}>
-            <Button size="sm" variant={view === "blink" ? "primary" : "secondary"} onclick={() => (view = "blink")}>{$tr("explainvis.compare.blink")}</Button>
-            <Button size="sm" variant={view === "diff" ? "primary" : "secondary"} onclick={() => (view = "diff")}>{$tr("explainvis.compare.diff")}</Button>
+            <Button size="sm" {onStage} variant={view === "blink" ? "primary" : "secondary"} onclick={() => (view = "blink")}>{$tr("explainvis.compare.blink")}</Button>
+            <Button size="sm" {onStage} variant={view === "diff" ? "primary" : "secondary"} onclick={() => (view = "diff")}>{$tr("explainvis.compare.diff")}</Button>
           </div>
           {@const cur = shown === 1 ? thumb : other}
           <div class="stage" style:aspect-ratio={`${thumb.width} / ${thumb.height}`}>
@@ -158,7 +160,7 @@
           </div>
           {#if view === "blink"}
             <div class="row">
-              <Button size="sm" ariaKeyshortcuts="Shift+B" onclick={swap}>{$tr("explainvis.compare.swap")}</Button>
+              <Button size="sm" {onStage} ariaKeyshortcuts="Shift+B" onclick={swap}>{$tr("explainvis.compare.swap")}</Button>
               <span class="muted" role="status" data-xv="shown">{$tr("explainvis.compare.showing", { n: shown })}</span>
             </div>
             <p class="note">{$tr("explainvis.compare.key")}</p>

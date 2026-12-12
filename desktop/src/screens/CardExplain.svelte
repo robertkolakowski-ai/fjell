@@ -20,8 +20,10 @@
     asset?: number;
     /** Det andre bildet ved nesten like bilder (`VisualDuplicate`): gir «Sammenlign bildene» (blink og differanse). */
     peer?: number;
+    /** På den mørke scenen i Kortmodus (gjelder knappene i den visuelle forklaringen). */
+    onStage?: boolean;
   }
-  let { reason, detail, confidence, ruleNames, asset, peer }: Props = $props();
+  let { reason, detail, confidence, ruleNames, asset, peer, onStage = false }: Props = $props();
   const input = $derived({ reason, detail, confidence, ruleNames });
   const body = $derived(explainBody(input, $tr));
   const facts = $derived(explainFacts(input, $tr));
@@ -38,9 +40,9 @@
     </dl>
   {/if}
   {#if asset !== undefined && reason === "Blurry"}
-    <ExplainVisual mode="sharpness" {asset} />
+    <ExplainVisual mode="sharpness" {asset} {onStage} />
   {:else if asset !== undefined && peer !== undefined && reason === "VisualDuplicate"}
-    <ExplainVisual mode="compare" {asset} {peer} />
+    <ExplainVisual mode="compare" {asset} {peer} {onStage} />
   {/if}
   <p class="note">{$tr("card.explain.note")}</p>
 </div>

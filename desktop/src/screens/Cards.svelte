@@ -221,8 +221,9 @@
         <Badge label={cardReason(top, ruleNames)} />
         <span class="size">{fmt.bytes(top.bytes)}</span>
       </div>
-      {#if top.kind === "series" || top.kind === "rule"}
-        <div class="explainwrap"><CardExplain reason={top.reason} detail={top.detail} confidence={top.confidence} {ruleNames} /></div>
+      {#if top.kind === "series" || top.kind === "rule" || top.reason === "Blurry" || (top.reason === "VisualDuplicate" && top.keeper !== null)}
+        <div class="explainwrap"><CardExplain reason={top.reason} detail={top.detail} confidence={top.confidence} {ruleNames}
+          asset={top.asset} peer={top.keeper ?? undefined} onStage /></div>
       {/if}
 
       <div class="actions">
