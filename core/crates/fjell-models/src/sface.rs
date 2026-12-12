@@ -61,7 +61,11 @@ mod tests {
 
     fn face_with_eyes(rx: f32, ry: f32, lx: f32, ly: f32) -> FaceDetection {
         FaceDetection {
-            x: 0.0, y: 0.0, w: 100.0, h: 100.0, score: 0.9,
+            x: 0.0,
+            y: 0.0,
+            w: 100.0,
+            h: 100.0,
+            score: 0.9,
             landmarks: [(rx, ry), (lx, ly), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0)],
         }
     }

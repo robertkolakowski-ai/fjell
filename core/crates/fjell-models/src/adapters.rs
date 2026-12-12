@@ -241,6 +241,7 @@ pub struct FacePipeline {
 impl FacePipeline {
     /// Bygger en pipeline fra to verifiserte modeller (YuNet + SFace).
     /// `yunet_input` er YuNet-modellen sin input-størrelse (w, h i pixler).
+    #[allow(clippy::too_many_arguments)]
     pub fn new(
         yunet_session: Box<dyn OnnxSession>,
         sface_session: Box<dyn OnnxSession>,
@@ -279,8 +280,8 @@ impl FaceAnalyzer for FacePipeline {
         };
 
         // 1. Preprocess til YuNet-input [1, 3, H, W].
-        let yunet_in = preprocess(thumb, &yunet_manifest)
-            .map_err(|e| AnalyzeError::Failed(e.to_string()))?;
+        let yunet_in =
+            preprocess(thumb, &yunet_manifest).map_err(|e| AnalyzeError::Failed(e.to_string()))?;
 
         // 2. Kjøre YuNet → alle utganger (12).
         let outs = self
@@ -291,7 +292,10 @@ impl FaceAnalyzer for FacePipeline {
         // 3. Dekode til ansiktsbokser + landemerker.
         // For dynamisk YuNet (input_shape [1,3,0,0]) må yunet_input matche actual input.
         let yunet_input = if self.yunet_manifest.input_shape.as_slice() == [1, 3, 0, 0] {
-            YunetInput { w: thumb.w as usize, h: thumb.h as usize }
+            YunetInput {
+                w: thumb.w as usize,
+                h: thumb.h as usize,
+            }
         } else {
             self.yunet_input.clone()
         };
@@ -314,8 +318,8 @@ impl FaceAnalyzer for FacePipeline {
             // Boksen i pixler.
             let bx = det.x.max(0.0) as u32;
             let by = det.y.max(0.0) as u32;
-            let bw = det.w.min((thumb.w - bx).max(0) as f32) as u32;
-            let bh = det.h.min((thumb.h - by).max(0) as f32) as u32;
+            let bw = det.w.min(thumb.w.saturating_sub(bx) as f32) as u32;
+            let bh = det.h.min(thumb.h.saturating_sub(by) as f32) as u32;
             if bw == 0 || bh == 0 {
                 continue;
             }
@@ -340,7 +344,12 @@ impl FaceAnalyzer for FacePipeline {
             let nw = det.w / img_w;
             let nh = det.h / img_h;
             faces.push(FaceObservation {
-                bbox: FaceBox { x: pm(nx), y: pm(ny), w: pm(nw), h: pm(nh) },
+                bbox: FaceBox {
+                    x: pm(nx),
+                    y: pm(ny),
+                    w: pm(nw),
+                    h: pm(nh),
+                },
                 quality: det.score,
                 embedding: Embedding(emb_out.data),
             });
@@ -362,7 +371,12 @@ fn crop_thumb(thumb: &Thumb, x: u32, y: u32, w: u32, h: u32) -> Thumb {
         let src_len = (w as usize * bpp).min(thumb.data.len().saturating_sub(src_off));
         data.extend_from_slice(&thumb.data[src_off..src_off + src_len]);
     }
-    Thumb { w, h, fmt: thumb.fmt, data }
+    Thumb {
+        w,
+        h,
+        fmt: thumb.fmt,
+        data,
+    }
 }
 
 #[cfg(test)]
@@ -563,10 +577,12 @@ mod tests {
     #[test]
     fn crop_thumb_extracts_rect() {
         // 4x2 RGBA: rødt i venstre 2x2, blått i høyre 2x2.
-        let data: Vec<u8> = (0..8).flat_map(|i| {
-            let red = i < 4;
-            [if red { 255 } else { 0 }, 0, 0, 255]
-        }).collect();
+        let data: Vec<u8> = (0..8)
+            .flat_map(|i| {
+                let red = i % 4 < 2;
+                [if red { 255 } else { 0 }, 0, 0, 255]
+            })
+            .collect();
         let thumb = Thumb::new(4, 2, ThumbFmt::Rgba8, data).unwrap();
         let crop = crop_thumb(&thumb, 2, 0, 2, 2);
         assert_eq!(crop.w, 2);
@@ -587,7 +603,9 @@ mod tests {
 
     // --- FacePipeline (vei A: YuNet + SFace) ---
 
-    struct YunetMock { outs: Vec<Tensor> }
+    struct YunetMock {
+        outs: Vec<Tensor>,
+    }
     impl OnnxSession for YunetMock {
         fn run(&self, _input: &Tensor) -> Result<Tensor, ModelError> {
             Err(ModelError::Run("yunet mock: bruk run_all".into()))
@@ -599,7 +617,7 @@ mod tests {
 
     fn yunet_manifest(w: usize, h: usize) -> ModelManifest {
         let mut m = ModelManifest::from_json(
-            r#"{"name":"yunet","purpose":"face","version":"1","blake3":"0000000000000000000000000000000000000000000000000000000000000000","bytes":1,"license":"MIT","file":"m.onnx","input_shape":[1,3,0,0],"output_shape":[0],"embedding_dim":0,"input_mean":0.0,"input_std":1.0}"#,
+            r#"{"name":"yunet","purpose":"face","version":"1","blake3":"0000000000000000000000000000000000000000000000000000000000000000","bytes":1,"license":"MIT","file":"m.onnx","input_shape":[1,3,0,0],"output_shape":[0],"embedding_dim":0,"input_mean":0.0,"input_std":1.0,"thresholds":{"face_min_quality":0.6}}"#,
         )
         .unwrap();
         m.input_shape = vec![1, 3, h, w];
@@ -609,7 +627,7 @@ mod tests {
     fn sface_manifest(dim: usize) -> ModelManifest {
         ModelManifest::from_json(
             &format!(
-                r#"{{"name":"sface","purpose":"face","version":"1","blake3":"0000000000000000000000000000000000000000000000000000000000000000","bytes":1,"license":"Apache-2.0","file":"m.onnx","input_shape":[1,3,112,112],"output_shape":[0],"embedding_dim":{dim},"input_mean":0.0,"input_std":1.0}}"#
+                r#"{{"name":"sface","purpose":"face","version":"1","blake3":"0000000000000000000000000000000000000000000000000000000000000000","bytes":1,"license":"Apache-2.0","file":"m.onnx","input_shape":[1,3,112,112],"output_shape":[0],"embedding_dim":{dim},"input_mean":0.0,"input_std":1.0,"thresholds":{{"face_min_quality":0.6}}}}"#
             )
         )
         .unwrap()
@@ -622,9 +640,18 @@ mod tests {
         // Form er [1, N, C]: cls/obj C=1, bbox C=4, kps C=10.
         let z = |c: usize, n: usize| Tensor::new(vec![1, n, c], vec![0.0; n * c]).unwrap();
         vec![
-            z(1, n), z(1, n), z(4, n), z(10, n),
-            z(1, n), z(1, n), z(4, n), z(10, n),
-            z(1, n), z(1, n), z(4, n), z(10, n),
+            z(1, n),
+            z(1, n),
+            z(1, n),
+            z(1, n),
+            z(1, n),
+            z(1, n),
+            z(4, n),
+            z(4, n),
+            z(4, n),
+            z(10, n),
+            z(10, n),
+            z(10, n),
         ]
     }
 
@@ -632,14 +659,19 @@ mod tests {
     fn face_pipeline_returns_empty_when_no_faces() {
         let w = 64usize;
         let h = 64usize;
-        let yunet = Box::new(YunetMock { outs: yunet_outs_empty(w, h) });
+        let yunet = Box::new(YunetMock {
+            outs: yunet_outs_empty(w, h),
+        });
         let sface = Box::new(MockSession::returning(t(&[1, 4], &[0.1, 0.2, 0.3, 0.4])));
         let p = FacePipeline::new(
-            yunet, sface,
+            yunet,
+            sface,
             yunet_manifest(w, h),
             sface_manifest(4),
             YunetInput { w, h },
-            0.6, 0.3, 0.6,
+            0.6,
+            0.3,
+            0.6,
         );
         let thumb = Thumb::new(64, 64, ThumbFmt::Rgba8, vec![200; 64 * 64 * 4]).unwrap();
         let faces = p.detect(&thumb).unwrap();
@@ -658,29 +690,34 @@ mod tests {
         let mut obj = vec![0.0f32; n];
         cls[mid] = 0.9;
         obj[mid] = 0.9;
+        let zeros = |c: usize| Tensor::new(vec![1, n, c], vec![0.0; c * n]).unwrap();
+        // Rekkefølge som i YuNet-eksporten: cls×3, obj×3, bbox×3, kps×3.
         let outs = vec![
             Tensor::new(vec![1, n, 1], cls.clone()).unwrap(),
+            zeros(1),
+            zeros(1),
             Tensor::new(vec![1, n, 1], obj.clone()).unwrap(),
-            Tensor::new(vec![1, n, 4], vec![0.0; 4 * n]).unwrap(),
-            Tensor::new(vec![1, n, 10], vec![0.0; 10 * n]).unwrap(),
-            Tensor::new(vec![1, n, 1], vec![0.0; n]).unwrap(),
-            Tensor::new(vec![1, n, 1], vec![0.0; n]).unwrap(),
-            Tensor::new(vec![1, n, 4], vec![0.0; 4 * n]).unwrap(),
-            Tensor::new(vec![1, n, 10], vec![0.0; 10 * n]).unwrap(),
-            Tensor::new(vec![1, n, 1], vec![0.0; n]).unwrap(),
-            Tensor::new(vec![1, n, 1], vec![0.0; n]).unwrap(),
-            Tensor::new(vec![1, n, 4], vec![0.0; 4 * n]).unwrap(),
-            Tensor::new(vec![1, n, 10], vec![0.0; 10 * n]).unwrap(),
+            zeros(1),
+            zeros(1),
+            zeros(4),
+            zeros(4),
+            zeros(4),
+            zeros(10),
+            zeros(10),
+            zeros(10),
         ];
         let yunet = Box::new(YunetMock { outs });
         let emb = [0.1f32, 0.2, 0.3, 0.4];
         let sface = Box::new(MockSession::returning(t(&[1, 4], &emb)));
         let p = FacePipeline::new(
-            yunet, sface,
+            yunet,
+            sface,
             yunet_manifest(w, h),
             sface_manifest(4),
             YunetInput { w, h },
-            0.6, 0.3, 0.6,
+            0.6,
+            0.3,
+            0.6,
         );
         let thumb = Thumb::new(64, 64, ThumbFmt::Rgba8, vec![200; 64 * 64 * 4]).unwrap();
         let faces = p.detect(&thumb).unwrap();

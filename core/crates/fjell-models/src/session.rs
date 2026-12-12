@@ -107,9 +107,12 @@ impl SessionFactory for MockFactory {
 pub mod onnx {
     //! Ekte ONNX-kjøring med `tract` (vei A, MODELLER.md §9). Ren Rust, ingen native DLL.
     //! Kjøremotoren lastes som en plan fra de verifiserte modelbytesene; intet nettverk.
+    use super::Tensor;
     use super::*;
-    use tract_onnx::prelu::*;
-    use tract_ndarray::Array;
+    use tract_onnx::prelude::tract_ndarray::ArrayD;
+    use tract_onnx::prelude::{
+        tvec, Framework, InferenceModelExt, IntoRunnable, Tensor as TractTensor, TypedRunnableModel,
+    };
 
     /// Fabrikk som åpner tract-planer over verifiserte modeller.
     #[derive(Clone, Copy, Debug, Default)]
@@ -122,77 +125,61 @@ pub mod onnx {
         }
     }
 
-    /// Laster ONNX-bytes som en optimert tract-plan.
-    fn load_plan(
-        bytes: &[u8],
-    ) -> Result<SimplePlan<TypedFact, Box<dyn Operator>, Graph<TypedFact, Box<dyn Operator>>>, ModelError>
-    {
-        let model = tract_onnx::onnx()
-            .parse_into_plan(bytes)
-            .map_err(|e| ModelError::SessionOpen(e.to_string()))?
+    type Plan = std::sync::Arc<TypedRunnableModel>;
+
+    /// Laster ONNX-bytes som en optimert, kjørbar tract-plan.
+    fn load_plan(bytes: &[u8]) -> Result<Plan, ModelError> {
+        let open = |e: tract_onnx::prelude::TractError| ModelError::SessionOpen(e.to_string());
+        tract_onnx::onnx()
+            .model_for_read(&mut std::io::Cursor::new(bytes))
+            .map_err(open)?
             .into_optimized()
-            .map_err(|e| ModelError::SessionOpen(e.to_string()))?;
-        SimplePlan::<TypedFact, Box<dyn Operator>, Graph<TypedFact, Box<dyn Operator>>>::for_plan(model)
-            .map_err(|e| ModelError::SessionOpen(e.to_string()))
+            .map_err(open)?
+            .into_runnable()
+            .map_err(open)
     }
 
     /// Én åpen tract-plan. Kjøres med `run` på `&self` (send+sync).
     struct TractSession {
-        plan: SimplePlan<TypedFact, Box<dyn Operator>, Graph<TypedFact, Box<dyn Operator>>>,
+        plan: Plan,
+    }
+
+    fn to_tract(input: &Tensor) -> Result<TractTensor, ModelError> {
+        let arr = ArrayD::from_shape_vec(input.shape.clone(), input.data.clone())
+            .map_err(|e| ModelError::Run(format!("input shape: {e}")))?;
+        Ok(arr.into())
+    }
+
+    fn from_tract(out: &TractTensor) -> Result<Tensor, ModelError> {
+        let view = out
+            .to_plain_array_view::<f32>()
+            .map_err(|e| ModelError::Run(e.to_string()))?;
+        let shape = view.shape().to_vec();
+        let data: Vec<f32> = view.iter().cloned().collect();
+        Tensor::new(shape, data)
     }
 
     impl OnnxSession for TractSession {
         fn run(&self, input: &Tensor) -> Result<Tensor, ModelError> {
-            // Tensor (flat f32, row-major) → tract TValue.
-            let arr = Array::from_shape_vec(input.shape.clone(), input.data.clone())
-                .map_err(|e| ModelError::Run(format!("input shape: {e}")))?;
-            let input_tv: TValue = arr.into();
-
             let outputs = self
                 .plan
-                .run(&[input_tv])
+                .run(tvec!(to_tract(input)?.into()))
                 .map_err(|e| ModelError::Run(e.to_string()))?;
-            let out = outputs
-                .into_iter()
-                .next()
-                .ok_or(ModelError::BadOutputShape {
-                    expected: vec![1],
-                    actual: vec![],
-                })?;
-
-            // TValue → flat Tensor (row-major, som kontrakten i adapters forventer).
-            let view = out
-                .to_array_view::<f32>()
-                .map_err(|e| ModelError::Run(e.to_string()))?;
-            let shape = view.shape().to_vec();
-            let data: Vec<f32> = view.iter().cloned().collect();
-            Tensor::new(shape, data)
+            let out = outputs.first().ok_or(ModelError::BadOutputShape {
+                expected: vec![1],
+                actual: vec![],
+            })?;
+            from_tract(out)
         }
 
         fn run_all(&self, input: &Tensor) -> Result<Vec<Tensor>, ModelError> {
-            let arr = Array::from_shape_vec(input.shape.clone(), input.data.clone())
-                .map_err(|e| ModelError::Run(format!("input shape: {e}")))?;
-            let input_tv: TValue = arr.into();
-
             let outputs = self
                 .plan
-                .run(&[input_tv])
+                .run(tvec!(to_tract(input)?.into()))
                 .map_err(|e| ModelError::Run(e.to_string()))?;
-
-            outputs
-                .into_iter()
-                .map(|out| {
-                    let view = out
-                        .to_array_view::<f32>()
-                        .map_err(|e| ModelError::Run(e.to_string()))?;
-                    let shape = view.shape().to_vec();
-                    let data: Vec<f32> = view.iter().cloned().collect();
-                    Ok(Tensor::new(shape, data)?)
-                })
-                .collect()
+            outputs.iter().map(|o| from_tract(o)).collect()
         }
     }
-}
 }
 
 #[cfg(test)]
@@ -219,7 +206,7 @@ mod tests {
         let m = test_verified_model();
         assert!(matches!(
             f.open(&m),
-            Err(fjell_models::ModelError::Unavailable)
+            Err(crate::ModelError::RuntimeUnavailable)
         ));
     }
 
@@ -229,16 +216,13 @@ mod tests {
         // Gyldige manifest-verifiseringer er tatt i `loader`; her tester vi at en
         // ikke-ONNX-buffer ikke åpnes — vei A kan ikke skru på grunn av en kastet fil.
         let m = test_verified_model();
-        let f = OnnxFactory;
-        assert!(matches!(
-            f.open(&m),
-            Err(fjell_models::ModelError::SessionOpen(_))
-        ));
+        let f = onnx::OnnxFactory;
+        assert!(matches!(f.open(&m), Err(crate::ModelError::SessionOpen(_))));
     }
 
     /// Slagtest: gyldig manifest over vilkårlige bytes (passer verifisering).
-    fn test_verified_model() -> fjell_models::VerifiedModel {
-        use fjell_models::{ModelManifest, Purpose};
+    fn test_verified_model() -> crate::VerifiedModel {
+        use crate::{ModelManifest, Purpose};
         let bytes = b"this is definitely not an onnx model".to_vec();
         let hash = blake3::hash(&bytes).to_hex();
         let manifest = ModelManifest {
@@ -255,7 +239,10 @@ mod tests {
             embedding_dim: 128,
             input_mean: 0.0,
             input_std: 1.0,
+            thresholds: [("face_min_quality".to_string(), 0.6)]
+                .into_iter()
+                .collect(),
         };
-        fjell_models::verify_bytes(manifest, bytes).expect("test manifest")
+        crate::verify_bytes(manifest, bytes).expect("test manifest")
     }
 }

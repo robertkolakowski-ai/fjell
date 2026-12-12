@@ -7,10 +7,8 @@
 //! «ikke analysert» (`Unavailable`) til en modell er lagt inn og godkjent.
 
 use fjell_core::model::{EyeAnalyzer, FaceAnalyzer, NullEyeAnalyzer, NullFaceAnalyzer};
-use fjell_models::{
-    FacePipeline, ModelEyeAnalyzer, OnnxFactory, SessionFactory, YunetInput,
-};
-use std::path::{Path, PathBuf};
+use fjell_models::{FacePipeline, ModelEyeAnalyzer, OnnxFactory, SessionFactory, YunetInput};
+use std::path::Path;
 use std::sync::Arc;
 
 /// Definisjon av de to analysatorene som kan tas i bruk.
@@ -66,12 +64,18 @@ fn load_face_pipeline(
     let yunet_manifest = yunet.manifest().clone();
     let sface_manifest = sface.manifest().clone();
 
-    // YuNet-innmat: bruk erklært input_shape (dynamisk → default 640×640).
+    // YuNet-innmat: erklært input_shape; 0 (dynamisk) gir standard 640×640.
     let (yw, yh) = match yunet_manifest.input_shape.as_slice() {
-        [1, _, h, w] => (*w, *h),
+        [1, _, h, w] if *h > 0 && *w > 0 => (*w, *h),
         _ => (640, 640),
     };
     let yunet_input = YunetInput { w: yw, h: yh };
+
+    // Terskler fra manifestene (kalibrert), med forsiktige standardverdier.
+    let min_quality = sface_manifest
+        .threshold(fjell_models::FACE_MIN_QUALITY)
+        .unwrap_or(1.0);
+    let score_threshold = yunet_manifest.threshold("face_min_score").unwrap_or(0.6);
 
     Ok(Some(FacePipeline::new(
         yunet_session,
@@ -79,40 +83,8 @@ fn load_face_pipeline(
         yunet_manifest,
         sface_manifest,
         yunet_input,
-        // img_w/img_h: YuNet kører på hele miniatyren; størrelse bestämmes ved kjøretid.
-        // Bruke en høyrise størrelse; skalingen i decode uses img_w/input.w.
-        // For en实际 thumb, img_w=thumb.w, img_h=thumb.h — dette må settes i detect().
-        // Vi använder 1.0 som placeholder; adapters vil kalibrere basert på thumb.
-        1.0,
-        1.0,
-        0.6,
+        score_threshold,
         0.3,
-        0.6,
+        min_quality,
     )))
-}
-
-/// Hjelper for tester: Null-analysatorer (ingen modeller).
-pub fn null_analyzers() -> Analyzers {
-    Analyzers {
-        eye: Arc::new(NullEyeAnalyzer),
-        face: Arc::new(NullFaceAnalyzer),
-    }
-}
-
-/// Struktur for å inspisere hva som ble lastet (diagnostikk).
-pub fn loaded_models(data_dir: &Path) -> Vec<String> {
-    let models_dir = data_dir.join("models");
-    let mut out = Vec::new();
-    for name in ["yunet", "sface", "eye"] {
-        let p = models_dir.join(format!("{name}.json"));
-        if p.exists() {
-            out.push(name.to_string());
-        }
-    }
-    out
-}
-
-/// Aktiveringslogg for modeller (visning i Innstillinger).
-pub fn model_dir(data_dir: &Path) -> PathBuf {
-    data_dir.join("models")
 }

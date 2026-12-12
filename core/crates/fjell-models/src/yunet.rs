@@ -46,11 +46,14 @@ pub fn iou(a: &FaceDetection, b: &FaceDetection) -> f32 {
     inter / (a.w * a.h + b.w * b.h - inter).max(1e-6)
 }
 
+/// (cls, obj, bbox, kps), hver med tre skalaer.
+type SplitOuts = (Vec<Tensor>, Vec<Tensor>, Vec<Tensor>, Vec<Tensor>);
+
 /// Deler opp `outs` i fire grupper (cls, obj, bbox, kps) — hver med 3 skalaer.
 /// Bruker samme indeks-basert mapping som spiken: YuNet-eksportering er
 /// `cls_8,16,32, obj_8,16,32, bbox_8,16,32, kps_8,16,32` (12 utganger), og
 /// `i / 3` + sluttdimensjonen avgjør kategorien.
-fn split_by_shape(outs: &[Tensor]) -> Result<(Vec<Tensor>, Vec<Tensor>, Vec<Tensor>, Vec<Tensor>), &'static str> {
+fn split_by_shape(outs: &[Tensor]) -> Result<SplitOuts, &'static str> {
     if outs.len() != 12 {
         return Err("forventet 12 YuNet-utganger");
     }
@@ -131,7 +134,11 @@ pub fn decode(
     }
 
     // NMS: behold høyest score først, sløyf lavest IoU.
-    dets.sort_by(|a, b| b.score.partial_cmp(&a.score).unwrap_or(std::cmp::Ordering::Equal));
+    dets.sort_by(|a, b| {
+        b.score
+            .partial_cmp(&a.score)
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
     let mut keep = Vec::new();
     for d in &dets {
         if keep.iter().all(|k| iou(k, d) < nms_iou) {
@@ -146,31 +153,75 @@ mod tests {
     use super::*;
 
     fn t(c: usize, data: Vec<f32>) -> Tensor {
-        Tensor { shape: vec![1, 1, c], data }
+        Tensor {
+            shape: vec![1, 1, c],
+            data,
+        }
     }
 
     /// Bygger 12 YuNet-utganger i rekkefølge cls×3, obj×3, bbox×3, kps×3.
-    fn outs_from(cls: [Vec<f32>; 3], obj: [Vec<f32>; 3], bbox: [Vec<f32>; 3], kps: [Vec<f32>; 3]) -> Vec<Tensor> {
+    fn outs_from(
+        cls: [Vec<f32>; 3],
+        obj: [Vec<f32>; 3],
+        bbox: [Vec<f32>; 3],
+        kps: [Vec<f32>; 3],
+    ) -> Vec<Tensor> {
         let mut v = Vec::with_capacity(12);
-        for s in 0..3 { v.push(t(1, cls[s].clone())); }
-        for s in 0..3 { v.push(t(1, obj[s].clone())); }
-        for s in 0..3 { v.push(t(4, bbox[s].clone())); }
-        for s in 0..3 { v.push(t(10, kps[s].clone())); }
+        for x in &cls {
+            v.push(t(1, x.clone()));
+        }
+        for x in &obj {
+            v.push(t(1, x.clone()));
+        }
+        for x in &bbox {
+            v.push(t(4, x.clone()));
+        }
+        for x in &kps {
+            v.push(t(10, x.clone()));
+        }
         v
     }
 
     #[test]
     fn iou_overlapping() {
-        let a = FaceDetection { x: 0.0, y: 0.0, w: 10.0, h: 10.0, score: 0.9, landmarks: [(0.0, 0.0); 5] };
-        let b = FaceDetection { x: 5.0, y: 0.0, w: 10.0, h: 10.0, score: 0.8, landmarks: [(0.0, 0.0); 5] };
+        let a = FaceDetection {
+            x: 0.0,
+            y: 0.0,
+            w: 10.0,
+            h: 10.0,
+            score: 0.9,
+            landmarks: [(0.0, 0.0); 5],
+        };
+        let b = FaceDetection {
+            x: 5.0,
+            y: 0.0,
+            w: 10.0,
+            h: 10.0,
+            score: 0.8,
+            landmarks: [(0.0, 0.0); 5],
+        };
         // 50 px² overlapp / (100 + 100 - 50) = 1/3
         assert!((iou(&a, &b) - 1.0 / 3.0).abs() < 1e-4);
     }
 
     #[test]
     fn iou_disjoint_is_zero() {
-        let a = FaceDetection { x: 0.0, y: 0.0, w: 10.0, h: 10.0, score: 0.9, landmarks: [(0.0, 0.0); 5] };
-        let b = FaceDetection { x: 20.0, y: 20.0, w: 10.0, h: 10.0, score: 0.8, landmarks: [(0.0, 0.0); 5] };
+        let a = FaceDetection {
+            x: 0.0,
+            y: 0.0,
+            w: 10.0,
+            h: 10.0,
+            score: 0.9,
+            landmarks: [(0.0, 0.0); 5],
+        };
+        let b = FaceDetection {
+            x: 20.0,
+            y: 20.0,
+            w: 10.0,
+            h: 10.0,
+            score: 0.8,
+            landmarks: [(0.0, 0.0); 5],
+        };
         assert_eq!(iou(&a, &b), 0.0);
     }
 
@@ -206,8 +257,16 @@ mod tests {
         let outs = outs_from(
             [cls0.clone(), zero.clone(), zero.clone()],
             [obj0.clone(), zero.clone(), zero.clone()],
-            [bbox0.clone(), vec![0.0; 640 * 640 * 4], vec![0.0; 640 * 640 * 4]],
-            [kps0.clone(), vec![0.0; 640 * 640 * 10], vec![0.0; 640 * 640 * 10]],
+            [
+                bbox0.clone(),
+                vec![0.0; 640 * 640 * 4],
+                vec![0.0; 640 * 640 * 4],
+            ],
+            [
+                kps0.clone(),
+                vec![0.0; 640 * 640 * 10],
+                vec![0.0; 640 * 640 * 10],
+            ],
         );
         let dets = decode(&outs, &input, 640.0, 640.0, 0.6, 0.3).unwrap();
         assert_eq!(dets.len(), 1);
@@ -226,16 +285,31 @@ mod tests {
         // Skala 8: cols=rows=80. To nabo-pixeler 3240 og 3241 med høy score.
         let mut cls0 = vec![0.0f32; 640 * 640];
         let mut obj0 = vec![0.0f32; 640 * 640];
-        cls0[3240] = 0.9; obj0[3240] = 0.9;
-        cls0[3241] = 0.8; obj0[3241] = 0.8;
-        let bbox0 = vec![0.0f32; 640 * 640 * 4];
+        cls0[3240] = 0.9;
+        obj0[3240] = 0.9;
+        cls0[3241] = 0.8;
+        obj0[3241] = 0.8;
+        // Bokser 24 px brede (exp(ln 3) * stride 8), 8 px forskjøvet: IoU 0,5 > nms 0,3.
+        let mut bbox0 = vec![0.0f32; 640 * 640 * 4];
+        for cell in [3240usize, 3241] {
+            bbox0[cell * 4 + 2] = 3f32.ln();
+            bbox0[cell * 4 + 3] = 3f32.ln();
+        }
         let kps0 = vec![0.0f32; 640 * 640 * 10];
         let zero = vec![0.0f32; 640 * 640];
         let outs = outs_from(
             [cls0.clone(), zero.clone(), zero.clone()],
             [obj0.clone(), zero.clone(), zero.clone()],
-            [bbox0.clone(), vec![0.0; 640 * 640 * 4], vec![0.0; 640 * 640 * 4]],
-            [kps0.clone(), vec![0.0; 640 * 640 * 10], vec![0.0; 640 * 640 * 10]],
+            [
+                bbox0.clone(),
+                vec![0.0; 640 * 640 * 4],
+                vec![0.0; 640 * 640 * 4],
+            ],
+            [
+                kps0.clone(),
+                vec![0.0; 640 * 640 * 10],
+                vec![0.0; 640 * 640 * 10],
+            ],
         );
         let dets = decode(&outs, &input, 640.0, 640.0, 0.6, 0.3).unwrap();
         // To nabo-pixeler med IoU ~1 → én beholdes (høyest score).
