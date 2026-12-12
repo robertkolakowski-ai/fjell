@@ -754,5 +754,22 @@
   "backup.rebuild.title": {"t": "Rebuild the index", "ctx": "Overskrift for valget i trygg modus"},
   "backup.rebuild.body": {"t": "If no copy fits, Fjell can build a new index from your folders. The damaged index is set aside in the app's data folder and is not deleted. \"Recently deleted\" and undo history are reset, but files that were in quarantine are put back, and no pictures are deleted. Fjell then scans your folders again.", "ctx": "Forklaring av hva som skjer når indeksen bygges på nytt"},
   "backup.rebuild.check": {"t": "I understand that \"Recently deleted\" and undo history are reset", "ctx": "Avkrysning som må være på før Bygg på nytt virker"},
-  "backup.rebuild.button": {"t": "Rebuild", "ctx": "Knapp som bygger indeksen på nytt"}
+  "backup.rebuild.button": {"t": "Rebuild", "ctx": "Knapp som bygger indeksen på nytt"},
+  "home2.hero.title": {"t": "{size} can be cleaned up", "ctx": "Hovedtall øverst på Hjem. {size} = formatert filstørrelse"},
+  "home2.hero.sub": {"t": "{count, plural, one {# photo} other {# photos}} in {kinds, plural, one {# category} other {# categories}}", "ctx": "Under hovedtallet på Hjem. {count} = antall bilder, {kinds} = antall kategorier med funn"},
+  "home2.hero.all": {"t": "Review everything", "ctx": "Stille knapp på Hjem: åpner Gjennomgang med alle kategorier", "len": "short"},
+  "home2.bar.title": {"t": "Space in your library", "ctx": "Overskrift over lagringsstolpen på Hjem", "len": "short"},
+  "home2.bar.summary": {"t": "{pct} of {total} can be cleaned up", "ctx": "Tekstekvivalent for lagringsstolpen. {pct} = formatert prosent, {total} = størrelse på biblioteket"},
+  "home2.bar.keep": {"t": "Kept", "ctx": "Forklaring i lagringsstolpen: resten av biblioteket", "len": "short"},
+  "home2.bar.trash": {"t": "In the trash", "ctx": "Forklaring i lagringsstolpen: bilder som alt er flyttet til papirkurven", "len": "short"},
+  "home2.cat.empty": {"t": "Nothing to clean", "ctx": "Kategorikort på Hjem uten funn", "len": "short"},
+  "review2.size.label": {"t": "Photo size", "ctx": "Navn på størrelsesvelgeren i Gjennomgang", "len": "short"},
+  "review2.size.s": {"t": "Small", "ctx": "Størrelsesvalg: små bilder", "len": "short"},
+  "review2.size.m": {"t": "Medium", "ctx": "Størrelsesvalg: middels bilder", "len": "short"},
+  "review2.size.l": {"t": "Large", "ctx": "Størrelsesvalg: store bilder", "len": "short"},
+  "review2.cat.empty": {"t": "Nothing to clean", "ctx": "Kategorikort i Gjennomgang uten funn", "len": "short"},
+  "onb2.promise.nothing": {"t": "Nothing is deleted without you", "ctx": "Løfte 1 på Velkommen"},
+  "onb2.promise.undo": {"t": "Everything can be undone", "ctx": "Løfte 2 på Velkommen"},
+  "onb2.promise.local": {"t": "Your photos stay on this PC", "ctx": "Løfte 3 på Velkommen"},
+  "onb2.promises.label": {"t": "Our three promises", "ctx": "Navn på løfteliste"}
 }

@@ -757,6 +757,23 @@ export interface MessageParams {
   "backup.rebuild.body": Record<never, never>;
   "backup.rebuild.check": Record<never, never>;
   "backup.rebuild.button": Record<never, never>;
+  "home2.hero.title": { size: string | number };
+  "home2.hero.sub": { count: number; kinds: number };
+  "home2.hero.all": Record<never, never>;
+  "home2.bar.title": Record<never, never>;
+  "home2.bar.summary": { pct: string | number; total: string | number };
+  "home2.bar.keep": Record<never, never>;
+  "home2.bar.trash": Record<never, never>;
+  "home2.cat.empty": Record<never, never>;
+  "review2.size.label": Record<never, never>;
+  "review2.size.s": Record<never, never>;
+  "review2.size.m": Record<never, never>;
+  "review2.size.l": Record<never, never>;
+  "review2.cat.empty": Record<never, never>;
+  "onb2.promise.nothing": Record<never, never>;
+  "onb2.promise.undo": Record<never, never>;
+  "onb2.promise.local": Record<never, never>;
+  "onb2.promises.label": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;
@@ -974,4 +991,14 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "settings.protections.add",
   "settings.protections.folder.title",
   "settings.protections.folder.submit",
+  "home2.hero.all",
+  "home2.bar.title",
+  "home2.bar.keep",
+  "home2.bar.trash",
+  "home2.cat.empty",
+  "review2.size.label",
+  "review2.size.s",
+  "review2.size.m",
+  "review2.size.l",
+  "review2.cat.empty",
 ]);

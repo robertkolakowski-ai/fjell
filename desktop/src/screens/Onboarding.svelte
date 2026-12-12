@@ -4,7 +4,7 @@
   import { onDestroy, tick } from "svelte";
   import type { CoreBridge } from "../bridge/core-bridge";
   import { useBridge } from "../context";
-  import { Button, LiveRegion, StatTile } from "../lib";
+  import { Button, Contours, Icon, LiveRegion, StatTile } from "../lib";
   import { fmt, tr } from "../lib/i18n";
   import { navigate } from "../router";
   import FolderDialog from "./FolderDialog.svelte";
@@ -111,16 +111,20 @@
   const goHome = () => navigate({ name: "home" });
 </script>
 
+<div class="onb-wrap">
 <section bind:this={root} class="onb">
   <div class="steps">
     <p class="step">{$tr("onb.step", { step, total: STEPS })}</p>
-    <span class="dots" aria-hidden="true">
-      {#each Array.from({ length: STEPS }, (_, i) => i + 1) as n (n)}<span class="dot" class:now={n === step} class:past={n < step}></span>{/each}
-    </span>
+    <span class="bar" aria-hidden="true"><span class="fill" style:inline-size="{(step / STEPS) * 100}%"></span></span>
   </div>
   {#if view.kind === "welcome"}
     <h1 tabindex="-1">{$tr("onb.welcome.title")}</h1>
     <p>{$tr("onb.welcome.body")}</p>
+    <ul class="promises" aria-label={$tr("onb2.promises.label")}>
+      <li><Icon name="shield" />{$tr("onb2.promise.nothing")}</li>
+      <li><Icon name="undo" />{$tr("onb2.promise.undo")}</li>
+      <li><Icon name="folder" />{$tr("onb2.promise.local")}</li>
+    </ul>
     <div class="row"><Button variant="primary" onclick={() => send({ type: "begin" })}>{$tr("onb.start.button")}</Button></div>
   {:else if view.kind === "chooseFolders"}
     <h1 tabindex="-1">{$tr("onb.folders.title")}</h1>
@@ -186,19 +190,28 @@
     </div>
   {/if}
 </section>
+<aside class="art" aria-hidden="true"><Contours motif="sti" size="lg" /></aside>
+</div>
 
 <style>
-  .onb {
-    max-inline-size: var(--w-narrow); margin-inline: auto; margin-block-start: var(--space-5);
-    padding: var(--space-6) var(--space-6) var(--space-5);
-    background: var(--c-surface); border: var(--border-width) solid var(--c-border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+  /* Fullskjerm uten sidemeny (V2 3 «Onboarding»): tekst til venstre (maks 28 rem), kotelinje-illustrasjon til høyre fra 900 px. */
+  .onb-wrap { display: grid; grid-template-columns: minmax(0, 1fr); min-block-size: calc(100vh - 6rem); align-items: stretch; }
+  .onb { align-self: center; inline-size: 100%; max-inline-size: 28rem; margin-inline: auto; padding: var(--space-5) 0; }
+  .art { display: none; }
+  @media (min-width: 56.25rem) {
+    .onb-wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-6); margin: 0 calc(-1 * var(--gutter)) calc(-1 * var(--space-6)); min-block-size: calc(100vh - 3.25rem); }
+    .onb { margin-inline: auto var(--space-4); padding-inline-start: var(--gutter); }
+    .art { display: flex; align-items: center; justify-content: center; padding: var(--space-6); background: var(--c-surface-sunken); border-inline-start: var(--border-width) solid var(--c-border-subtle); }
+    .art :global(.contours) { max-inline-size: 36rem; }
   }
-  .steps { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin-block-end: var(--space-5); }
+  .steps { display: grid; gap: var(--space-2); margin-block-end: var(--space-5); }
   .step { margin: 0; color: var(--c-text-muted); font-size: var(--fs-sm); font-weight: var(--fw-semibold); font-variant-numeric: var(--num); }
-  .dots { display: inline-flex; align-items: center; gap: var(--space-1); }
-  .dot { inline-size: var(--space-2); block-size: var(--space-2); border: var(--border-width) solid var(--c-border-strong); border-radius: var(--radius-pill); background: transparent; }
-  .dot.past { background: var(--c-border-strong); }
-  .dot.now { inline-size: var(--space-5); background: var(--c-accent); border-color: var(--c-accent); }
+  .bar { display: block; block-size: 0.25rem; border-radius: var(--radius-pill); background: var(--c-border-subtle); overflow: hidden; }
+  .fill { display: block; block-size: 100%; border-radius: inherit; background: var(--c-accent); }
+  .promises { list-style: none; margin: 0 0 var(--space-4); padding: 0; display: grid; gap: var(--space-3); }
+  .promises li { display: flex; align-items: center; gap: var(--space-3); font-weight: var(--fw-medium); }
+  .promises :global(svg) { flex: none; color: var(--c-accent); }
+  @media (forced-colors: active) { .fill { background: Highlight; } .bar { border: 1px solid CanvasText; } .promises :global(svg) { color: CanvasText; } }
   h1 { margin-block: 0 var(--space-3); font-size: var(--fs-xl); line-height: var(--lh-tight); letter-spacing: -0.01em; }
   h1:focus { outline: none; }
   h2 { margin: 0 0 var(--space-2); font-size: var(--fs-lg); }
@@ -211,5 +224,4 @@
   .ack { padding: var(--space-4) var(--space-5); border: var(--border-width) solid var(--c-border-strong); border-radius: var(--radius-lg); background: var(--c-surface-sunken); }
   .check { display: flex; gap: var(--space-3); align-items: flex-start; min-block-size: var(--target-min); }
   .check input { inline-size: 1.25rem; block-size: 1.25rem; margin-block-start: 0.15rem; flex: none; }
-  @media (max-width: 36rem) { .onb { padding: var(--space-4); } }
 </style>

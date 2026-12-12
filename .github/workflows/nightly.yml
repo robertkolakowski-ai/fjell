@@ -19,7 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # windows-latest bare ved manuell kjøring (Windows på forespørsel, 2026-12-12)
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -35,8 +36,10 @@ jobs:
         run: just bench
 
   # Playwright mot vite dev med MockBridge (hele settet, inkludert ytelses- og aksetestene).
+  # På egen VPS (CI_RUNNER, docs/DEPLOY-VPS.md del 3) hoppes ytelsestestene («p95» i tittelen) over: maskinen deler last med
+  # andre tjenester, så tallene sier ingenting. Ytelsen måles i `desktop` på windows-latest og i `bench` over.
   e2e:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -49,10 +52,11 @@ jobs:
         working-directory: desktop
         run: |
           npm ci --no-audit --no-fund
-          npx playwright install --with-deps chromium
+          if [ "${{ runner.environment }}" = "github-hosted" ]; then npx playwright install --with-deps chromium; else npx playwright install chromium; fi
       - name: Playwright (e2e, axe, ytelse)
         working-directory: desktop
-        run: npx playwright test
+        run: |
+          if [ "${{ runner.environment }}" = "github-hosted" ]; then npx playwright test; else npx playwright test --grep-invert p95; fi
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
@@ -64,6 +68,7 @@ jobs:
   # dette er et billig sikkerhetsnett som fanger avhengighetsdrift (Tauri, WebView2) uten ny pakking.
   # `cargo check` trenger frontendDist, så vi lager en tom dist (ingen npm, ingen signering).
   desktop-windows:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 45
     steps:
