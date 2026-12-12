@@ -3,6 +3,7 @@
 import type { CoreBridge } from "../bridge/core-bridge";
 import { groupCards } from "../bridge/groups";
 import type { BridgeError, Card, Detail, Group, ReasonCode } from "../bridge/types";
+import { ZOOM_STEPS } from "./seriesState";
 
 export type GroupPhase = "loading" | "ready" | "working" | "committed" | "error";
 
@@ -119,4 +120,57 @@ export async function listGroups(bridge: CoreBridge): Promise<Group[]> {
     out.push(...groupCards(cards));
   }
   return out;
+}
+
+/** Hva vi vet om ett bildes filstørrelse i forhold til de andre (bare det kjernen leverer: kortets `bytes`; keeper har ingen størrelse). */
+export type SizeNote = { kind: "unknown" } | { kind: "same" } | { kind: "largest" } | { kind: "smaller"; delta: number };
+
+export interface SizeReport {
+  /** Per asset. */
+  notes: ReadonlyMap<number, SizeNote>;
+  /** Alle kjente størrelser er like (ingen avvik å utheve). */
+  allSame: boolean;
+}
+
+/** Avvik i filstørrelse: sammenlignes med største kjente størrelse i gruppen. Ingen avvik når alle kjente er like (eksakte kopier). */
+export function sizeReport(items: readonly GroupItem[]): SizeReport {
+  const known = items.filter((i) => i.bytes !== null);
+  const max = known.reduce((m, i) => Math.max(m, i.bytes as number), 0);
+  const allSame = known.length > 0 && known.every((i) => i.bytes === max);
+  const notes = new Map<number, SizeNote>();
+  for (const i of items) {
+    if (i.bytes === null) notes.set(i.asset, { kind: "unknown" });
+    else if (allSame) notes.set(i.asset, { kind: "same" });
+    else if (i.bytes === max) notes.set(i.asset, { kind: "largest" });
+    else notes.set(i.asset, { kind: "smaller", delta: max - i.bytes });
+  }
+  return { notes, allSame };
+}
+
+/** Bildene i miniatyrstabelen i filmstripen: keeper først, så forslagene; høyst `max`. */
+export const stackAssets = (g: Group, max = 3): number[] =>
+  [...(g.keeper !== null ? [g.keeper] : []), ...g.cards.map((c) => c.asset)].slice(0, max);
+
+/** Felles zoom/panorering: pan er 0–1 per akse (0,5 = midten) og gjelder alle bildene. */
+export const clampPan = (v: number): number => Math.min(1, Math.max(0, v));
+export type PanDir = "left" | "right" | "up" | "down";
+export const PAN_STEP = 0.15;
+export function panBy(p: { x: number; y: number }, dir: PanDir, step = PAN_STEP): { x: number; y: number } {
+  switch (dir) {
+    case "left": return { x: clampPan(p.x - step), y: p.y };
+    case "right": return { x: clampPan(p.x + step), y: p.y };
+    case "up": return { x: p.x, y: clampPan(p.y - step) };
+    case "down": return { x: p.x, y: clampPan(p.y + step) };
+  }
+}
+/** Pil -> panorering (bare brukt når bildene er zoomet inn). */
+export const panKey = (key: string): PanDir | null =>
+  key === "ArrowLeft" ? "left" : key === "ArrowRight" ? "right" : key === "ArrowUp" ? "up" : key === "ArrowDown" ? "down" : null;
+
+/** Neste zoomtrinn (samme trinn som serie-sammenligning). */
+export function stepZoom(z: number, e: "zoomIn" | "zoomOut" | "zoomReset"): number {
+  if (e === "zoomReset") return 1;
+  const i = ZOOM_STEPS.findIndex((s) => s >= z - 1e-9);
+  const cur = i < 0 ? ZOOM_STEPS.length - 1 : i;
+  return ZOOM_STEPS[e === "zoomIn" ? Math.min(ZOOM_STEPS.length - 1, cur + 1) : Math.max(0, cur - 1)];
 }

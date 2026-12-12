@@ -68,6 +68,8 @@
   .btn.stage:hover:not(:disabled):not([aria-disabled="true"]) { background: var(--c-stage-border); }
   .btn.stage.danger { color: var(--c-stage-danger); border-color: var(--c-stage-danger); }
   .btn.stage.ok { color: var(--c-stage-ok); border-color: var(--c-stage-ok); }
+  .btn.stage.quiet { border-color: transparent; color: var(--c-stage-muted); }
+  .btn.stage.quiet:hover:not(:disabled):not([aria-disabled="true"]) { border-color: transparent; color: var(--c-stage-text); }
   .btn.stage:focus-visible { outline-color: var(--c-stage-focus); }
   .btn:disabled, .btn[aria-disabled="true"] {
     cursor: not-allowed;
