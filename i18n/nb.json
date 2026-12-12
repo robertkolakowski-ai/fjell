@@ -730,5 +730,18 @@
   "backup.rebuild.title": {"t": "Bygg indeksen på nytt", "ctx": "Overskrift for valget i trygg modus"},
   "backup.rebuild.body": {"t": "Hvis ingen kopi passer, kan Fjell bygge en ny indeks fra mappene dine. Den ødelagte indeksen legges til side i appens datamappe og slettes ikke. «Nylig slettet» og angrehistorikk nullstilles, men filer som lå i karantenen legges tilbake, og ingen bilder slettes. Fjell skanner mappene på nytt.", "ctx": "Forklaring av hva som skjer når indeksen bygges på nytt"},
   "backup.rebuild.check": {"t": "Jeg forstår at «Nylig slettet» og angrehistorikk nullstilles", "ctx": "Avkrysning som må være på før Bygg på nytt virker"},
-  "backup.rebuild.button": {"t": "Bygg på nytt", "ctx": "Knapp som bygger indeksen på nytt"}
+  "backup.rebuild.button": {"t": "Bygg på nytt", "ctx": "Knapp som bygger indeksen på nytt"},
+  "home2.hero.title": {"t": "{size} kan ryddes", "ctx": "Hovedtall øverst på Hjem. {size} = formatert filstørrelse"},
+  "home2.hero.sub": {"t": "{count, plural, one {# bilde} other {# bilder}} i {kinds, plural, one {# kategori} other {# kategorier}}", "ctx": "Under hovedtallet på Hjem. {count} = antall bilder, {kinds} = antall kategorier med funn"},
+  "home2.hero.all": {"t": "Se gjennom alt", "ctx": "Stille knapp på Hjem: åpner Gjennomgang med alle kategorier", "len": "short"},
+  "home2.bar.title": {"t": "Plass i biblioteket", "ctx": "Overskrift over lagringsstolpen på Hjem", "len": "short"},
+  "home2.bar.summary": {"t": "{pct} av {total} kan ryddes", "ctx": "Tekstekvivalent for lagringsstolpen. {pct} = formatert prosent, {total} = størrelse på biblioteket"},
+  "home2.bar.keep": {"t": "Beholdes", "ctx": "Forklaring i lagringsstolpen: resten av biblioteket", "len": "short"},
+  "home2.bar.trash": {"t": "I papirkurven", "ctx": "Forklaring i lagringsstolpen: bilder som alt er flyttet til papirkurven", "len": "short"},
+  "home2.cat.empty": {"t": "Ingenting å rydde", "ctx": "Kategorikort på Hjem uten funn", "len": "short"},
+  "review2.size.label": {"t": "Bildestørrelse", "ctx": "Navn på størrelsesvelgeren i Gjennomgang", "len": "short"},
+  "review2.size.s": {"t": "Små", "ctx": "Størrelsesvalg: små bilder", "len": "short"},
+  "review2.size.m": {"t": "Middels", "ctx": "Størrelsesvalg: middels bilder", "len": "short"},
+  "review2.size.l": {"t": "Store", "ctx": "Størrelsesvalg: store bilder", "len": "short"},
+  "review2.cat.empty": {"t": "Ingenting å rydde", "ctx": "Kategorikort i Gjennomgang uten funn", "len": "short"}
 }
