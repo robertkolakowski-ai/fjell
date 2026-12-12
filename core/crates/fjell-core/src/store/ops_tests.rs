@@ -249,7 +249,10 @@ fn list_albums_sorted_by_id_with_shared_flag() {
     let out = s.list_albums().unwrap();
     assert_eq!(
         out,
-        vec![(3, "Skjermbilder".to_string(), true), (7, "Ferie".to_string(), false)]
+        vec![
+            (3, "Skjermbilder".to_string(), true),
+            (7, "Ferie".to_string(), false)
+        ]
     );
 }
 
