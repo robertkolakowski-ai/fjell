@@ -5,7 +5,8 @@
 //! Grensesnitt:
 //! - `ModelManifest`: lokal JSON-beskrivelse (hash, størrelse, lisens, former, kalibrerte terskler).
 //! - `load_verified`/`verify_bytes`: verifiserer hash, størrelse (≤ 40 MB) og lisens (tillatt-liste).
-//! - `OnnxSession`/`SessionFactory`: kjøreport; `MockSession` til tester; ekte ONNX bak featuren `onnx`.
+//! - `OnnxSession`/`SessionFactory`: kjøreport; `MockSession` til tester; ekte ONNX (`tract`) bak featuren `onnx`.
+//! - `PipelineFaceAnalyzer`: YuNet + SFace (`faceproc`); se `docs/v1/MODELLER.md` avsnitt 10.
 //! - `ModelEyeAnalyzer`/`ModelFaceAnalyzer`: implementerer `EyeAnalyzer`/`FaceAnalyzer`, svarer
 //!   `Unavailable` (aldri «ingen funn») når modell mangler, feiler verifisering eller kjøremotor mangler.
 //!
@@ -13,11 +14,12 @@
 
 pub mod adapters;
 pub mod error;
+pub mod faceproc;
 pub mod loader;
 pub mod manifest;
 pub mod session;
 
-pub use adapters::{preprocess, ModelEyeAnalyzer, ModelFaceAnalyzer};
+pub use adapters::{preprocess, ModelEyeAnalyzer, ModelFaceAnalyzer, PipelineFaceAnalyzer};
 pub use error::ModelError;
 pub use loader::{load_verified, verify_bytes, VerifiedModel};
 pub use manifest::{

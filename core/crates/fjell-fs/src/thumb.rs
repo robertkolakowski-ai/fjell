@@ -12,7 +12,7 @@
 //! Feil: ukjent/ikke-støttet format, eller manglende kodek, gir `Unavailable`; ødelagt data i et
 //! støttet format gir `Corrupt`. Se `docs/mvp/DEKODING.md`.
 
-use fjell_core::model::{SourceError, Thumb, ThumbFmt, THUMB_MAX_SIDE};
+use fjell_core::model::{SourceError, Thumb, ThumbFmt, FACE_MAX_SIDE, THUMB_MAX_SIDE};
 use image::metadata::Orientation;
 use image::{DynamicImage, ImageDecoder, ImageReader};
 use std::path::Path;
@@ -126,25 +126,41 @@ pub fn make_thumb_with(
     path: &Path,
     extra: Option<&dyn FrameDecoder>,
 ) -> Result<Thumb, SourceError> {
+    make_scaled_with(path, extra, THUMB_MAX_SIDE)
+}
+
+/// Bilde til ansiktsanalyse (lengste side ≤ `FACE_MAX_SIDE`), med eksplisitt ekstra dekoder (tester).
+pub fn make_face_image_with(
+    path: &Path,
+    extra: Option<&dyn FrameDecoder>,
+) -> Result<Thumb, SourceError> {
+    make_scaled_with(path, extra, FACE_MAX_SIDE)
+}
+
+fn make_scaled_with(
+    path: &Path,
+    extra: Option<&dyn FrameDecoder>,
+    max_side: u32,
+) -> Result<Thumb, SourceError> {
     if is_image_crate(path) {
         let mut dec = open(path)?;
         let orientation = dec.orientation().unwrap_or(Orientation::NoTransforms);
         let img = DynamicImage::from_decoder(dec).map_err(|_| SourceError::Corrupt)?;
-        return Ok(finish(img, orientation));
+        return Ok(finish(img, orientation, max_side));
     }
     // Fil finnes (sjekket av kalleren), men uten dekoder: ikke «ødelagt».
     let d = extra_for(path, extra).ok_or(SourceError::Unavailable)?;
-    let frame = d.decode(path, THUMB_MAX_SIDE)?;
+    let frame = d.decode(path, max_side)?;
     let img = image::RgbaImage::from_raw(frame.w, frame.h, frame.rgba)
         .map(DynamicImage::ImageRgba8)
         .ok_or(SourceError::Corrupt)?;
     let o = Orientation::from_exif(frame.exif_orientation).unwrap_or(Orientation::NoTransforms);
-    Ok(finish(img, o))
+    Ok(finish(img, o, max_side))
 }
 
-fn finish(img: DynamicImage, orientation: Orientation) -> Thumb {
-    let mut small = if img.width().max(img.height()) > THUMB_MAX_SIDE {
-        img.thumbnail(THUMB_MAX_SIDE, THUMB_MAX_SIDE)
+fn finish(img: DynamicImage, orientation: Orientation, max_side: u32) -> Thumb {
+    let mut small = if img.width().max(img.height()) > max_side {
+        img.thumbnail(max_side, max_side)
     } else {
         img
     };

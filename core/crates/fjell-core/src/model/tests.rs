@@ -64,3 +64,21 @@ fn ticket_carries_confirmation() {
         (7, &[AssetId(1)][..], 100)
     );
 }
+
+#[test]
+fn face_image_allows_640_but_thumbnail_stays_at_256() {
+    assert!(Thumb::new_face(640, 1, ThumbFmt::Gray8, vec![0; 640]).is_ok());
+    assert_eq!(
+        Thumb::new_face(641, 1, ThumbFmt::Gray8, vec![0; 641]),
+        Err(ThumbError::TooLarge)
+    );
+    // Vanlige miniatyrer er upåvirket: taket er fortsatt 256.
+    assert_eq!(
+        Thumb::new(257, 1, ThumbFmt::Gray8, vec![0; 257]),
+        Err(ThumbError::TooLarge)
+    );
+    assert_eq!(
+        Thumb::new_face(0, 4, ThumbFmt::Gray8, vec![]),
+        Err(ThumbError::ZeroSize)
+    );
+}

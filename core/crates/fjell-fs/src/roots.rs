@@ -254,6 +254,11 @@ impl AssetSource for MultiSource {
         src.thumbnail(&rel)
     }
 
+    fn face_image(&self, id: &SourceId) -> Result<Thumb, SourceError> {
+        let (src, rel) = self.route(id)?;
+        src.face_image(&rel)
+    }
+
     fn read_bytes(&self, id: &SourceId) -> Result<Box<dyn Read + Send>, SourceError> {
         let (src, rel) = self.route(id)?;
         src.read_bytes(&rel)

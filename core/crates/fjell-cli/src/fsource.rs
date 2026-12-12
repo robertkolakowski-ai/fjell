@@ -32,6 +32,9 @@ impl AssetSource for FsSource {
     fn thumbnail(&self, id: &SourceId) -> Result<Thumb, SourceError> {
         self.0.thumbnail(id)
     }
+    fn face_image(&self, id: &SourceId) -> Result<Thumb, SourceError> {
+        self.0.face_image(id)
+    }
     fn read_bytes(&self, id: &SourceId) -> Result<Box<dyn Read + Send>, SourceError> {
         self.0.read_bytes(id)
     }

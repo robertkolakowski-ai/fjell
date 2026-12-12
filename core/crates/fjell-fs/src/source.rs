@@ -307,6 +307,16 @@ impl AssetSource for FsSource {
         })
     }
 
+    fn face_image(&self, id: &SourceId) -> Result<Thumb, SourceError> {
+        let p = self.path_of(id)?;
+        let md = fs::metadata(os_path(&p)).map_err(|e| self.scan_err(e))?;
+        if !(self.local)(&p, &md) || !self.decode {
+            return Err(SourceError::Unavailable);
+        }
+        // Bevisst uten cache: 640 px-bildet brukes én gang og lagres aldri (personvern, diskplass).
+        thumb::make_face_image_with(&os_path(&p), self.extra)
+    }
+
     fn thumbnail(&self, id: &SourceId) -> Result<Thumb, SourceError> {
         let p = self.path_of(id)?;
         let md = fs::metadata(os_path(&p)).map_err(|e| self.scan_err(e))?;

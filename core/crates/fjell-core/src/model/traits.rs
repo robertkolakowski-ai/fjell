@@ -39,6 +39,11 @@ pub trait AssetSource: Send + Sync {
     fn list_changes(&self, since: Option<&ChangeToken>) -> Result<ChangeSet, SourceError>;
     /// Miniatyr, lengste side 256 px, orientering brukt.
     fn thumbnail(&self, id: &SourceId) -> Result<Thumb, SourceError>;
+    /// Bilde til ansiktsanalyse, lengste side ≤ `FACE_MAX_SIDE` (640 px), orientering brukt. Skal ikke lagres
+    /// (verken i cache eller indeks). Standard: samme som `thumbnail`, for kilder som ikke kan mer.
+    fn face_image(&self, id: &SourceId) -> Result<Thumb, SourceError> {
+        self.thumbnail(id)
+    }
     /// Strømmende lesing av filbytes.
     fn read_bytes(&self, id: &SourceId) -> Result<Box<dyn Read + Send>, SourceError>;
 }

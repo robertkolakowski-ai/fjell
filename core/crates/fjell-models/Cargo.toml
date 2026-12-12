@@ -10,16 +10,18 @@ workspace = true
 # Modelladapter (V1): implementerer `EyeAnalyzer`/`FaceAnalyzer` fra `fjell_core::model`.
 # Avhenger bare av `fjell-core` internt; `fjell-core` kjenner aldri denne krate-en (tools/check-layers).
 # Ingen modellfiler i repoet og ingen nettverkskode. ONNX-kjøring ligger bak featuren `onnx` (av som standard);
-# runtime-avhengigheten (ort/tract) er bevisst ikke lagt inn ennå, se docs/v1/MODELLER.md.
+# ONNX-kjøring er `tract` (ren Rust, vei A, docs/v1/MODELLER.md avsnitt 9), bare bak featuren `onnx`.
+# Versjonen er pinnet (`=`): oppgradering skal være et bevisst valg som måles på nytt.
 [features]
 default = []
-onnx = []
+onnx = ["dep:tract-onnx"]
 
 [dependencies]
 fjell-core = { path = "../fjell-core" }
 blake3 = "1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
+tract-onnx = { version = "=0.23.10", optional = true }
 
 [dev-dependencies]
 tempfile = "3"

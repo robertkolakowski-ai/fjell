@@ -54,6 +54,9 @@ use std::fmt;
 pub const ALGO_VER: AlgoVer = AlgoVer(1);
 /// Lengste side på miniatyr levert av plattformen.
 pub const THUMB_MAX_SIDE: u32 = 256;
+/// Lengste side på bildet som gis til ansiktsanalyse (`AssetSource::face_image`). Større enn miniatyren fordi
+/// 256 px mister de fleste ansikter i gruppebilder (docs/v1/MODELLER.md avsnitt 7.4 og 10). Aldri lagret.
+pub const FACE_MAX_SIDE: u32 = 640;
 
 /// Stabil intern ID (`asset.id` i indeksen).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -362,7 +365,7 @@ impl fmt::Display for ThumbError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             ThumbError::ZeroSize => write!(f, "thumb has zero width or height"),
-            ThumbError::TooLarge => write!(f, "thumb longest side exceeds {THUMB_MAX_SIDE}"),
+            ThumbError::TooLarge => write!(f, "thumb longest side exceeds the limit ({THUMB_MAX_SIDE}, or {FACE_MAX_SIDE} for face images)"),
             ThumbError::BadLength { expected, got } => {
                 write!(f, "thumb data length {got}, expected {expected}")
             }
@@ -373,12 +376,27 @@ impl fmt::Display for ThumbError {
 impl std::error::Error for ThumbError {}
 
 impl Thumb {
-    /// Validerer størrelse og datalengde.
+    /// Validerer størrelse (lengste side ≤ `THUMB_MAX_SIDE`) og datalengde.
     pub fn new(w: u32, h: u32, fmt: ThumbFmt, data: Vec<u8>) -> Result<Thumb, ThumbError> {
+        Self::new_up_to(w, h, fmt, data, THUMB_MAX_SIDE)
+    }
+
+    /// Som `new`, men for bilder til ansiktsanalyse: lengste side ≤ `FACE_MAX_SIDE`.
+    pub fn new_face(w: u32, h: u32, fmt: ThumbFmt, data: Vec<u8>) -> Result<Thumb, ThumbError> {
+        Self::new_up_to(w, h, fmt, data, FACE_MAX_SIDE)
+    }
+
+    fn new_up_to(
+        w: u32,
+        h: u32,
+        fmt: ThumbFmt,
+        data: Vec<u8>,
+        max_side: u32,
+    ) -> Result<Thumb, ThumbError> {
         if w == 0 || h == 0 {
             return Err(ThumbError::ZeroSize);
         }
-        if w.max(h) > THUMB_MAX_SIDE {
+        if w.max(h) > max_side {
             return Err(ThumbError::TooLarge);
         }
         let expected = w as usize * h as usize * fmt.bytes_per_pixel();

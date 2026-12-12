@@ -16,6 +16,7 @@ use crate::model::{
     AssetSource, Embedding, FaceBox, FaceObservation, FakeClock, ProtectScope, ReasonCode,
     ReasonDetail, RuleCondition, SuggestionKind,
 };
+use crate::model::{FaceAnalyzer, Thumb, ThumbFmt};
 use crate::people::MemFaceAnalyzer;
 use crate::pipeline::tests::{scene, Counting, Fx, H, W};
 use crate::store::Store;
@@ -470,4 +471,59 @@ fn keeper_rule_protected_folder_blocks_series_and_rule_suggestions() {
         assert_eq!(count("SELECT count(*) FROM action_log"), 0);
     }
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+/// Kilde som gir et større bilde til ansiktsanalyse enn miniatyren (som `FsSource` gjør).
+struct BigFaceSource(Arc<Counting>);
+
+impl AssetSource for BigFaceSource {
+    fn list_changes(
+        &self,
+        since: Option<&crate::model::ChangeToken>,
+    ) -> Result<crate::model::ChangeSet, crate::model::SourceError> {
+        self.0.list_changes(since)
+    }
+    fn thumbnail(&self, id: &crate::model::SourceId) -> Result<Thumb, crate::model::SourceError> {
+        self.0.thumbnail(id)
+    }
+    fn face_image(&self, _id: &crate::model::SourceId) -> Result<Thumb, crate::model::SourceError> {
+        Thumb::new_face(600, 400, ThumbFmt::Gray8, vec![7; 600 * 400])
+            .map_err(|_| crate::model::SourceError::Corrupt)
+    }
+    fn read_bytes(
+        &self,
+        id: &crate::model::SourceId,
+    ) -> Result<Box<dyn Read + Send>, crate::model::SourceError> {
+        self.0.read_bytes(id)
+    }
+}
+
+/// Husker størrelsen på hver miniatyr analysatoren får.
+#[derive(Default)]
+struct SizeProbe(std::sync::Mutex<Vec<(u32, u32)>>);
+
+impl FaceAnalyzer for SizeProbe {
+    fn detect(&self, t: &Thumb) -> Result<Vec<FaceObservation>, crate::model::AnalyzeError> {
+        self.0.lock().unwrap().push((t.w, t.h));
+        Ok(vec![])
+    }
+}
+
+#[test]
+fn face_analysis_gets_the_large_face_image_not_the_256_px_thumbnail() {
+    let mut fx = Fx::new();
+    fx.corpus();
+    let probe = Arc::new(SizeProbe::default());
+    let f = Fjell::with_analyzers(
+        Store::open_in_memory().unwrap(),
+        Arc::new(BigFaceSource(fx.src.clone())),
+        Arc::new(FakeClock::new(5_000_000)),
+        Arc::new(crate::model::NullEyeAnalyzer),
+        probe.clone(),
+    );
+    f.face_index_set(true).unwrap();
+    scan(&f);
+    let seen = probe.0.lock().unwrap().clone();
+    assert!(!seen.is_empty());
+    assert!(seen.iter().all(|s| *s == (600, 400)), "{seen:?}");
 }

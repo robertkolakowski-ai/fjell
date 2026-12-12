@@ -29,6 +29,11 @@ impl Tensor {
 /// En åpen modell. Én inn-tensor, én ut-tensor (modellen pakkes slik at utdata følger kontrakten i `adapters`).
 pub trait OnnxSession: Send + Sync {
     fn run(&self, input: &Tensor) -> Result<Tensor, ModelError>;
+
+    /// Alle utdata i modellens rekkefølge (detektorer har flere). Standard: bare den ene fra `run`.
+    fn run_all(&self, input: &Tensor) -> Result<Vec<Tensor>, ModelError> {
+        self.run(input).map(|t| vec![t])
+    }
 }
 
 /// Åpner økter. Implementeres av runtime-integrasjonen; får bare verifiserte modeller.
@@ -83,6 +88,9 @@ impl<T: OnnxSession + ?Sized> OnnxSession for std::sync::Arc<T> {
     fn run(&self, input: &Tensor) -> Result<Tensor, ModelError> {
         (**self).run(input)
     }
+    fn run_all(&self, input: &Tensor) -> Result<Vec<Tensor>, ModelError> {
+        (**self).run_all(input)
+    }
 }
 
 /// Fabrikk som gir ut en delt `MockSession` (for tester).
@@ -96,17 +104,66 @@ impl SessionFactory for MockFactory {
 
 #[cfg(feature = "onnx")]
 pub mod onnx {
-    //! Plassholder for den ekte ONNX-fabrikken. Ingen runtime-krate (ort/tract) er lagt inn:
-    //! den finnes ikke i Cargo.lock, og nettverket er ikke tilgjengelig for å verifisere den mot
-    //! `cargo deny`/`--locked`. Se docs/v1/MODELLER.md «Hva mangler». Fabrikken feiler lukket.
+    //! Ekte ONNX-kjøring med `tract` (ren Rust, ingen DLL, ingen nedlasting). Modellen bygges ved
+    //! `open` fra de verifiserte bytene og får fast inndataform fra manifestet (ingen dynamiske former).
+    //! Kvantiserte (int8) modeller støttes ikke av `tract` og feiler ved åpning (`SessionOpen`).
     use super::*;
+    use tract_onnx::prelude::*;
+
+    type Plan = RunnableModel<TypedFact, Box<dyn TypedOp>>;
 
     #[derive(Clone, Copy, Debug, Default)]
     pub struct OnnxFactory;
 
+    struct TractSession {
+        plan: std::sync::Arc<Plan>,
+        shape: Vec<usize>,
+    }
+
     impl SessionFactory for OnnxFactory {
-        fn open(&self, _model: &VerifiedModel) -> Result<Box<dyn OnnxSession>, ModelError> {
-            Err(ModelError::RuntimeUnavailable)
+        fn open(&self, model: &VerifiedModel) -> Result<Box<dyn OnnxSession>, ModelError> {
+            let shape = model.manifest().input_shape.clone();
+            let open_err = |e: TractError| ModelError::SessionOpen(format!("{e:#}"));
+            let mut bytes = model.bytes();
+            let plan = tract_onnx::onnx()
+                .model_for_read(&mut bytes)
+                .and_then(|m| m.with_input_fact(0, f32::fact(shape.clone()).into()))
+                .and_then(|m| m.into_optimized())
+                .and_then(|m| m.into_runnable())
+                .map_err(open_err)?;
+            Ok(Box::new(TractSession { plan, shape }))
+        }
+    }
+
+    fn conv(t: &TValue) -> Result<super::Tensor, ModelError> {
+        let view = t
+            .to_plain_array_view::<f32>()
+            .map_err(|e| ModelError::Run(format!("{e:#}")))?;
+        super::Tensor::new(t.shape().to_vec(), view.iter().copied().collect())
+    }
+
+    impl OnnxSession for TractSession {
+        fn run(&self, input: &super::Tensor) -> Result<super::Tensor, ModelError> {
+            self.run_all(input)?
+                .into_iter()
+                .next()
+                .ok_or_else(|| ModelError::Run("model has no outputs".into()))
+        }
+
+        fn run_all(&self, input: &super::Tensor) -> Result<Vec<super::Tensor>, ModelError> {
+            if input.shape != self.shape {
+                return Err(ModelError::Run(format!(
+                    "input shape {:?} differs from model {:?}",
+                    input.shape, self.shape
+                )));
+            }
+            let t = tract_onnx::prelude::Tensor::from_shape(&input.shape, &input.data)
+                .map_err(|e| ModelError::Run(format!("{e:#}")))?;
+            let out = self
+                .plan
+                .run(tvec!(t.into()))
+                .map_err(|e| ModelError::Run(format!("{e:#}")))?;
+            out.iter().map(conv).collect()
         }
     }
 }
