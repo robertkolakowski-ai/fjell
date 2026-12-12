@@ -118,8 +118,11 @@ impl ModelManifest {
         {
             return Err(invalid("file must be a plain file name"));
         }
+        // Ansiktsdetektor (YuNet): `embedding_dim == 0`, dynamisk inndata (h, w = 0 betyr
+        // «velges ved kjøring»). Alle andre modeller må ha fast inndata.
+        let detector = self.purpose == Purpose::Face && self.embedding_dim == 0;
         match self.input_shape.as_slice() {
-            [1, c, h, w] if (*c == 1 || *c == 3) && *h > 0 && *w > 0 => {}
+            [1, c, h, w] if (*c == 1 || *c == 3) && ((*h > 0 && *w > 0) || detector) => {}
             _ => return Err(invalid("input_shape must be [1, 1|3, h, w] with h, w > 0")),
         }
         if self.output_shape.is_empty() {
@@ -142,12 +145,15 @@ impl ModelManifest {
                 self.threshold_in_unit(EYE_MIN_CONFIDENCE)?;
             }
             Purpose::Face => {
-                if self.embedding_dim == 0 {
-                    return Err(invalid("face model needs embedding_dim > 0"));
-                }
-                if self.output_shape != [1, 0, 5 + self.embedding_dim] {
+                // Pipeline-delmodeller (YuNet-detektor, SFace-embedder) har flere/ulike utganger
+                // og deklarerer `[0]`; en samlet enkeltmodell deklarerer `[1, 0, 5 + embedding_dim]`.
+                let pipeline_part = self.output_shape == [0];
+                if !pipeline_part
+                    && (self.embedding_dim == 0
+                        || self.output_shape != [1, 0, 5 + self.embedding_dim])
+                {
                     return Err(invalid(
-                        "face output_shape must be [1, 0, 5 + embedding_dim]",
+                        "face output_shape must be [0] (pipeline part) or [1, 0, 5 + embedding_dim]",
                     ));
                 }
                 self.threshold_in_unit(FACE_MIN_QUALITY)?;
