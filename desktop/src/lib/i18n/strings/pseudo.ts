@@ -747,4 +747,8 @@ export const pseudo: Readonly<Record<MessageKey, string>> = {
   "review2.size.m": "[Middæls···]",
   "review2.size.l": "[Støræ··]",
   "review2.cat.empty": "[Ingænting å ryddæ······]",
+  "onb2.promise.nothing": "[Ingænting slættæs ütæn dæg········]",
+  "onb2.promise.undo": "[Ålt kån ångræs·····]",
+  "onb2.promise.local": "[Bildænæ blir på PC-æn·······]",
+  "onb2.promises.label": "[Våræ træ løftær·····]",
 };

@@ -746,6 +746,10 @@ export interface MessageParams {
   "review2.size.m": Record<never, never>;
   "review2.size.l": Record<never, never>;
   "review2.cat.empty": Record<never, never>;
+  "onb2.promise.nothing": Record<never, never>;
+  "onb2.promise.undo": Record<never, never>;
+  "onb2.promise.local": Record<never, never>;
+  "onb2.promises.label": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;

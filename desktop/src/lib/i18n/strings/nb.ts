@@ -747,4 +747,8 @@ export const nb: Readonly<Record<MessageKey, string>> = {
   "review2.size.m": "Middels",
   "review2.size.l": "Store",
   "review2.cat.empty": "Ingenting å rydde",
+  "onb2.promise.nothing": "Ingenting slettes uten deg",
+  "onb2.promise.undo": "Alt kan angres",
+  "onb2.promise.local": "Bildene blir på PC-en",
+  "onb2.promises.label": "Våre tre løfter",
 };

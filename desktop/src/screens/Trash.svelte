@@ -7,7 +7,7 @@
   import { onDestroy, onMount, tick } from "svelte";
   import type { CoreBridge } from "../bridge/core-bridge";
   import { useBridge } from "../context";
-  import { Banner, Button, Card, Icon, LiveRegion, PageHeader, StatTile } from "../lib";
+  import { Banner, Button, Card, EmptyState, Icon, LiveRegion, PageHeader, StatTile } from "../lib";
   import "./sheet.css";
   import Thumb from "../lib/components/Thumb.svelte";
   import { fmt, tr } from "../lib/i18n";
@@ -95,9 +95,7 @@
     {/if}
 
     {#if info.count === 0}
-      <Card>
-        <h2 class="empty">{$tr("trash.empty.title")}</h2>
-      </Card>
+      <Card><EmptyState motif="vann" title={$tr("trash.empty.title")} /></Card>
     {:else}
       <div class="tiles">
         <StatTile label={$tr("trash.stat.count")} value={fmt.number(info.count)} />
@@ -209,7 +207,6 @@
   .trash { max-inline-size: var(--w-content); }
   .muted { color: var(--c-text-muted); }
   .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--tile-min), 1fr)); gap: var(--space-4); margin-block-end: var(--space-4); }
-  .empty { margin: 0; font-size: var(--fs-lg); }
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-block-end: var(--border-width) solid var(--c-border-subtle); }
   .summary { margin: 0; flex: 1 1 14rem; font-weight: var(--fw-semibold); font-variant-numeric: var(--num); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }

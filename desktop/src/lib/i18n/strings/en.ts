@@ -747,4 +747,8 @@ export const en: Readonly<Record<MessageKey, string>> = {
   "review2.size.m": "Medium",
   "review2.size.l": "Large",
   "review2.cat.empty": "Nothing to clean",
+  "onb2.promise.nothing": "Nothing is deleted without you",
+  "onb2.promise.undo": "Everything can be undone",
+  "onb2.promise.local": "Your photos stay on this PC",
+  "onb2.promises.label": "Our three promises",
 };

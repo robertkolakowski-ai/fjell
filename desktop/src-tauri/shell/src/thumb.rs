@@ -25,7 +25,7 @@ pub fn encode(t: &Thumb) -> Result<ThumbDto, ErrorDto> {
         ThumbFmt::Gray8 => (t.data.clone(), ExtendedColorType::L8),
         ThumbFmt::Rgba8 => {
             let mut rgb = Vec::with_capacity(t.data.len() / 4 * 3);
-            for p in t.data.chunks_exact(4) {
+            for p in t.data.as_chunks::<4>().0 {
                 let a = u32::from(p[3]);
                 for c in &p[..3] {
                     rgb.push(((u32::from(*c) * a + 255 * (255 - a) + 127) / 255) as u8);

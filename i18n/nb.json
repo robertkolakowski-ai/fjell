@@ -743,5 +743,9 @@
   "review2.size.s": {"t": "Små", "ctx": "Størrelsesvalg: små bilder", "len": "short"},
   "review2.size.m": {"t": "Middels", "ctx": "Størrelsesvalg: middels bilder", "len": "short"},
   "review2.size.l": {"t": "Store", "ctx": "Størrelsesvalg: store bilder", "len": "short"},
-  "review2.cat.empty": {"t": "Ingenting å rydde", "ctx": "Kategorikort i Gjennomgang uten funn", "len": "short"}
+  "review2.cat.empty": {"t": "Ingenting å rydde", "ctx": "Kategorikort i Gjennomgang uten funn", "len": "short"},
+  "onb2.promise.nothing": {"t": "Ingenting slettes uten deg", "ctx": "Løfte 1 på Velkommen"},
+  "onb2.promise.undo": {"t": "Alt kan angres", "ctx": "Løfte 2 på Velkommen"},
+  "onb2.promise.local": {"t": "Bildene blir på PC-en", "ctx": "Løfte 3 på Velkommen"},
+  "onb2.promises.label": {"t": "Våre tre løfter", "ctx": "Navn på løfteliste"}
 }

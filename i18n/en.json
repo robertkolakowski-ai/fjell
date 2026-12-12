@@ -743,5 +743,9 @@
   "review2.size.s": {"t": "Small", "ctx": "Størrelsesvalg: små bilder", "len": "short"},
   "review2.size.m": {"t": "Medium", "ctx": "Størrelsesvalg: middels bilder", "len": "short"},
   "review2.size.l": {"t": "Large", "ctx": "Størrelsesvalg: store bilder", "len": "short"},
-  "review2.cat.empty": {"t": "Nothing to clean", "ctx": "Kategorikort i Gjennomgang uten funn", "len": "short"}
+  "review2.cat.empty": {"t": "Nothing to clean", "ctx": "Kategorikort i Gjennomgang uten funn", "len": "short"},
+  "onb2.promise.nothing": {"t": "Nothing is deleted without you", "ctx": "Løfte 1 på Velkommen"},
+  "onb2.promise.undo": {"t": "Everything can be undone", "ctx": "Løfte 2 på Velkommen"},
+  "onb2.promise.local": {"t": "Your photos stay on this PC", "ctx": "Løfte 3 på Velkommen"},
+  "onb2.promises.label": {"t": "Our three promises", "ctx": "Navn på løfteliste"}
 }
