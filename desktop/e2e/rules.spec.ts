@@ -121,11 +121,11 @@ test("regler: alle vilkårstyper kan velges", async ({ page }) => {
   const sel = dlg.getByLabel("Type for vilkår 1");
   const types: [string, string | null][] = [
     ["is_screenshot", null], ["is_blurry", null], ["is_exact_duplicate", null], ["older_than_days", "Antall dager"],
-    ["larger_than_bytes", "Størrelse"], ["smaller_than_bytes", "Størrelse"], ["in_album", "Albumnummer"], ["in_folder", "Mappesti"], ["mime", "Filtype, for eksempel image/png"],
+    ["larger_than_bytes", "Størrelse"], ["smaller_than_bytes", "Størrelse"], ["in_album", "Album"], ["in_folder", "Mappesti"], ["mime", "Filtype, for eksempel image/png"],
   ];
   for (const [value, field] of types) {
     await sel.selectOption(value);
-    if (field) await expect(dlg.getByLabel(field)).toBeVisible();
+    if (field) await expect(dlg.getByLabel(field, { exact: true })).toBeVisible();
   }
   await dlg.getByRole("button", { name: "Legg til vilkår" }).click();
   await expect(dlg.getByLabel("Type for vilkår 2")).toBeFocused();
