@@ -10,8 +10,10 @@ import type {
   Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SensitivityCode, SeriesCompare, SeriesMember,
   SuggestionSettings, Thresholds,
 } from "./types-v1";
+import { searchAssets, type SearchAsset } from "./mock-search";
+import type { SearchKindCode, SearchPage, SearchQuery } from "./types-search";
 import {
-  cleanRuleName, folderMatches, MOCK_ALBUMS, MOCK_ALBUM_NAMES, MOCK_ASSETS, MOCK_BYTES, monthSeries, normalizeScope, PERSON_NAME_MAX, ruleCandidates, ruleHitBytes,
+  assetPath, cleanRuleName, folderMatches, MOCK_ALBUMS, MOCK_ALBUM_NAMES, MOCK_ASSETS, MOCK_BYTES, monthSeries, normalizeScope, PERSON_NAME_MAX, ruleCandidates, ruleHitBytes,
   SCOPE_FLAG, previewHasNoMatches, scopeKey, seedPeople, seedRules, thresholdsFor, TOP_FOLDERS, validateConditions, yearMonthOf, type MockPerson, type MockRule,
 } from "./mock-v1";
 import { MockRobust, type MockRobustOptions } from "./mock-robust";
@@ -848,6 +850,31 @@ export class MockBridge implements CoreBridge {
   async getThresholds(): Promise<Thresholds> {
     await this.wait();
     return thresholdsFor(this.sens);
+  }
+
+  /** Bilder mocken «har indeksert»: alle som ikke ligger i «Nylig slettet». Tatt-tidspunkt og kamera er avledet av id. */
+  private searchLibrary(): SearchAsset[] {
+    const lib = this.library ?? "C:\\Bilder";
+    const nowS = Math.floor(this.now() / 1000);
+    const kinds = new Map<number, Set<SearchKindCode>>();
+    const add = (asset: number, k: SearchKindCode | null): void => {
+      const set = kinds.get(asset) ?? new Set<SearchKindCode>();
+      if (k) set.add(k);
+      kinds.set(asset, set);
+    };
+    const of: Partial<Record<KindCode, SearchKindCode>> = { exact_dup: "duplicate", visual_dup: "duplicate", blurry: "blurry", screenshot: "screenshot", series: "series" };
+    for (const c of [...this.cards, ...this.kept]) add(c.asset, of[c.kind] ?? null);
+    return [...kinds].map(([asset, ks]) => ({
+      asset, path: assetPath(lib, asset), takenAt: nowS - asset * 3 * 86_400, width: 4000, height: 3000, bytes: 3_000_000 + asset,
+      camera: ks.has("screenshot") ? false : asset % 9 === 0 ? null : true, kinds: [...ks],
+    }));
+  }
+
+  async searchPhotos(query: SearchQuery): Promise<SearchPage> {
+    await this.wait();
+    if (this.library === null) throw err("no_library");
+    if (query.kind !== undefined && !(["duplicate", "blurry", "screenshot", "series"] as string[]).includes(query.kind)) throw err("bad_request", "kind");
+    return searchAssets(this.searchLibrary(), query);
   }
 
   // ---- Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md); logikken ligger i mock-robust.ts ----

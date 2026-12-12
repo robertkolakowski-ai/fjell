@@ -8,6 +8,7 @@ export type Route =
   | { name: "review"; kind: KindCode | null }
   | { name: "group"; id: number }
   | { name: "cards"; kind: KindCode | null }
+  | { name: "search" }
   | { name: "trash" }
   | { name: "settings" }
   | { name: "people" }
@@ -16,7 +17,7 @@ export type Route =
 
 export type RouteName = Route["name"];
 /** Toppnivå-valg i navigasjonen. Group/Series/Cards/Onboarding er undersider (Gruppe og Serie hører til Gjennomgang). */
-export const NAV_ROUTES = ["home", "review", "people", "rules", "trash", "settings"] as const satisfies readonly RouteName[];
+export const NAV_ROUTES = ["home", "review", "search", "people", "rules", "trash", "settings"] as const satisfies readonly RouteName[];
 export type NavRoute = (typeof NAV_ROUTES)[number];
 
 export const HOME: Route = { name: "home" };
@@ -34,6 +35,7 @@ export function parseHash(hash: string): Route {
       const id = Number(arg);
       return Number.isInteger(id) && id > 0 ? { name: "group", id } : HOME;
     }
+    case "search": return { name: "search" };
     case "trash": return { name: "trash" };
     case "settings": return { name: "settings" };
     case "people": return { name: "people" };
@@ -64,6 +66,7 @@ export function navFor(r: Route): NavRoute | null {
     case "group":
     case "series":
     case "cards": return "review";
+    case "search": return "search";
     case "trash": return "trash";
     case "settings": return "settings";
     case "people": return "people";

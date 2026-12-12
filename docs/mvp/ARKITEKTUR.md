@@ -90,6 +90,8 @@ Alle nøkler er `INTEGER PRIMARY KEY` hvis ikke annet er oppgitt. Tider er Unix-
 
 V1-utvidelse (migrering 5, `005_v1.sql`; `001`–`004` er uendret, og kolonnene `grp.keeper_reason`/`grp.keeper_rule` og indeksene fra 002 og 003 følger med gjennom omskrivingen): `grp.kind` får `series`, `suggestion.kind` får `series` og `rule` (tabellomskriving med `foreign_keys` av og `foreign_key_check`), og nye tabeller `protection(scope, target, created_at)`, `eye_result`, `person` (`merged_into` for angrebar sammenslåing), `face_embedding` (BLOB, kun lokal), `rule` (forslagsregler, `deleted_at`, aldri hard sletting) og `rule_hit`. Keeper-reglene fra migrering 4 (`setting.keeper_rules`, docs/mvp/REGLER.md) er urørt. `setting.face_index_enabled` er `0` som standard. Detaljer og eierskap: `docs/v1/V1-PLAN.md`.
 
+Lokalt søk på metadata (`store::search`, `FjellApi::search`, typer i `model::search`; migrering 6 `006_search_index.sql` = indeks `asset(state, created_at)`): ett lesepass over `asset` med `grp_member`/`suggestion` for type. Se `docs/v1/SOK.md`.
+
 Regler:
 - Skjemaversjon i `PRAGMA user_version`. Hver migrering er én SQL-fil med test.
 - Ingen kolonne lagrer bildedata utover hasher. Miniatyrer hentes fra plattformen ved behov.

@@ -22,6 +22,7 @@
   import { shouldShowOnboarding } from "./screens/onboardingGate";
   import Review from "./screens/Review.svelte";
   import Rules from "./screens/Rules.svelte";
+  import Search from "./screens/Search.svelte";
   import SeriesCompare from "./screens/SeriesCompare.svelte";
   import Settings from "./screens/Settings.svelte";
   import Trash from "./screens/Trash.svelte";
@@ -69,7 +70,7 @@
     return v > 0 ? { count: fmt.number(v), label } : { count: null };
   };
   const iconOf = {
-    home: "home", review: "review", people: "people", rules: "rules", trash: "trash", settings: "settings",
+    home: "home", review: "review", search: "search", people: "people", rules: "rules", trash: "trash", settings: "settings",
   } as const satisfies Record<NavRoute, IconName>;
 
   // Første gang: gå til onboarding fra Hjem. Senere starter (og avbrutt skann) går rett til Hjem.
@@ -82,8 +83,8 @@
   function windowKey(e: KeyboardEvent): void {
     if (isHelpKey(e, $route)) { e.preventDefault(); helpOpen = !helpOpen; }
   }
-  const label: Record<NavRoute, "nav.home" | "nav.review" | "nav.people" | "nav.rules" | "nav.trash" | "nav.settings"> = {
-    home: "nav.home", review: "nav.review", people: "nav.people", rules: "nav.rules", trash: "nav.trash", settings: "nav.settings",
+  const label: Record<NavRoute, "nav.home" | "nav.review" | "nav.search" | "nav.people" | "nav.rules" | "nav.trash" | "nav.settings"> = {
+    home: "nav.home", review: "nav.review", search: "nav.search", people: "nav.people", rules: "nav.rules", trash: "nav.trash", settings: "nav.settings",
   };
 
   // Fokus til skjermtittel ved rutebytte (skjermleser annonserer ny skjerm); ikke ved første visning.
@@ -142,6 +143,8 @@
       {#key $route.kind}
         <Cards kind={$route.kind} />
       {/key}
+    {:else if $route.name === "search"}
+      <Search />
     {:else if $route.name === "people"}
       <People />
     {:else if $route.name === "rules"}

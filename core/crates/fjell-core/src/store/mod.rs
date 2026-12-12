@@ -35,6 +35,9 @@ mod perf_tests;
 mod protection;
 mod reconcile;
 mod rules;
+mod search;
+#[cfg(test)]
+mod search_tests;
 mod series;
 mod suggest_rules;
 mod verify;
@@ -52,6 +55,7 @@ pub use ops::{BatchSpec, Cause, RowOp, UndoResult};
 pub use ops_read::{AssetRow, PendingSuggestion};
 pub use people::{AssignSlot, FaceRow, PersonRow};
 pub use rules::{rule_groups_on, setting_on, source_ids_on, RuleGroupRow, KEEPER_RULES_KEY};
+pub use search::search_on;
 pub use series::{eye_results_on, SeriesMemberRow, SeriesMemberSpec, SeriesSpec, SeriesStats};
 pub use suggest_rules::RuleRow;
 

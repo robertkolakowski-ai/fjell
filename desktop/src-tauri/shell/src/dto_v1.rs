@@ -511,3 +511,84 @@ impl From<&Thresholds> for ThresholdsDto {
         }
     }
 }
+
+// ---- Lokalt søk (docs/v1/SOK.md) ----
+
+/// Spørring fra frontend. `kind` er `duplicate`, `blurry`, `screenshot` eller `series`.
+#[derive(Deserialize, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchQueryDto {
+    #[serde(default)]
+    pub text: String,
+    pub kind: Option<String>,
+    pub from: Option<i64>,
+    pub to: Option<i64>,
+    pub camera: Option<bool>,
+    pub limit: Option<u32>,
+    pub offset: Option<u32>,
+}
+
+impl SearchQueryDto {
+    /// `None` hvis `kind` er ukjent.
+    pub fn to_core(&self) -> Option<fjell_core::model::SearchSpec> {
+        let kind = match &self.kind {
+            None => None,
+            Some(k) => Some(fjell_core::model::SearchKind::from_code(k)?),
+        };
+        Some(fjell_core::model::SearchSpec {
+            text: self.text.clone(),
+            kind,
+            from: self.from,
+            to: self.to,
+            camera: self.camera,
+            limit: self.limit.unwrap_or(0),
+            offset: self.offset.unwrap_or(0),
+        })
+    }
+}
+
+#[derive(Serialize, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchHitDto {
+    pub asset: u64,
+    pub name: String,
+    pub folder: String,
+    pub taken_at: i64,
+    pub width: u32,
+    pub height: u32,
+    pub bytes: u64,
+    pub camera: Option<bool>,
+    pub kinds: Vec<&'static str>,
+}
+
+#[derive(Serialize, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchPageDto {
+    pub total: u64,
+    pub total_capped: bool,
+    pub hits: Vec<SearchHitDto>,
+}
+
+impl From<fjell_core::model::SearchPage> for SearchPageDto {
+    fn from(p: fjell_core::model::SearchPage) -> SearchPageDto {
+        SearchPageDto {
+            total: p.total,
+            total_capped: p.total_capped,
+            hits: p
+                .hits
+                .into_iter()
+                .map(|h| SearchHitDto {
+                    asset: h.id.0,
+                    name: h.name,
+                    folder: h.folder,
+                    taken_at: h.taken_at,
+                    width: h.width,
+                    height: h.height,
+                    bytes: h.bytes,
+                    camera: h.camera,
+                    kinds: h.kinds.into_iter().map(|k| k.code()).collect(),
+                })
+                .collect(),
+        }
+    }
+}

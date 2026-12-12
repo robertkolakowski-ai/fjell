@@ -43,7 +43,7 @@ use crate::dashboard::{Dashboard, Insights, NextStep, Progress};
 use crate::model::{
     AssetId, BackupId, BatchId, CardId, ConsequenceCode, DashboardData, DeleteOutcome, DiagReport,
     GroupId, IntegrityStatus, PersonId, ProtectScope, PurgeTicket, RestoreAck, RuleId, RuleSpec,
-    SeriesId, SuggestionKind,
+    SearchPage, SearchSpec, SeriesId, SuggestionKind,
 };
 
 /// Standardsvar for V1-metoder som ennå ikke er koblet til `Fjell` (gjøres i integrasjonsfasen).
@@ -207,6 +207,13 @@ pub trait FjellApi: Send + Sync {
     /// Effektive terskler for gjeldende `Settings::sensitivity`.
     fn thresholds(&self) -> Thresholds {
         Thresholds::default()
+    }
+
+    /// Lokalt søk på metadata (docs/v1/SOK.md): filnavn, mappe, periode, type og kamera-EXIF. Bare lesing; ingenting
+    /// forlater maskinen. Standard (mocken): ingen treff.
+    fn search(&self, spec: SearchSpec) -> Result<SearchPage, ApiError> {
+        let _ = spec;
+        Ok(SearchPage::default())
     }
 
     // ---- Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md): standardimplementasjoner; grenene overstyrer i `Fjell` ----

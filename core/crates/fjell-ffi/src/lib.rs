@@ -368,6 +368,7 @@ pub const MIRRORED_API: &[&str] = &[
 const DESKTOP_ONLY: &str =
     "robusthet (ROBUSTHET-KONTRAKT.md): bare desktop i MVP, speiles etter MVP ved behov";
 pub const NOT_MIRRORED_API: &[(&str, &str)] = &[
+    ("search", "Søk på metadata (docs/v1/SOK.md) kommer til mobil etter MVP; speiles når mobilskjermen bygges."),
     ("backup_create", DESKTOP_ONLY),
     ("backup_list", DESKTOP_ONLY),
     ("backup_restore", DESKTOP_ONLY),

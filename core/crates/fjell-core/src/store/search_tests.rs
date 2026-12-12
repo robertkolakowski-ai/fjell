@@ -1,0 +1,299 @@
+//! Tester for søk på metadata og ytelsesbudsjettet (< 10 ms på 50 000 rader, release).
+
+use super::search::search_on;
+use super::*;
+use crate::model::{
+    AssetMeta, Kind, ProtectFlags, SearchKind, SearchPage, SearchSpec, SourceId, SEARCH_MAX_LIMIT,
+};
+use std::time::Instant;
+
+fn meta(src: &str, created: i64, camera: Option<bool>) -> AssetMeta {
+    AssetMeta {
+        source_id: SourceId(src.into()),
+        kind: Kind::Photo,
+        created_at: created,
+        mod_token: "m".into(),
+        width: 4000,
+        height: 3000,
+        bytes: 1000,
+        mime: "image/jpeg".into(),
+        platform_screenshot_hint: false,
+        has_camera_exif: camera,
+        is_local: true,
+        protect_flags: ProtectFlags::default(),
+        albums: vec![],
+        backup: None,
+    }
+}
+
+fn spec(text: &str) -> SearchSpec {
+    SearchSpec {
+        text: text.into(),
+        ..Default::default()
+    }
+}
+
+fn names(p: &SearchPage) -> Vec<&str> {
+    p.hits.iter().map(|h| h.name.as_str()).collect()
+}
+
+fn store() -> Store {
+    let mut s = Store::open_in_memory().unwrap();
+    // 2024-07-15, 2023-12-24, 2024-07-01 (UTC).
+    s.upsert_assets(&[
+        meta(
+            "C:\\Bilder\\Ferie Hellas\\IMG_001.jpg",
+            1_721_001_600,
+            Some(true),
+        ),
+        meta("C:\\Bilder\\Jul\\Ørret.jpg", 1_703_376_000, Some(true)),
+        meta(
+            "C:\\Bilder\\Skjermbilder\\Screen 1.png",
+            1_719_792_000,
+            Some(false),
+        ),
+        meta("C:\\Bilder\\Ukjent\\x.jpg", 1_719_792_001, None),
+    ])
+    .unwrap();
+    s
+}
+
+#[test]
+fn text_matches_name_and_folder_case_insensitively_newest_first() {
+    let s = store();
+    assert_eq!(
+        names(&s.search(&spec("")).unwrap()),
+        ["IMG_001.jpg", "x.jpg", "Screen 1.png", "Ørret.jpg"]
+    );
+    assert_eq!(names(&s.search(&spec("hellas")).unwrap()), ["IMG_001.jpg"]);
+    assert_eq!(
+        names(&s.search(&spec("ferie IMG")).unwrap()),
+        ["IMG_001.jpg"]
+    );
+    assert!(s.search(&spec("finnesikke")).unwrap().hits.is_empty());
+    let h = &s.search(&spec("hellas")).unwrap().hits[0];
+    assert_eq!(h.folder, "C:\\Bilder\\Ferie Hellas");
+}
+
+#[test]
+fn norwegian_letters_match_regardless_of_case() {
+    let s = store();
+    assert_eq!(names(&s.search(&spec("ørret")).unwrap()), ["Ørret.jpg"]);
+    assert_eq!(names(&s.search(&spec("ØRRET")).unwrap()), ["Ørret.jpg"]);
+    assert_eq!(s.search(&spec("ørret")).unwrap().total, 1);
+}
+
+#[test]
+fn period_tokens_and_ranges() {
+    let s = store();
+    assert_eq!(s.search(&spec("2024")).unwrap().total, 3);
+    assert_eq!(names(&s.search(&spec("2023-12")).unwrap()), ["Ørret.jpg"]);
+    assert_eq!(
+        names(&s.search(&spec("2024-07 ferie")).unwrap()),
+        ["IMG_001.jpg"]
+    );
+    let r = SearchSpec {
+        from: Some(1_719_792_000),
+        to: Some(1_719_792_000),
+        ..Default::default()
+    };
+    assert_eq!(names(&s.search(&r).unwrap()), ["Screen 1.png"]);
+}
+
+#[test]
+fn camera_filter_excludes_unknown() {
+    let s = store();
+    let yes = SearchSpec {
+        camera: Some(true),
+        ..Default::default()
+    };
+    let no = SearchSpec {
+        camera: Some(false),
+        ..Default::default()
+    };
+    assert_eq!(s.search(&yes).unwrap().total, 2);
+    assert_eq!(names(&s.search(&no).unwrap()), ["Screen 1.png"]);
+}
+
+#[test]
+fn kind_filter_and_kinds_on_hits() {
+    let s = store();
+    let c = s.conn();
+    c.execute_batch(
+        "INSERT INTO grp(id, kind, keeper_id, created_at) VALUES (1,'exact',1,0),(2,'series',3,0);
+         INSERT INTO grp_member(grp_id, asset_id, rank) VALUES (1,1,0),(1,2,1),(2,3,0);
+         INSERT INTO suggestion(asset_id, kind, reason_code, confidence, status) VALUES
+           (3,'screenshot','r',0.9,'pending'), (4,'blurry','r',0.9,'rejected'), (2,'blurry','r',0.9,'pending');",
+    )
+    .unwrap();
+    let k = |k| SearchSpec {
+        kind: Some(k),
+        ..Default::default()
+    };
+    assert_eq!(
+        names(&s.search(&k(SearchKind::Duplicate)).unwrap()),
+        ["IMG_001.jpg", "Ørret.jpg"]
+    );
+    assert_eq!(
+        names(&s.search(&k(SearchKind::Series)).unwrap()),
+        ["Screen 1.png"]
+    );
+    assert_eq!(
+        names(&s.search(&k(SearchKind::Screenshot)).unwrap()),
+        ["Screen 1.png"]
+    );
+    assert_eq!(
+        names(&s.search(&k(SearchKind::Blurry)).unwrap()),
+        ["Ørret.jpg"],
+        "avvist forslag teller ikke"
+    );
+    let p = s.search(&spec("screen")).unwrap();
+    assert_eq!(
+        p.hits[0].kinds,
+        [SearchKind::Screenshot, SearchKind::Series]
+    );
+}
+
+#[test]
+fn paging_and_inactive_assets() {
+    let mut s = Store::open_in_memory().unwrap();
+    let ms: Vec<_> = (0..130)
+        .map(|i| meta(&format!("d/{i:03}.jpg"), i, None))
+        .collect();
+    s.upsert_assets(&ms).unwrap();
+    let p = s
+        .search(&SearchSpec {
+            limit: 50,
+            offset: 100,
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!((p.total, p.hits.len()), (130, 30));
+    assert_eq!(p.hits[0].name, "029.jpg");
+    s.conn()
+        .execute("UPDATE asset SET state = 1 WHERE id = 1", [])
+        .unwrap();
+    assert_eq!(
+        s.search(&spec("")).unwrap().total,
+        129,
+        "papirkurv søkes ikke"
+    );
+    let big = s
+        .search(&SearchSpec {
+            limit: 100_000,
+            ..Default::default()
+        })
+        .unwrap();
+    assert_eq!(big.hits.len(), 129.min(SEARCH_MAX_LIMIT as usize));
+}
+
+#[test]
+fn like_wildcards_are_literal() {
+    let mut s = Store::open_in_memory().unwrap();
+    s.upsert_assets(&[meta("a/50%_off.jpg", 1, None), meta("a/other.jpg", 2, None)])
+        .unwrap();
+    assert_eq!(names(&s.search(&spec("%_")).unwrap()), ["50%_off.jpg"]);
+}
+
+/// Budsjett: < 10 ms (p95) på 50 000 rader i release; faktor 25 i debug. Filbasert som i appen.
+#[test]
+fn perf_50k_rows_within_budget() {
+    let dir = std::env::temp_dir().join(format!("fjell-sok-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    let mut s = Store::open(&dir.join("i.db")).unwrap();
+    let ms: Vec<_> = (0..50_000)
+        .map(|i| {
+            meta(
+                &format!("C:\\Bilder\\{}\\IMG_{i:06}.jpg", 2015 + i % 10),
+                1_400_000_000 + (i as i64) * 3_000,
+                Some(i % 7 != 0),
+            )
+        })
+        .collect();
+    s.upsert_assets(&ms).unwrap();
+    s.conn()
+        .execute_batch(
+            "INSERT INTO grp(id, kind, keeper_id, created_at) VALUES (1,'visual',1,0);
+             INSERT INTO grp_member(grp_id, asset_id, rank) SELECT 1, id, id FROM asset WHERE id % 5 = 0;
+             INSERT INTO suggestion(asset_id, kind, reason_code, confidence) SELECT id, 'blurry', 'r', 0.9 FROM asset WHERE id % 11 = 0;",
+        )
+        .unwrap();
+    let reader = s.reader().unwrap().unwrap();
+    let specs = [
+        spec(""),
+        spec("img_04"),
+        spec("2019 img_0123"),
+        spec("2024-07"),
+        SearchSpec {
+            kind: Some(SearchKind::Duplicate),
+            camera: Some(true),
+            ..Default::default()
+        },
+        SearchSpec {
+            kind: Some(SearchKind::Blurry),
+            text: "2020".into(),
+            ..Default::default()
+        },
+        spec("nomatch"),
+    ];
+    let fac = if cfg!(debug_assertions) { 25.0 } else { 1.0 };
+    let mut times = Vec::new();
+    for _ in 0..5 {
+        for sp in &specs {
+            let t = Instant::now();
+            let p = search_on(&reader, sp).unwrap();
+            let ms = t.elapsed().as_secs_f64() * 1000.0;
+            eprintln!("  {:?}: {ms:.2} ms", sp.text);
+            times.push(ms);
+            assert!(p.hits.len() <= 60);
+        }
+    }
+    times.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let p95 = times[(times.len() as f64 * 0.95) as usize - 1];
+    eprintln!("søk p95 = {p95:.2} ms (50 000 rader)");
+    drop((reader, s));
+    let _ = std::fs::remove_dir_all(&dir);
+    assert!(p95 < 10.0 * fac, "søk p95 {p95:.2} ms");
+}
+
+/// Stor type (over `LARGE_KIND`) tas via indeksskanning i rekkefølge og skal gi samme svar som den lille veien.
+#[test]
+fn large_kind_uses_ordered_path_with_same_answers() {
+    let mut s = Store::open_in_memory().unwrap();
+    let ms: Vec<_> = (0..3_500)
+        .map(|i| meta(&format!("s/{i:05}.jpg"), i as i64, None))
+        .collect();
+    s.upsert_assets(&ms).unwrap();
+    s.conn()
+        .execute_batch(
+            "INSERT INTO grp(id, kind, keeper_id, created_at) VALUES (1,'series',1,0), (2,'exact',1,0);
+             INSERT INTO grp_member(grp_id, asset_id, rank) SELECT 1, id, id FROM asset WHERE id % 7 <> 0;
+             INSERT INTO grp_member(grp_id, asset_id, rank) SELECT 2, id, id FROM asset WHERE id % 2 = 0;",
+        )
+        .unwrap();
+    let series = SearchSpec {
+        kind: Some(SearchKind::Series),
+        limit: 3,
+        ..Default::default()
+    };
+    let p = s.search(&series).unwrap();
+    assert_eq!(p.total, 3_500 - 500);
+    assert_eq!(names(&p), ["03498.jpg", "03497.jpg", "03496.jpg"]);
+    let dup = SearchSpec {
+        kind: Some(SearchKind::Duplicate),
+        limit: 2,
+        offset: 1,
+        ..Default::default()
+    };
+    let p = s.search(&dup).unwrap();
+    assert_eq!(p.total, 1_750, "bilder i flere grupper telles én gang");
+    assert_eq!(names(&p), ["03497.jpg", "03495.jpg"]);
+    let period = SearchSpec {
+        kind: Some(SearchKind::Series),
+        from: Some(100),
+        to: Some(109),
+        ..Default::default()
+    };
+    assert_eq!(s.search(&period).unwrap().total, 9);
+}

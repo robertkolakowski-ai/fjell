@@ -3,7 +3,7 @@
 import type { MessageKey } from "../lib/i18n";
 import type { Route } from "../router";
 
-export type HelpScreen = "onboarding" | "home" | "review" | "group" | "cards" | "trash" | "settings" | "people" | "rules" | "series";
+export type HelpScreen = "onboarding" | "home" | "review" | "group" | "cards" | "trash" | "settings" | "people" | "rules" | "series" | "search";
 
 export interface HelpRow {
   /** Tastenavn slik de vises (Ctrl+A, Delete, 1–9). Mellomrom oversettes i visningen. */
@@ -43,6 +43,8 @@ export const SCREEN_KEYS: Readonly<Record<HelpScreen, readonly HelpRow[]>> = {
   // Personer og Regler har ingen egne taster (Esc avbryter navnefeltet; alt annet er knapper).
   people: [],
   rules: [],
+  // Søk har ingen egne taster (felt og valg, ingen snarvei).
+  search: [],
   // Serie: tastene gjelder bare når bildeområdet har fokus; hver har en knapp (Gjør dette til beste, zoomknappene).
   series: [
     { keys: "1–9", action: "help.action.best" },
@@ -66,6 +68,7 @@ export const SCREEN_LABEL: Readonly<Record<HelpScreen, MessageKey>> = {
   settings: "nav.settings",
   people: "nav.people",
   rules: "nav.rules",
+  search: "nav.search",
   series: "help.screen.series",
 };
 

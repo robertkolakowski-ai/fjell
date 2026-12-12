@@ -119,7 +119,7 @@ fn copy_of_open_wal_database_is_consistent_and_labelled_index_only() {
     let m = manual(&d.db(), 1_700_000_000);
     assert_eq!(
         (m.kind, m.asset_count, m.schema),
-        (BackupKind::Manual, 300, 5)
+        (BackupKind::Manual, 300, 6)
     );
     assert_eq!(m.integrity, IntegrityStatus::Ok);
     let dir = backup_dir(&d.db());
@@ -136,7 +136,7 @@ fn copy_of_open_wal_database_is_consistent_and_labelled_index_only() {
     assert_eq!(names.len(), 2, "{names:?}");
     assert_eq!(hash_file(&copy).unwrap(), m.checksum);
     let text = fs::read_to_string(meta_file(&dir, m.id)).unwrap();
-    assert!(text.contains("content=index_only") && text.contains("schema=5"));
+    assert!(text.contains("content=index_only") && text.contains("schema=6"));
     assert!(dir.starts_with(&d.0));
     // Skriveren blokkeres ikke av kopien.
     seed(&mut s, 300, 10);

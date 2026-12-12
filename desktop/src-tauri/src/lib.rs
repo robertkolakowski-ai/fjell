@@ -9,7 +9,7 @@
 //! V1 (ingen skjermer bruker dem ennå): `protect`, `list_protections`, `list_rules`, `save_rule`, `preview_rule`,
 //! `toggle_rule`, `delete_rule`, `restore_rule`, `list_people`, `name_person`, `merge_people`, `unmerge_person`,
 //! `protect_person`, `get_face_index`, `set_face_index`, `wipe_face_index`, `get_dashboard`, `compare_series`,
-//! `get_suggestion_settings`, `set_suggestion_settings`, `get_thresholds`. Robusthet (kontraktfasen): `backup_create`,
+//! `get_suggestion_settings`, `set_suggestion_settings`, `get_thresholds`, `search_photos`. Robusthet (kontraktfasen): `backup_create`,
 //! `backup_list`, `backup_restore`, `backup_restore_undo`, `integrity_check`, `indexing_status`, `indexing_pause`,
 //! `indexing_resume`, `indexing_cancel`, `get_indexing_settings`, `set_indexing_settings`, `diag_preview`, `diag_export`. Plugins: `dialog` (mappevalg),
 //! `updater` (bare skrivebord) og `process` (omstart etter oppdatering); sjekk/installasjon kalles fra frontend. Ingen logikk her; ingen sletting utenom
@@ -30,7 +30,8 @@ use fjell_shell::dto_robust::{
 };
 use fjell_shell::dto_v1::{
     AlbumDto, ConditionDto, DashboardDto, PersonDto, ProtectionDto, RuleDraftDto, RuleDto,
-    RulePreviewDto, ScopeDto, SeriesCompareDto, SuggestionSettingsDto, ThresholdsDto,
+    RulePreviewDto, ScopeDto, SearchPageDto, SearchQueryDto, SeriesCompareDto,
+    SuggestionSettingsDto, ThresholdsDto,
 };
 use fjell_shell::{default_recycle_bin, Shell};
 use std::sync::Arc;
@@ -357,6 +358,12 @@ async fn get_thresholds(shell: State<'_, Arc<Shell>>) -> Res<ThresholdsDto> {
     shell.thresholds()
 }
 
+/// Lokalt søk på metadata (docs/v1/SOK.md). Raskt oppslag i indeksen; ingenting sendes noe sted.
+#[tauri::command]
+async fn search_photos(shell: State<'_, Arc<Shell>>, query: SearchQueryDto) -> Res<SearchPageDto> {
+    shell.search(&query)
+}
+
 // ---- Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md): sikkerhetskopi av indeksen, indeksering og diagnose ----
 // Backup og integritetssjekk gjør filarbeid i kjernen og kjører derfor i `spawn_blocking`.
 
@@ -525,6 +532,7 @@ pub fn run() {
             get_suggestion_settings,
             set_suggestion_settings,
             get_thresholds,
+            search_photos,
             backup_create,
             backup_list,
             backup_restore,
