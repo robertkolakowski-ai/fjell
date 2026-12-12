@@ -13,11 +13,12 @@
 
 pub mod adapters;
 pub mod error;
+pub mod faceproc;
 pub mod loader;
 pub mod manifest;
 pub mod session;
 
-pub use adapters::{preprocess, ModelEyeAnalyzer, ModelFaceAnalyzer};
+pub use adapters::{preprocess, ModelEyeAnalyzer, ModelFaceAnalyzer, PipelineFaceAnalyzer};
 pub use error::ModelError;
 pub use loader::{load_verified, verify_bytes, VerifiedModel};
 pub use manifest::{

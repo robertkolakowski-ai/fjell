@@ -8,6 +8,7 @@
 //! - Ansikt: tensor `[1, N, 5 + D]`, rad = (x, y, w, h normalisert 0..1, kvalitet 0..1, embedding\[D]).
 
 use crate::error::ModelError;
+use crate::faceproc;
 use crate::loader::{load_verified, VerifiedModel};
 use crate::manifest::{ModelManifest, Purpose, EYE_MIN_CONFIDENCE, FACE_MIN_QUALITY};
 use crate::session::{OnnxSession, SessionFactory, Tensor};
@@ -215,6 +216,120 @@ impl FaceAnalyzer for ModelFaceAnalyzer {
                 },
                 quality: q,
                 embedding: Embedding(r[5..].to_vec()),
+            });
+        }
+        Ok(faces)
+    }
+}
+
+/// Ansiktsanalyse med to modeller: detektor (YuNet) og embedding (SFace).
+///
+/// Miniatyren legges i detektorens vindu uten å strekke (se `faceproc::letterbox_bgr`); vinduet er
+/// `input_shape` i detektor-manifestet (anbefalt 640×640, docs/v1/MODELLER.md avsnitt 7 og 9). Gir kallere
+/// en miniatyr på 256 px blir små ansikter i gruppebilder borte: det er kallerens ansvar å dekode stort nok.
+/// Kvaliteten er deteksjonssikkerheten. Embedding er L2-normalisert. Mangler en modell eller kjøremotor,
+/// svarer adapteren `Unavailable` (aldri «ingen ansikter»).
+pub struct PipelineFaceAnalyzer(PipelineState);
+
+enum PipelineState {
+    Ready {
+        detect: Box<ModelManifest>,
+        detector: Box<dyn OnnxSession>,
+        embedder: Box<dyn OnnxSession>,
+        dim: usize,
+    },
+    Unavailable(ModelError),
+}
+
+impl PipelineFaceAnalyzer {
+    pub fn from_verified(
+        detect: VerifiedModel,
+        embed: VerifiedModel,
+        factory: &dyn SessionFactory,
+    ) -> Self {
+        let r = (|| {
+            if detect.manifest().purpose != Purpose::FaceDetect
+                || embed.manifest().purpose != Purpose::FaceEmbed
+            {
+                return Err(ModelError::WrongPurpose);
+            }
+            let detector = factory.open(&detect)?;
+            let embedder = factory.open(&embed)?;
+            Ok(PipelineState::Ready {
+                dim: embed.manifest().embedding_dim,
+                detect: Box::new(detect.manifest().clone()),
+                detector,
+                embedder,
+            })
+        })();
+        Self(r.unwrap_or_else(PipelineState::Unavailable))
+    }
+
+    pub fn from_manifest_paths(detect: &Path, embed: &Path, factory: &dyn SessionFactory) -> Self {
+        match (
+            load_verified(detect, Purpose::FaceDetect),
+            load_verified(embed, Purpose::FaceEmbed),
+        ) {
+            (Ok(d), Ok(e)) => Self::from_verified(d, e, factory),
+            (Err(e), _) | (_, Err(e)) => Self(PipelineState::Unavailable(e)),
+        }
+    }
+
+    pub fn unavailable_reason(&self) -> Option<&ModelError> {
+        match &self.0 {
+            PipelineState::Unavailable(e) => Some(e),
+            PipelineState::Ready { .. } => None,
+        }
+    }
+}
+
+impl FaceAnalyzer for PipelineFaceAnalyzer {
+    fn detect(&self, thumb: &Thumb) -> Result<Vec<FaceObservation>, AnalyzeError> {
+        let PipelineState::Ready {
+            detect,
+            detector,
+            embedder,
+            dim,
+        } = &self.0
+        else {
+            return Err(AnalyzeError::Unavailable);
+        };
+        let failed = |e: ModelError| AnalyzeError::Failed(e.to_string());
+        let (win_h, win_w) = (detect.input_shape[2], detect.input_shape[3]);
+        let min = detect.threshold(FACE_MIN_QUALITY).unwrap_or(1.0);
+        let (input, scale) = faceproc::letterbox_bgr(thumb, win_w, win_h).map_err(failed)?;
+        let outs = detector.run_all(&input).map_err(failed)?;
+        let dets = faceproc::decode_yunet(&outs, win_w, win_h, min).map_err(failed)?;
+        let mut faces = Vec::with_capacity(dets.len());
+        for d in dets {
+            // Fra vindu til miniatyr.
+            let mut t = d.clone();
+            for v in [&mut t.x, &mut t.y, &mut t.w, &mut t.h] {
+                *v /= scale;
+            }
+            for p in &mut t.kps {
+                *p = [p[0] / scale, p[1] / scale];
+            }
+            let Some(aligned) = faceproc::align_rgb(thumb, &t.kps) else {
+                continue; // degenererte landemerker: ansiktet kan ikke justeres, hopp over
+            };
+            let out = embedder.run(&aligned).map_err(failed)?;
+            if out.data.len() != *dim || out.data.iter().any(|v| !v.is_finite()) {
+                return Err(AnalyzeError::Failed(
+                    ModelError::BadOutputShape {
+                        expected: vec![1, *dim],
+                        actual: out.shape,
+                    }
+                    .to_string(),
+                ));
+            }
+            let Some(e) = faceproc::l2_normalize(&out.data) else {
+                continue;
+            };
+            faces.push(FaceObservation {
+                bbox: faceproc::to_promille(&t, thumb.w as f32, thumb.h as f32),
+                quality: d.score.clamp(0.0, 1.0),
+                embedding: Embedding(e),
             });
         }
         Ok(faces)

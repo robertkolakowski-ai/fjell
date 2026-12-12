@@ -31,7 +31,14 @@ pub fn license_allowed(spdx: &str) -> bool {
 #[serde(rename_all = "lowercase")]
 pub enum Purpose {
     Eye,
+    /// Ansiktsmodell med pakket utdata `[1, N, 5 + D]` (kontrakten i `adapters`).
     Face,
+    /// Detektor i et ansiktspar (YuNet): inndataform = vindu, fem landemerker per ansikt.
+    #[serde(rename = "facedetect")]
+    FaceDetect,
+    /// Embeddingmodell i et ansiktspar (SFace): justert 112×112-utsnitt inn, `embedding_dim` tall ut.
+    #[serde(rename = "faceembed")]
+    FaceEmbed,
 }
 
 /// Terskelnavn for øyemodell: under denne sikkerheten svarer adapteren `Unavailable`.
@@ -151,6 +158,31 @@ impl ModelManifest {
                     ));
                 }
                 self.threshold_in_unit(FACE_MIN_QUALITY)?;
+            }
+            Purpose::FaceDetect => {
+                if self.embedding_dim != 0 {
+                    return Err(invalid("face detector must have embedding_dim 0"));
+                }
+                let (h, w) = (self.input_shape[2], self.input_shape[3]);
+                if self.input_shape[1] != 3 || h % 32 != 0 || w % 32 != 0 {
+                    return Err(invalid(
+                        "face detector input must be [1, 3, h, w], h and w multiples of 32",
+                    ));
+                }
+                self.threshold_in_unit(FACE_MIN_QUALITY)?;
+            }
+            Purpose::FaceEmbed => {
+                if self.embedding_dim == 0 {
+                    return Err(invalid("face embedder needs embedding_dim > 0"));
+                }
+                if self.input_shape != [1, 3, 112, 112] {
+                    return Err(invalid("face embedder input must be [1, 3, 112, 112]"));
+                }
+                if self.output_shape != [1, self.embedding_dim] {
+                    return Err(invalid(
+                        "face embedder output_shape must be [1, embedding_dim]",
+                    ));
+                }
             }
         }
         Ok(())
