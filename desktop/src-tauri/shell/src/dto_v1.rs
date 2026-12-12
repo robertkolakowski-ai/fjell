@@ -254,6 +254,10 @@ pub struct FolderStatDto {
     pub path: String,
     pub count: u64,
     pub bytes: u64,
+    /// Bilder med ventende forslag i mappen (uten beskyttede).
+    pub reclaimable_count: u64,
+    /// Byte som kan ryddes i mappen (et forslag, ikke frigjort plass).
+    pub reclaimable_bytes: u64,
 }
 
 #[derive(Serialize, Debug, PartialEq, Eq)]
@@ -393,6 +397,8 @@ impl From<&DashboardData> for DashboardDto {
                     path: f.path.clone(),
                     count: f.count,
                     bytes: f.bytes,
+                    reclaimable_count: f.reclaimable_count,
+                    reclaimable_bytes: f.reclaimable_bytes,
                 })
                 .collect(),
             protected_count: d.protected_count,

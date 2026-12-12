@@ -284,12 +284,16 @@ fn month_and_folder_distribution_accepts_both_separators() {
             FolderStat {
                 path: "C:\\Bilder\\Ferie".into(),
                 count: 2,
-                bytes: 300
+                bytes: 300,
+                reclaimable_count: 0,
+                reclaimable_bytes: 0
             },
             FolderStat {
                 path: "C:/Bilder/Annet".into(),
                 count: 1,
-                bytes: 50
+                bytes: 50,
+                reclaimable_count: 0,
+                reclaimable_bytes: 0
             },
         ]
     );
@@ -631,4 +635,25 @@ fn cache_sees_writes_from_another_connection() {
     let d = cache.read(&a).unwrap();
     assert_eq!((d.data.active_count, d.data.active_bytes), (1, 7));
     let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn folder_reclaimable_counts_pending_unprotected_once_per_image() {
+    let w = W::new();
+    w.asset(1, "C:/A/1.jpg", 100, 0, 1_700_000_000);
+    w.asset(2, "C:/A/2.jpg", 200, 0, 1_700_000_000);
+    w.asset(3, "C:/A/3.jpg", 400, 1, 1_700_000_000); // flaggbeskyttet
+    w.asset(4, "C:/B/4.jpg", 50, 0, 1_700_000_000);
+    w.sugg(1, "blurry", "pending");
+    w.sugg(1, "screenshot", "pending"); // samme bilde to ganger: teller én gang
+    w.sugg(3, "blurry", "pending");
+    w.sugg(4, "blurry", "rejected");
+    let d = w.read().data;
+    let a = d.top_folders.iter().find(|f| f.path == "C:/A").unwrap();
+    assert_eq!((a.count, a.bytes), (3, 700));
+    assert_eq!((a.reclaimable_count, a.reclaimable_bytes), (1, 100));
+    let b = d.top_folders.iter().find(|f| f.path == "C:/B").unwrap();
+    assert_eq!((b.reclaimable_count, b.reclaimable_bytes), (0, 0));
+    let sum: u64 = d.top_folders.iter().map(|f| f.reclaimable_bytes).sum();
+    assert!(sum <= d.per_kind.iter().map(|k| k.bytes).sum::<u64>());
 }

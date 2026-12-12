@@ -88,8 +88,8 @@ pub struct Totals {
 pub struct Distribution {
     /// (`ÅÅÅÅMM`, antall, byte), eldst først.
     pub by_month: Vec<(u32, u64, u64)>,
-    /// (mappesti, antall, byte), størst først.
-    pub top_folders: Vec<(String, u64, u64)>,
+    /// (mappesti, antall, byte, kan ryddes: antall, kan ryddes: byte), størst først.
+    pub top_folders: Vec<(String, u64, u64, u64, u64)>,
 }
 
 /// `ÅÅÅÅMM` (UTC) for Unix-sekunder. Samme resultat som SQLite `strftime('%Y%m', ts, 'unixepoch')` for år 0001-9999
@@ -198,7 +198,16 @@ impl Store {
         &self,
         prot: &HashSet<i64>,
     ) -> Result<Vec<(SuggestionKind, u64, u64)>, StoreError> {
-        // Per bilde: (laveste rang, byte).
+        Ok(Self::reclaimable_per_kind(
+            &self.dash_reclaimable_map(prot)?,
+        ))
+    }
+
+    /// Per bilde med ventende forslag (aktive, ubeskyttede): (laveste rang, byte).
+    pub fn dash_reclaimable_map(
+        &self,
+        prot: &HashSet<i64>,
+    ) -> Result<HashMap<i64, (u8, u64)>, StoreError> {
         let mut best: HashMap<i64, (u8, u64)> = HashMap::new();
         let mut st = self.conn.prepare_cached(
             "SELECT s.asset_id, s.kind, a.bytes FROM suggestion s JOIN asset a ON a.id = s.asset_id \
@@ -215,29 +224,38 @@ impl Store {
             let e = best.entry(id).or_insert((rk, bytes));
             e.0 = e.0.min(rk);
         }
+        Ok(best)
+    }
+
+    /// Summerer `dash_reclaimable_map` per forslagstype (bare typer med treff, i rangrekkefølge).
+    pub fn reclaimable_per_kind(best: &HashMap<i64, (u8, u64)>) -> Vec<(SuggestionKind, u64, u64)> {
         let mut per = [(0u64, 0u64); RANKED.len()];
-        for (rk, bytes) in best.into_values() {
-            per[rk as usize].0 += 1;
-            per[rk as usize].1 += bytes;
+        for (rk, bytes) in best.values() {
+            per[*rk as usize].0 += 1;
+            per[*rk as usize].1 += bytes;
         }
-        Ok(RANKED
+        RANKED
             .iter()
             .zip(per)
             .filter(|(_, p)| p.0 > 0)
             .map(|(k, p)| (*k, p.0, p.1))
-            .collect())
+            .collect()
     }
 
     /// Aktive bilder per opprettelsesmåned (UTC, eldst først) og de `limit` største mappene (størst først,
     /// så sti). Mappe = `source_id` foran siste `/` eller `\` (stien vises som lagret); bilder uten mappe
     /// utelates. Ett pass i Rust: SQL-strengfunksjoner per rad er mange ganger tregere.
-    pub fn dash_distribution(&self, limit: usize) -> Result<Distribution, StoreError> {
+    pub fn dash_distribution(
+        &self,
+        limit: usize,
+        reclaim: &HashMap<i64, (u8, u64)>,
+    ) -> Result<Distribution, StoreError> {
         let mut st = self
             .conn
-            .prepare_cached("SELECT source_id, created_at, bytes FROM asset WHERE state = 0")?;
+            .prepare_cached("SELECT source_id, created_at, bytes, id FROM asset WHERE state = 0")?;
         let mut rows = st.query([])?;
         let mut months: HashMap<u32, (u64, u64)> = HashMap::new();
-        let mut folders: HashMap<String, (u64, u64)> = HashMap::new();
+        let mut folders: HashMap<String, (u64, u64, u64, u64)> = HashMap::new();
         while let Some(r) = rows.next()? {
             let src = r.get_ref(0)?.as_str().map_err(conv)?;
             let bytes = u(r.get_ref(2)?.as_i64().map_err(conv)?);
@@ -256,12 +274,19 @@ impl Store {
                     };
                     f.0 += 1;
                     f.1 += bytes;
+                    if reclaim.contains_key(&r.get::<_, i64>(3)?) {
+                        f.2 += 1;
+                        f.3 += bytes;
+                    }
                 }
             }
         }
         let mut by_month: Vec<_> = months.into_iter().map(|(k, v)| (k, v.0, v.1)).collect();
         by_month.sort_unstable();
-        let mut top_folders: Vec<_> = folders.into_iter().map(|(k, v)| (k, v.0, v.1)).collect();
+        let mut top_folders: Vec<_> = folders
+            .into_iter()
+            .map(|(k, v)| (k, v.0, v.1, v.2, v.3))
+            .collect();
         top_folders.sort_unstable_by(|a, b| b.2.cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
         top_folders.truncate(limit);
         Ok(Distribution {

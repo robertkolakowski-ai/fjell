@@ -372,6 +372,12 @@ export interface MessageParams {
   "dashboard.progress.label": { done: string | number; total: string | number };
   "dashboard.next.label": Record<never, never>;
   "dashboard.folders.label": Record<never, never>;
+  "storage.title.label": Record<never, never>;
+  "storage.map.label": { count: string | number; reclaim: string | number; size: string | number };
+  "storage.map.cell": { name: string | number; reclaim: string | number; size: string | number };
+  "storage.legend.total": Record<never, never>;
+  "storage.legend.reclaim": Record<never, never>;
+  "storage.folder.reclaim": { count: number; size: string | number };
   "dashboard.months.label": Record<never, never>;
   "people.title.label": Record<never, never>;
   "people.index.toggle": Record<never, never>;
@@ -505,6 +511,24 @@ export interface MessageParams {
   "card.explain.closed_eyes": { count: number };
   "card.explain.rule": { name: string | number };
   "card.explain.protected_person": Record<never, never>;
+  "explainvis.sharp.show": Record<never, never>;
+  "explainvis.sharp.hide": Record<never, never>;
+  "explainvis.sharp.alt": Record<never, never>;
+  "explainvis.sharp.summary": { sharp: string | number; total: string | number };
+  "explainvis.sharp.flat": Record<never, never>;
+  "explainvis.error": Record<never, never>;
+  "explainvis.compare.show": Record<never, never>;
+  "explainvis.compare.hide": Record<never, never>;
+  "explainvis.compare.mode": Record<never, never>;
+  "explainvis.compare.blink": Record<never, never>;
+  "explainvis.compare.diff": Record<never, never>;
+  "explainvis.compare.blink.alt": { n: string | number };
+  "explainvis.compare.diff.alt": Record<never, never>;
+  "explainvis.compare.swap": Record<never, never>;
+  "explainvis.compare.showing": { n: string | number };
+  "explainvis.compare.key": Record<never, never>;
+  "explainvis.compare.diff.summary": { pct: string | number };
+  "explainvis.compare.same": Record<never, never>;
   "people.description": Record<never, never>;
   "people.off.title": Record<never, never>;
   "people.off.body": Record<never, never>;
@@ -923,6 +947,10 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "card.explain.fact.person",
   "card.explain.value.position",
   "card.explain.value.person",
+  "explainvis.sharp.show",
+  "explainvis.sharp.hide",
+  "explainvis.compare.blink",
+  "explainvis.compare.diff",
   "people.enable.button",
   "people.unnamed",
   "people.list.label",

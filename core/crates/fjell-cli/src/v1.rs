@@ -211,7 +211,10 @@ pub fn run(cmd: &str, args: &[String], out: &mut dyn Write) -> Result<(), FlowEr
             for p in &d.top_folders {
                 w(
                     out,
-                    format!("folder={} count={} bytes={}", p.path, p.count, p.bytes),
+                    format!(
+                        "folder={} count={} bytes={} reclaimable_count={} reclaimable_bytes={}",
+                        p.path, p.count, p.bytes, p.reclaimable_count, p.reclaimable_bytes
+                    ),
                 )?;
             }
             Ok(())
