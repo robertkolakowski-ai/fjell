@@ -4,22 +4,9 @@
 # (NSIS-hookene i desktop/src-tauri/installer-hooks.nsh tvangsavslutter gjenværende Fjell-prosesser før malens Restart Manager-sjekk).
 # Testnøkkel og testkonfig lever bare i denne kjøringen (tauri --config); ingen hemmeligheter, ingenting committes, produksjonskonfig er urørt.
 name: update-e2e
+# Windows-jobber kjører bare på forespørsel (Actions → Run workflow), etter eiers beslutning 2026-12-12: appen testes på VPS-en inntil videre.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "43 3 * * *"
-  pull_request:
-    paths:
-      - ".github/workflows/update-e2e.yml"
-      - "desktop/e2e-real/update*.ts"
-      - "desktop/e2e-real/playwright.update.config.ts"
-      - "desktop/e2e-real/launch.ts"
-      - "desktop/scripts/update-e2e/**"
-      - "desktop/src-tauri/**"
-      - "desktop/src/bridge/tauri-bridge.ts"
-      - "desktop/src/screens/Update*"
-      - "desktop/src/screens/update*"
-      - "tools/set-version.mjs"
 permissions:
   contents: read
 concurrency:
