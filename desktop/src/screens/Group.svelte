@@ -297,7 +297,8 @@
         </table>
         {#if sizes.allSame}<p class="same"><Icon name="ok" />{$tx("scene.group.dev.same")}</p>{/if}
         {#each explains as it (it.asset)}
-          {#if it.reason}<CardExplain reason={it.reason} detail={it.detail} confidence={it.confidence ?? undefined} />{/if}
+          {#if it.reason}<CardExplain reason={it.reason} detail={it.detail} confidence={it.confidence ?? undefined}
+            asset={it.asset} peer={view.group?.keeper ?? undefined} />{/if}
         {/each}
       </aside>
     </div></div>

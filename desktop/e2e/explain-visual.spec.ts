@@ -2,15 +2,16 @@
 // blink-sammenligning (knapp og Shift+B) og differanse. Alt regnes lokalt på miniatyrer; axe 0 brudd; ingen nettverkskall utenfor appen.
 import { createRequire } from "node:module";
 import { expect, test, type Page } from "@playwright/test";
+import { go, open, seedScan } from "./helpers";
 
 const axeSrc = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
-async function axe(page: Page, where: string): Promise<void> {
+async function axe(page: Page, where: string, sel = '[data-testid="gallery-explain"]'): Promise<void> {
   if (!(await page.evaluate(() => "axe" in window))) await page.addScriptTag({ path: axeSrc });
-  const res = await page.evaluate(async () => {
+  const res = await page.evaluate(async (sel) => {
     // @ts-expect-error axe injiseres
-    const r = await window.axe.run(document.querySelector('[data-testid="gallery-explain"]'), { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "best-practice"] } });
+    const r = await window.axe.run(document.querySelector(sel), { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "best-practice"] } });
     return r.violations.map((v: { id: string }) => v.id);
-  });
+  }, sel);
   expect(res, `axe-brudd: ${where}`).toEqual([]);
 }
 
@@ -64,3 +65,37 @@ for (const scheme of ["light", "dark"] as const) {
     await axe(page, "differanse");
   });
 }
+
+// «Vis hvorfor» koblet inn i skjermene: Kortmodus (uskarpe og nesten like) og Gruppe-panelet får bildet (og keeper som
+// sammenligningsbilde) fra kortet. Visningen er lukket til brukeren åpner den.
+for (const scheme of ["light", "dark"] as const) test(`Kortmodus: uskarpt kort har «Vis skarphet» på scenen (${scheme})`, async ({ page }) => {
+  await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+  await open(page);
+  await seedScan(page);
+  await go(page, "#/cards/blurry");
+  const btn = page.getByRole("button", { name: "Vis skarphet" });
+  await expect(btn).toBeVisible();
+  await expect(page.locator("[data-xv=overlay]")).toHaveCount(0);
+  await axe(page, `kort lukket ${scheme}`, ".explainwrap");
+  await btn.click();
+  await expect(page.locator("[data-xv=overlay]")).toBeVisible();
+  await axe(page, `kort åpen ${scheme}`, ".explainwrap");
+});
+
+test("Kortmodus: nesten like har «Sammenlign bildene» mot keeper", async ({ page }) => {
+  await open(page);
+  await seedScan(page);
+  await go(page, "#/cards/visual_dup");
+  await page.getByRole("button", { name: "Sammenlign bildene" }).click();
+  await expect(page.getByRole("img", { name: "Bilde 1 av 2" })).toBeVisible();
+});
+
+test("Gruppe: panelet har «Sammenlign bildene» for nesten like", async ({ page }) => {
+  await open(page);
+  await seedScan(page);
+  await go(page, "#/review/visual_dup");
+  await page.locator("a.open").first().click();
+  await expect(page).toHaveURL(/#\/group\//);
+  const btn = page.getByRole("button", { name: "Sammenlign bildene" });
+  await expect(btn.first()).toBeVisible();
+});
