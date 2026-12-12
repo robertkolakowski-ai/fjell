@@ -14,6 +14,7 @@ export { default as Contours } from "./components/Contours.svelte";
 export { default as EmptyState } from "./components/EmptyState.svelte";
 export { default as Logo } from "./components/Logo.svelte";
 export { default as Skeleton } from "./components/Skeleton.svelte";
+export { default as ExplainVisual } from "./components/ExplainVisual.svelte";
 export { default as Icon } from "./components/Icon.svelte";
 export { default as NavItem } from "./components/NavItem.svelte";
 export { default as PageHeader } from "./components/PageHeader.svelte";

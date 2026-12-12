@@ -134,6 +134,10 @@ pub struct FolderStat {
     pub path: String,
     pub count: u64,
     pub bytes: u64,
+    /// Bilder i mappen med ventende forslag (uten beskyttede); hvert bilde teller én gang.
+    pub reclaimable_count: u64,
+    /// Byte som kan ryddes i mappen. Aldri større enn `bytes`. Et forslag, ikke en påstand om frigjort plass.
+    pub reclaimable_bytes: u64,
 }
 
 /// Samlet lesemodell for dashboard. Tall kommer fra indeksen; kjernen påstår aldri frigjort plass før purge.

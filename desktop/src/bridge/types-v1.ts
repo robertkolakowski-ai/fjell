@@ -83,6 +83,10 @@ export interface FolderStat {
   path: string;
   count: number;
   bytes: number;
+  /** Bilder i mappen med ventende forslag (uten beskyttede). Et forslag, aldri frigjort plass. */
+  reclaimableCount: number;
+  /** Byte som kan ryddes i mappen (høyst `bytes`). */
+  reclaimableBytes: number;
 }
 
 export interface Dashboard {
