@@ -321,6 +321,8 @@ pub struct FolderStat {
     pub path: String,
     pub count: u64,
     pub bytes: u64,
+    pub reclaimable_count: u64,
+    pub reclaimable_bytes: u64,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
@@ -372,6 +374,8 @@ impl From<m::DashboardData> for DashboardData {
                     path: f.path,
                     count: f.count,
                     bytes: f.bytes,
+                    reclaimable_count: f.reclaimable_count,
+                    reclaimable_bytes: f.reclaimable_bytes,
                 })
                 .collect(),
             protected_count: x.protected_count,

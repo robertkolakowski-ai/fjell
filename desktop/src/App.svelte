@@ -5,7 +5,7 @@
   import { bridge as defaultBridge } from "./bridge/bridge";
   import { provideBridge } from "./context";
   import { tr } from "./lib/i18n";
-  import { Button, Icon, NavItem, Sidebar } from "./lib";
+  import { Button, Icon, Logo, NavItem, Sidebar } from "./lib";
   import type { IconName } from "./lib/components/Icon.svelte";
   import { fmt } from "./lib/i18n";
   import type { AppState } from "./bridge/types";
@@ -110,7 +110,11 @@
 
 <Help open={helpOpen} screen={helpScreenOf($route)} onClose={() => (helpOpen = false)} />
 
-<div class="app">
+<div class="app" class:bare={$route.name === "onboarding"}>
+  {#if $route.name === "onboarding"}
+    <!-- Onboarding i fullskjerm: ingen sidemeny, bare merket øverst (banner-landemerke). -->
+    <header class="bare-head"><span class="brand"><span class="logo"><Logo size={24} /></span>{$tr("app.name")}</span></header>
+  {:else}
   <Sidebar brand={$tr("app.name")} navLabel={$tr("nav.label")}>
     {#each NAV_ROUTES as n (n)}
       {@const c = countOf(n)}
@@ -125,6 +129,7 @@
       {#if version}<span class="ver">{$tr("update.version", { version })}</span>{/if}
     {/snippet}
   </Sidebar>
+  {/if}
 
   <main id="main" tabindex="-1" bind:this={main}>
     {#if integrity !== "ok"}
@@ -164,8 +169,14 @@
   main:focus { outline: none; }
   .kb { display: inline-flex; align-items: center; gap: var(--space-2); }
   .ver { color: var(--c-text-muted); font-size: var(--fs-xs); font-variant-numeric: var(--num); padding-inline: var(--space-3); }
+  .bare-head { padding: var(--space-3) var(--gutter); }
+  .brand { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 1.0625rem; font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); line-height: 1; }
+  .logo { display: inline-flex; color: var(--c-accent); }
+  @media (forced-colors: active) { .logo { color: CanvasText; } }
   .skip { border-radius: var(--radius-sm); box-shadow: var(--shadow-2); }
   @media (min-width: 56.25rem) {
+    .app.bare { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); background: var(--c-bg); }
+    .app.bare main { padding-block-start: 0; }
     .app { grid-template-columns: var(--nav-w) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
     /* Sidemenyen er sticky og 100 vh; kolonnen under den males i menyens farge så den når hele dokumenthøyden (ingen lys stripe nederst). */
     .app { background: linear-gradient(to right, var(--c-nav-bg) calc(var(--nav-w) - var(--border-width)), var(--c-border-subtle) calc(var(--nav-w) - var(--border-width)), var(--c-border-subtle) var(--nav-w), var(--c-bg) var(--nav-w)); }

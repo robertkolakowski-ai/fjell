@@ -121,6 +121,20 @@ test("små tellere og største mapper", async ({ page }) => {
   await expect(p.getByRole("listitem").filter({ hasText: /Familie/ })).toHaveCount(1);
 });
 
+test("lagringskart: SVG med navn, alle mapper som ruter, og listen har samme tall", async ({ page }) => {
+  await scanned(page);
+  const p = panel(page);
+  await expect(p.getByRole("heading", { level: 3, name: "Lagringskart" })).toBeVisible();
+  const map = p.getByTestId("storage-map").getByRole("img", { name: /Lagringskart over de 3 største mappene/ });
+  await expect(map).toBeVisible();
+  await expect(p.locator("[data-testid=storage-map] g[data-folder]")).toHaveCount(3);
+  // Det tilgjengelige alternativet: listen har størrelse og «kan ryddes» per mappe.
+  const fam = p.getByRole("listitem").filter({ hasText: /Familie/ });
+  await expect(fam).toContainText("64 bilder kan ryddes");
+  await expect(p.locator("[data-testid=storage-map] g[data-folder=Familie] title")).toHaveText(/Familie: .* hvorav .* kan ryddes/);
+  await axe(page, "lagringskart");
+});
+
 const VIEWPORTS = { bred: { width: 1280, height: 900 }, smal: { width: 360, height: 740 } } as const;
 for (const scheme of ["light", "dark"] as const) {
   for (const [vp, size] of Object.entries(VIEWPORTS)) {

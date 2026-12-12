@@ -372,6 +372,12 @@ export interface MessageParams {
   "dashboard.progress.label": { done: string | number; total: string | number };
   "dashboard.next.label": Record<never, never>;
   "dashboard.folders.label": Record<never, never>;
+  "storage.title.label": Record<never, never>;
+  "storage.map.label": { count: string | number; reclaim: string | number; size: string | number };
+  "storage.map.cell": { name: string | number; reclaim: string | number; size: string | number };
+  "storage.legend.total": Record<never, never>;
+  "storage.legend.reclaim": Record<never, never>;
+  "storage.folder.reclaim": { count: number; size: string | number };
   "dashboard.months.label": Record<never, never>;
   "people.title.label": Record<never, never>;
   "people.index.toggle": Record<never, never>;
@@ -505,6 +511,24 @@ export interface MessageParams {
   "card.explain.closed_eyes": { count: number };
   "card.explain.rule": { name: string | number };
   "card.explain.protected_person": Record<never, never>;
+  "explainvis.sharp.show": Record<never, never>;
+  "explainvis.sharp.hide": Record<never, never>;
+  "explainvis.sharp.alt": Record<never, never>;
+  "explainvis.sharp.summary": { sharp: string | number; total: string | number };
+  "explainvis.sharp.flat": Record<never, never>;
+  "explainvis.error": Record<never, never>;
+  "explainvis.compare.show": Record<never, never>;
+  "explainvis.compare.hide": Record<never, never>;
+  "explainvis.compare.mode": Record<never, never>;
+  "explainvis.compare.blink": Record<never, never>;
+  "explainvis.compare.diff": Record<never, never>;
+  "explainvis.compare.blink.alt": { n: string | number };
+  "explainvis.compare.diff.alt": Record<never, never>;
+  "explainvis.compare.swap": Record<never, never>;
+  "explainvis.compare.showing": { n: string | number };
+  "explainvis.compare.key": Record<never, never>;
+  "explainvis.compare.diff.summary": { pct: string | number };
+  "explainvis.compare.same": Record<never, never>;
   "people.description": Record<never, never>;
   "people.off.title": Record<never, never>;
   "people.off.body": Record<never, never>;
@@ -759,6 +783,23 @@ export interface MessageParams {
   "search.error.body": Record<never, never>;
   "search.nolib.body": Record<never, never>;
   "search.results.label": Record<never, never>;
+  "home2.hero.title": { size: string | number };
+  "home2.hero.sub": { count: number; kinds: number };
+  "home2.hero.all": Record<never, never>;
+  "home2.bar.title": Record<never, never>;
+  "home2.bar.summary": { pct: string | number; total: string | number };
+  "home2.bar.keep": Record<never, never>;
+  "home2.bar.trash": Record<never, never>;
+  "home2.cat.empty": Record<never, never>;
+  "review2.size.label": Record<never, never>;
+  "review2.size.s": Record<never, never>;
+  "review2.size.m": Record<never, never>;
+  "review2.size.l": Record<never, never>;
+  "review2.cat.empty": Record<never, never>;
+  "onb2.promise.nothing": Record<never, never>;
+  "onb2.promise.undo": Record<never, never>;
+  "onb2.promise.local": Record<never, never>;
+  "onb2.promises.label": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;
@@ -932,6 +973,10 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "card.explain.fact.person",
   "card.explain.value.position",
   "card.explain.value.person",
+  "explainvis.sharp.show",
+  "explainvis.sharp.hide",
+  "explainvis.compare.blink",
+  "explainvis.compare.diff",
   "people.enable.button",
   "people.unnamed",
   "people.list.label",
@@ -987,4 +1032,14 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "search.reset",
   "search.more",
   "search.results.label",
+  "home2.hero.all",
+  "home2.bar.title",
+  "home2.bar.keep",
+  "home2.bar.trash",
+  "home2.cat.empty",
+  "review2.size.label",
+  "review2.size.s",
+  "review2.size.m",
+  "review2.size.l",
+  "review2.cat.empty",
 ]);
