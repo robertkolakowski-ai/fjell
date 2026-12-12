@@ -151,6 +151,12 @@ fn i16_schema_has_no_image_data_or_free_text() {
         "person.name",
         "rule.name",
         "rule.spec",
+        // Valgfri skyanalyse (migrering 7, eierbeslutning 2026-12-12, docs/v1/SMARTSOK.md): beskrivelse og nøkkelord per bilde
+        // fra tjenesten, bare etter samtykke. Tekst om bildet, aldri bildedata, sti eller filnavn. Bevisst utvidelse av I16.
+        "asset_caption.caption",
+        "asset_caption.keywords",
+        "asset_caption.search_text",
+        "asset_caption.provider",
     ];
     for t in tables {
         let mut st = s
