@@ -43,7 +43,7 @@ use crate::dashboard::{Dashboard, Insights, NextStep, Progress};
 use crate::model::{
     AssetId, BackupId, BatchId, CardId, ConsequenceCode, DashboardData, DeleteOutcome, DiagReport,
     GroupId, IntegrityStatus, PersonId, ProtectScope, PurgeTicket, RestoreAck, RuleId, RuleSpec,
-    SearchPage, SearchSpec, SeriesId, SuggestionKind,
+    SearchPage, SearchSpec, SeriesId, SmartStats, SuggestionKind,
 };
 
 /// Standardsvar for V1-metoder som ennå ikke er koblet til `Fjell` (gjøres i integrasjonsfasen).
@@ -214,6 +214,36 @@ pub trait FjellApi: Send + Sync {
     fn search(&self, spec: SearchSpec) -> Result<SearchPage, ApiError> {
         let _ = spec;
         Ok(SearchPage::default())
+    }
+
+    // ---- Beskrivelser til søk med vanlig språk (docs/v1/SMARTSOK.md). Kjernen lagrer og søker bare i tekst; hvem som
+    // lager beskrivelsene (og eventuell nettkontakt) ligger utenfor kjernen, i skallet. Standard (mocken): ingenting. ----
+
+    /// Aktive bilder uten beskrivelse, nyeste først.
+    fn smart_pending(&self, limit: u32) -> Result<Vec<AssetId>, ApiError> {
+        let _ = limit;
+        Ok(Vec::new())
+    }
+
+    /// Lagrer beskrivelse og nøkkelord for ett bilde (erstatter en eldre). `false` hvis bildet ikke er aktivt.
+    fn smart_put(
+        &self,
+        id: AssetId,
+        caption: &str,
+        keywords: &str,
+        provider: &str,
+    ) -> Result<bool, ApiError> {
+        let _ = (id, caption, keywords, provider);
+        Ok(false)
+    }
+
+    /// Sletter alle lagrede beskrivelser. Gir antallet.
+    fn smart_clear(&self) -> Result<u64, ApiError> {
+        Ok(0)
+    }
+
+    fn smart_stats(&self) -> Result<SmartStats, ApiError> {
+        Ok(SmartStats::default())
     }
 
     // ---- Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md): standardimplementasjoner; grenene overstyrer i `Fjell` ----

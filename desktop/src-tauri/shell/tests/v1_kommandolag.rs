@@ -455,7 +455,7 @@ const ALLOWED_PLUGINS: [&str; 3] = [
     "tauri-plugin-updater",
 ];
 
-const V1_COMMANDS: [&str; 27] = [
+const V1_COMMANDS: [&str; 34] = [
     "protect",
     "list_protections",
     "list_rules",
@@ -478,6 +478,13 @@ const V1_COMMANDS: [&str; 27] = [
     "set_suggestion_settings",
     "get_thresholds",
     "search_photos",
+    "smart_status",
+    "smart_set_key",
+    "smart_clear_key",
+    "smart_set_enabled",
+    "smart_start",
+    "smart_cancel",
+    "smart_delete_descriptions",
     // Delte med MVP, men brukt av V1-skjermene (avgjørelse med bekreftelse, valg av beste, angre).
     "decide_cards",
     "set_keeper",

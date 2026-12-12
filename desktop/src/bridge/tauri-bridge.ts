@@ -8,6 +8,7 @@ import type {
   Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
 } from "./types-v1";
 import type { SearchPage, SearchQuery } from "./types-search";
+import type { SmartStatus } from "./types-smart";
 import type {
   Backup, DiagReport, RebuildResult, IndexingSettings, IndexingStatus, IntegrityCode, RestoreReport,
 } from "./types-robust";
@@ -314,6 +315,27 @@ export class TauriBridge implements CoreBridge {
   }
   searchPhotos(query: SearchQuery): Promise<SearchPage> {
     return this.call<SearchPage>("search_photos", { query });
+  }
+  smartStatus(): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_status");
+  }
+  smartSetKey(key: string): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_set_key", { key });
+  }
+  smartClearKey(): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_clear_key");
+  }
+  smartSetEnabled(on: boolean, consent: boolean): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_set_enabled", { on, consent });
+  }
+  smartStart(lang: "nb" | "en"): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_start", { lang });
+  }
+  smartCancel(): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_cancel");
+  }
+  smartDeleteDescriptions(): Promise<number> {
+    return this.call<number>("smart_delete_descriptions");
   }
 
   // ---- Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md) ----

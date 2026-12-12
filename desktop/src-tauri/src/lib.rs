@@ -9,7 +9,7 @@
 //! V1 (ingen skjermer bruker dem ennå): `protect`, `list_protections`, `list_rules`, `save_rule`, `preview_rule`,
 //! `toggle_rule`, `delete_rule`, `restore_rule`, `list_people`, `name_person`, `merge_people`, `unmerge_person`,
 //! `protect_person`, `get_face_index`, `set_face_index`, `wipe_face_index`, `get_dashboard`, `compare_series`,
-//! `get_suggestion_settings`, `set_suggestion_settings`, `get_thresholds`, `search_photos`. Robusthet (kontraktfasen): `backup_create`,
+//! `get_suggestion_settings`, `set_suggestion_settings`, `get_thresholds`, `search_photos`. Skyanalyse (valgfri, av): `smart_status`, `smart_set_key`, `smart_clear_key`, `smart_set_enabled`, `smart_start`, `smart_cancel`, `smart_delete_descriptions`. Robusthet (kontraktfasen): `backup_create`,
 //! `backup_list`, `backup_restore`, `backup_restore_undo`, `integrity_check`, `indexing_status`, `indexing_pause`,
 //! `indexing_resume`, `indexing_cancel`, `get_indexing_settings`, `set_indexing_settings`, `diag_preview`, `diag_export`. Plugins: `dialog` (mappevalg),
 //! `updater` (bare skrivebord) og `process` (omstart etter oppdatering); sjekk/installasjon kalles fra frontend. Ingen logikk her; ingen sletting utenom
@@ -33,6 +33,7 @@ use fjell_shell::dto_v1::{
     RulePreviewDto, ScopeDto, SearchPageDto, SearchQueryDto, SeriesCompareDto,
     SuggestionSettingsDto, ThresholdsDto,
 };
+use fjell_shell::smart::SmartStatusDto;
 use fjell_shell::{default_recycle_bin, Shell};
 use std::sync::Arc;
 use tauri::{Manager, State};
@@ -364,6 +365,48 @@ async fn search_photos(shell: State<'_, Arc<Shell>>, query: SearchQueryDto) -> R
     shell.search(&query)
 }
 
+// ---- Valgfri skyanalyse til søk med vanlig språk (docs/v1/SMARTSOK.md). AV som standard; nettkallet ligger i `fjell-smartnet`,
+// aldri i frontend. Nøkkelen kommer inn én gang (`smart_set_key`) og sendes aldri tilbake. ----
+
+#[tauri::command]
+async fn smart_status(shell: State<'_, Arc<Shell>>) -> Res<SmartStatusDto> {
+    shell.smart_status()
+}
+
+#[tauri::command]
+async fn smart_set_key(shell: State<'_, Arc<Shell>>, key: String) -> Res<SmartStatusDto> {
+    shell.smart_set_key(&key)
+}
+
+#[tauri::command]
+async fn smart_clear_key(shell: State<'_, Arc<Shell>>) -> Res<SmartStatusDto> {
+    shell.smart_clear_key()
+}
+
+#[tauri::command]
+async fn smart_set_enabled(
+    shell: State<'_, Arc<Shell>>,
+    on: bool,
+    consent: bool,
+) -> Res<SmartStatusDto> {
+    shell.smart_set_enabled(on, consent)
+}
+
+#[tauri::command]
+async fn smart_start(shell: State<'_, Arc<Shell>>, lang: String) -> Res<SmartStatusDto> {
+    shell.smart_start(&lang)
+}
+
+#[tauri::command]
+async fn smart_cancel(shell: State<'_, Arc<Shell>>) -> Res<SmartStatusDto> {
+    shell.smart_cancel()
+}
+
+#[tauri::command]
+async fn smart_delete_descriptions(shell: State<'_, Arc<Shell>>) -> Res<u64> {
+    shell.smart_delete_descriptions()
+}
+
 // ---- Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md): sikkerhetskopi av indeksen, indeksering og diagnose ----
 // Backup og integritetssjekk gjør filarbeid i kjernen og kjører derfor i `spawn_blocking`.
 
@@ -533,6 +576,13 @@ pub fn run() {
             set_suggestion_settings,
             get_thresholds,
             search_photos,
+            smart_status,
+            smart_set_key,
+            smart_clear_key,
+            smart_set_enabled,
+            smart_start,
+            smart_cancel,
+            smart_delete_descriptions,
             backup_create,
             backup_list,
             backup_restore,

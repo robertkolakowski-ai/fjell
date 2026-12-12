@@ -26,6 +26,7 @@ pub mod dto_v1;
 mod indexing;
 #[cfg(test)]
 mod redteam_flere_mapper;
+pub mod smart;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
@@ -165,6 +166,8 @@ pub struct Shell {
     paused: AtomicBool,
     /// Modus for siste skann, så `resume_scan` fortsetter likt.
     last_full: AtomicBool,
+    /// Valgfri skyanalyse (docs/v1/SMARTSOK.md).
+    smart: Arc<smart::SmartState>,
 }
 
 impl Shell {
@@ -176,6 +179,7 @@ impl Shell {
             clock: Arc::new(SysClock),
             paused: AtomicBool::new(false),
             last_full: AtomicBool::new(false),
+            smart: Arc::new(smart::SmartState::new()),
         }
     }
 
@@ -197,6 +201,7 @@ impl Shell {
             clock: Arc::new(SysClock),
             paused: AtomicBool::new(false),
             last_full: AtomicBool::new(false),
+            smart: Arc::new(smart::SmartState::new()),
         };
         if let Some(lib) = config::last_library(&data_dir) {
             let mut roots = vec![(PRIMARY_KEY, lib.clone())];

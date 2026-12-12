@@ -24,7 +24,7 @@ describe("identisk grensesnitt", () => {
       // V1
       "compareSeries", "deleteRule", "getDashboard", "getFaceIndex", "getSuggestionSettings", "getThresholds", "listPeople", "listProtections",
       "listRules", "mergePeople", "namePerson", "previewRule", "protect", "protectPerson", "restoreRule", "saveRule", "setFaceIndex",
-      "searchPhotos", "setSuggestionSettings", "toggleRule", "unmergePerson", "wipeFaceIndex",
+      "searchPhotos", "smartCancel", "smartClearKey", "smartDeleteDescriptions", "smartSetEnabled", "smartSetKey", "smartStart", "smartStatus", "setSuggestionSettings", "toggleRule", "unmergePerson", "wipeFaceIndex",
       // Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md)
       "cancelIndexing", "checkIntegrity", "createBackup", "exportDiagnostics", "getIndexingSettings", "getIndexingStatus", "listAlbums", "listBackups",
       "pauseIndexing", "previewDiagnostics", "rebuildIndex", "restoreBackup", "resumeIndexing", "setIndexingSettings", "undoRestoreBackup",

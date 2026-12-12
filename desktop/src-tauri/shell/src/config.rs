@@ -20,6 +20,9 @@ struct Config {
     /// «Sjekk automatisk ved oppstart» (beta-kanalen). Standard av; gamle filer uten feltet leses som av.
     #[serde(default)]
     auto_update: bool,
+    /// Valgfri skyanalyse til søk med vanlig språk (docs/v1/SMARTSOK.md). Standard av; settes bare etter samtykkedialogen.
+    #[serde(default)]
+    smart: bool,
     /// Språkvalg: `system`, `nb` eller `en`. `None` = aldri valgt (frontend faller da tilbake på sitt eget valg).
     #[serde(default)]
     language: Option<String>,
@@ -145,6 +148,16 @@ pub fn auto_update(data_dir: &Path) -> bool {
 pub fn set_auto_update(data_dir: &Path, on: bool) -> std::io::Result<()> {
     let mut c = read(data_dir);
     c.auto_update = on;
+    write(data_dir, &c)
+}
+
+pub fn smart_enabled(data_dir: &Path) -> bool {
+    read(data_dir).smart
+}
+
+pub fn set_smart_enabled(data_dir: &Path, on: bool) -> std::io::Result<()> {
+    let mut c = read(data_dir);
+    c.smart = on;
     write(data_dir, &c)
 }
 

@@ -13,6 +13,7 @@
   import SettingsIndexing from "./SettingsIndexing.svelte";
   import SettingsProtections from "./SettingsProtections.svelte";
   import SettingsSensitivity from "./SettingsSensitivity.svelte";
+  import SettingsSmart from "./SettingsSmart.svelte";
   import UpdateSection from "./UpdateSection.svelte";
   import { SettingsSession } from "./settingsFlow";
   import { initialSettings, LANGUAGE_CHOICES, trashDayOptions, type LanguageChoice, type SettingsState } from "./settingsState";
@@ -98,6 +99,7 @@
 
     <SettingsSensitivity />
     <SettingsFaces />
+    <SettingsSmart bridge={b} />
     <div class="wide"><SettingsProtections /></div>
     <SettingsIndexing />
     <SettingsBackup />

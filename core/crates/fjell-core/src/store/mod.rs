@@ -39,6 +39,7 @@ mod search;
 #[cfg(test)]
 mod search_tests;
 mod series;
+mod smart;
 mod suggest_rules;
 mod verify;
 

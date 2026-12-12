@@ -4,7 +4,7 @@ Søkefeltet under **Søk** i sidemenyen finner bilder i indeksen på **filnavn, 
 Alt skjer lokalt: søket går mot indeksen i kjernen, ingenting sendes ut, og ingenting endres. Treffene vises som et enkelt
 rutenett med miniatyrer. Fra Søk kan man bare se; sletting skjer i Gjennomgang med de vanlige bekreftelsene og angre.
 
-Søk på innholdet i bildene med vanlig språk (semantisk søk) er **ikke** bygget. Det er V3 og krever at eieren velger modell og lisens.
+Søk på innholdet i bildene med vanlig språk er klargjort som en **valgfri skyanalyse** (av som standard), se [SMARTSOK.md](SMARTSOK.md): da søker tekstfeltet også i lagrede beskrivelser. Lokal semantisk søkemodell (V3) er ikke bygget.
 
 ## Kontrakt
 
@@ -20,7 +20,7 @@ Ikke med i UniFFI-flaten (`fjell-ffi`) ennå: mobil kommer etter MVP.
 
 ## Semantikk
 
-- **Tekst:** ord adskilt med mellomrom, alle må finnes i filnavn eller mappe (utledet av `asset.source_id`). Store og små bokstaver er like,
+- **Tekst:** ord adskilt med mellomrom, alle må finnes i filnavn eller mappe (utledet av `asset.source_id`), eller i bildets lagrede beskrivelse hvis skyanalysen er brukt (SMARTSOK.md). Store og små bokstaver er like,
   også for æ, ø og å. `%` og `_` er vanlige tegn.
 - **Periode:** et ord på formen `2024` eller `2024-07` leses som periode (UTC) i stedet for tekst. I tillegg kan `from`/`to` (Unix-sekunder) settes.
   Tidspunktet er `asset.created_at`.

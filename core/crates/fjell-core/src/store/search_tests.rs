@@ -212,12 +212,20 @@ fn perf_50k_rows_within_budget() {
         })
         .collect();
     s.upsert_assets(&ms).unwrap();
+    // Hver tiende er beskrevet (realistisk: beskrivelsene kommer gradvis). `FJ_DESCRIBED_EVERY=1` måler verste tilfelle.
+    let every: u32 = std::env::var("FJ_DESCRIBED_EVERY")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(10);
     s.conn()
-        .execute_batch(
+        .execute_batch(&format!(
             "INSERT INTO grp(id, kind, keeper_id, created_at) VALUES (1,'visual',1,0);
              INSERT INTO grp_member(grp_id, asset_id, rank) SELECT 1, id, id FROM asset WHERE id % 5 = 0;
-             INSERT INTO suggestion(asset_id, kind, reason_code, confidence) SELECT id, 'blurry', 'r', 0.9 FROM asset WHERE id % 11 = 0;",
-        )
+             INSERT INTO suggestion(asset_id, kind, reason_code, confidence) SELECT id, 'blurry', 'r', 0.9 FROM asset WHERE id % 11 = 0;
+             INSERT INTO asset_caption(asset_id, caption, keywords, search_text, provider, created_at)
+                 SELECT id, 'c', 'k', CASE WHEN id % 13 = 0 THEN 'hund på stranda strand sommer' ELSE 'skog og fjell tur' END, 'test', 0 FROM asset
+                 WHERE id % {every} = 0;"
+        ))
         .unwrap();
     let reader = s.reader().unwrap().unwrap();
     let specs = [
@@ -236,6 +244,9 @@ fn perf_50k_rows_within_budget() {
             ..Default::default()
         },
         spec("nomatch"),
+        // Beskrivelser på alle radene (verste tilfelle for oppslaget per rad).
+        spec("strand"),
+        spec("hund sommer"),
     ];
     let fac = if cfg!(debug_assertions) { 25.0 } else { 1.0 };
     let mut times = Vec::new();
@@ -296,4 +307,75 @@ fn large_kind_uses_ordered_path_with_same_answers() {
         ..Default::default()
     };
     assert_eq!(s.search(&period).unwrap().total, 9);
+}
+
+// ---- Beskrivelser til søk med vanlig språk (migrering 7, docs/v1/SMARTSOK.md) ----
+
+fn id_of(s: &Store, name: &str) -> crate::model::AssetId {
+    s.search(&spec(name)).unwrap().hits[0].id
+}
+
+#[test]
+fn captions_are_pending_until_put_and_cleared_on_request() {
+    let s = store();
+    assert_eq!(s.smart_stats().unwrap().eligible, 4);
+    assert_eq!(s.smart_stats().unwrap().described, 0);
+    assert_eq!(s.smart_pending(10).unwrap().len(), 4);
+    let id = id_of(&s, "IMG_001");
+    assert!(s
+        .smart_put(id, "Hund på stranda", "hund, strand, sommer", "test", 100)
+        .unwrap());
+    assert_eq!(s.smart_pending(10).unwrap().len(), 3);
+    assert!(!s.smart_pending(10).unwrap().contains(&id));
+    assert_eq!(s.smart_stats().unwrap().described, 1);
+    // Tomt svar er «behandlet»: bildet står ikke i køen på nytt.
+    let other = id_of(&s, "Screen");
+    assert!(s.smart_put(other, "", "", "test", 101).unwrap());
+    assert_eq!(s.smart_pending(10).unwrap().len(), 2);
+    // Sletting: alt tilbake i køen, ingen bilder berørt.
+    assert_eq!(s.smart_clear().unwrap(), 2);
+    assert_eq!(s.smart_pending(10).unwrap().len(), 4);
+    assert_eq!(s.search(&spec("")).unwrap().total, 4);
+}
+
+#[test]
+fn search_finds_ascii_and_unicode_words_in_captions() {
+    let s = store();
+    let id = id_of(&s, "IMG_001");
+    s.smart_put(id, "Hund på stranda", "hund, strand, sommer", "test", 100)
+        .unwrap();
+    assert_eq!(names(&s.search(&spec("strand")).unwrap()), ["IMG_001.jpg"]);
+    assert_eq!(
+        names(&s.search(&spec("HUND sommer")).unwrap()),
+        ["IMG_001.jpg"]
+    );
+    // Ord med å: sammenlignes i Rust mot både sti og beskrivelse.
+    assert_eq!(names(&s.search(&spec("på")).unwrap()), ["IMG_001.jpg"]);
+    assert_eq!(names(&s.search(&spec("hund på")).unwrap()), ["IMG_001.jpg"]);
+    assert!(s.search(&spec("katt")).unwrap().hits.is_empty());
+    // Filnavn og beskrivelse kan blandes: ett ord treffer sti, ett treffer beskrivelse.
+    assert_eq!(
+        names(&s.search(&spec("hellas hund")).unwrap()),
+        ["IMG_001.jpg"]
+    );
+    // Søkeord med LIKE-tegn tolkes bokstavelig også i beskrivelser.
+    assert!(s.search(&spec("%")).unwrap().hits.is_empty());
+}
+
+#[test]
+fn captions_are_clipped_and_ignore_inactive_assets() {
+    let s = store();
+    let id = id_of(&s, "IMG_001");
+    let long = "a".repeat(5000);
+    s.smart_put(id, &long, &long, "test", 1).unwrap();
+    let n: i64 = s
+        .conn()
+        .query_row("SELECT length(search_text) FROM asset_caption", [], |r| {
+            r.get(0)
+        })
+        .unwrap();
+    assert!(n <= 801, "{n}");
+    assert!(!s
+        .smart_put(crate::model::AssetId(9999), "x", "y", "test", 1)
+        .unwrap());
 }

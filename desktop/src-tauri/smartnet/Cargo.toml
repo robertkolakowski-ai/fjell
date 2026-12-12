@@ -1,0 +1,17 @@
+# Eneste crate i Fjell (ved siden av oppdateringssjekken i tauri-plugin-updater) som kan åpne en nettforbindelse.
+# Valgfri skyanalyse til søk med vanlig språk, AV som standard (docs/v1/SMARTSOK.md, eierbeslutning 2026-12-12).
+# Samme HTTP-klient og TLS som oppdateringssjekken (reqwest + rustls/ring), bare med `blocking` (egen tråd, ingen
+# async-runtime i kjernen). Crate-en kjenner ikke Fjell: den får en nøkkel og en ferdig JSON-tekst, og sender den til
+# EN fast adresse. Voktes av `desktop/src/lib/nonet.test.ts` («fjell-smartnet»).
+[package]
+name = "fjell-smartnet"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+reqwest = { version = "0.13", default-features = false, features = ["rustls-no-provider", "blocking"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }

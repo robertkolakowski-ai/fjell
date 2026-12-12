@@ -12,6 +12,8 @@ export interface SearchAsset {
   bytes: number;
   camera: boolean | null;
   kinds: SearchKindCode[];
+  /** Valgfri beskrivelse fra skyanalysen (kun når brukeren har slått den på). Søkes på lik linje med stien. */
+  caption?: string;
 }
 
 /** `2024` eller `2024-07` som [fra, til] i Unix-sekunder (UTC, til inklusiv). Ellers null. */
@@ -55,7 +57,7 @@ export function searchAssets(assets: readonly SearchAsset[], q: SearchQuery): Se
   }
   const hits = assets
     .filter((a) => {
-      const low = a.path.toLowerCase();
+      const low = `${a.path} ${a.caption ?? ""}`.toLowerCase();
       if (!words.every((w) => low.includes(w))) return false;
       if (from !== null && a.takenAt < from) return false;
       if (to !== null && a.takenAt > to) return false;

@@ -6,6 +6,7 @@ import type {
   Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
 } from "./types-v1";
 import type { SearchPage, SearchQuery } from "./types-search";
+import type { SmartStatus } from "./types-smart";
 import type {
   Backup, DiagReport, RebuildResult, IndexingSettings, IndexingStatus, IntegrityCode, RestoreReport,
 } from "./types-robust";
@@ -134,6 +135,16 @@ export interface CoreBridge {
    * sletting går via de vanlige, trygge flytene.
    */
   searchPhotos(query: SearchQuery): Promise<SearchPage>;
+  // Valgfri skyanalyse til søk med vanlig språk (docs/v1/SMARTSOK.md). Av som standard; nettkallet gjøres av skallet, aldri av
+  // frontend. `smartSetEnabled(true, ..)` krever `consent: true` fra samtykkedialogen. Nøkkelen kommer aldri tilbake.
+  smartStatus(): Promise<SmartStatus>;
+  smartSetKey(key: string): Promise<SmartStatus>;
+  smartClearKey(): Promise<SmartStatus>;
+  smartSetEnabled(on: boolean, consent: boolean): Promise<SmartStatus>;
+  smartStart(lang: "nb" | "en"): Promise<SmartStatus>;
+  smartCancel(): Promise<SmartStatus>;
+  /** Sletter alle lagrede beskrivelser (ikke bilder). Gir antallet. */
+  smartDeleteDescriptions(): Promise<number>;
 
   // ---- Robusthet: sikkerhetskopi av indeksen, indeksering og diagnose (docs/v1/ROBUSTHET-KONTRAKT.md) ----
   // Sikkerhet: en kopi inneholder bare Fjells egen indeks, aldri bilder. `restoreBackup` krever avkrysning

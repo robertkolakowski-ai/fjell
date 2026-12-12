@@ -34,7 +34,7 @@ pub use robust::{
     RestoreAck, ROBUST_ERROR_CODES,
 };
 pub use search::{
-    SearchHit, SearchKind, SearchPage, SearchSpec, SEARCH_MAX_LIMIT, SEARCH_TOTAL_CAP,
+    SearchHit, SearchKind, SearchPage, SearchSpec, SmartStats, SEARCH_MAX_LIMIT, SEARCH_TOTAL_CAP,
 };
 pub use v1::{
     DashboardData, FolderStat, KindStat, MonthStat, PersonId, ProtectScope, ReasonDetail,
