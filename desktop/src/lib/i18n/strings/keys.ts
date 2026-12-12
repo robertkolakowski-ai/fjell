@@ -733,6 +733,24 @@ export interface MessageParams {
   "backup.rebuild.body": Record<never, never>;
   "backup.rebuild.check": Record<never, never>;
   "backup.rebuild.button": Record<never, never>;
+  "scene.cards.progress": { n: string | number; total: string | number };
+  "scene.group.row.title": { n: string | number };
+  "scene.group.row.meta": { count: number; size: string | number };
+  "scene.group.pan.label": Record<never, never>;
+  "scene.group.pan.left": Record<never, never>;
+  "scene.group.pan.right": Record<never, never>;
+  "scene.group.pan.up": Record<never, never>;
+  "scene.group.pan.down": Record<never, never>;
+  "scene.group.pan.hint": Record<never, never>;
+  "scene.group.panel.title": Record<never, never>;
+  "scene.group.panel.lead": { n: string | number };
+  "scene.group.col.image": Record<never, never>;
+  "scene.group.col.details": Record<never, never>;
+  "scene.group.keeper.reason": Record<never, never>;
+  "scene.group.size.unknown": Record<never, never>;
+  "scene.group.dev.smaller": { size: string | number };
+  "scene.group.dev.largest": Record<never, never>;
+  "scene.group.dev.same": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;
@@ -946,4 +964,14 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "settings.protections.add",
   "settings.protections.folder.title",
   "settings.protections.folder.submit",
+  "scene.cards.progress",
+  "scene.group.pan.label",
+  "scene.group.pan.left",
+  "scene.group.pan.right",
+  "scene.group.pan.up",
+  "scene.group.pan.down",
+  "scene.group.panel.title",
+  "scene.group.col.image",
+  "scene.group.size.unknown",
+  "scene.group.dev.largest",
 ]);
