@@ -733,6 +733,10 @@ export interface MessageParams {
   "backup.rebuild.body": Record<never, never>;
   "backup.rebuild.check": Record<never, never>;
   "backup.rebuild.button": Record<never, never>;
+  "onb2.promise.nothing": Record<never, never>;
+  "onb2.promise.undo": Record<never, never>;
+  "onb2.promise.local": Record<never, never>;
+  "onb2.promises.label": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;

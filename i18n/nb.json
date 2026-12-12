@@ -730,5 +730,9 @@
   "backup.rebuild.title": {"t": "Bygg indeksen på nytt", "ctx": "Overskrift for valget i trygg modus"},
   "backup.rebuild.body": {"t": "Hvis ingen kopi passer, kan Fjell bygge en ny indeks fra mappene dine. Den ødelagte indeksen legges til side i appens datamappe og slettes ikke. «Nylig slettet» og angrehistorikk nullstilles, men filer som lå i karantenen legges tilbake, og ingen bilder slettes. Fjell skanner mappene på nytt.", "ctx": "Forklaring av hva som skjer når indeksen bygges på nytt"},
   "backup.rebuild.check": {"t": "Jeg forstår at «Nylig slettet» og angrehistorikk nullstilles", "ctx": "Avkrysning som må være på før Bygg på nytt virker"},
-  "backup.rebuild.button": {"t": "Bygg på nytt", "ctx": "Knapp som bygger indeksen på nytt"}
+  "backup.rebuild.button": {"t": "Bygg på nytt", "ctx": "Knapp som bygger indeksen på nytt"},
+  "onb2.promise.nothing": {"t": "Ingenting slettes uten deg", "ctx": "Løfte 1 på Velkommen"},
+  "onb2.promise.undo": {"t": "Alt kan angres", "ctx": "Løfte 2 på Velkommen"},
+  "onb2.promise.local": {"t": "Bildene blir på PC-en", "ctx": "Løfte 3 på Velkommen"},
+  "onb2.promises.label": {"t": "Våre tre løfter", "ctx": "Navn på løfteliste"}
 }
