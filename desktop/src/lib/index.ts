@@ -19,6 +19,7 @@ export { default as Icon } from "./components/Icon.svelte";
 export { default as NavItem } from "./components/NavItem.svelte";
 export { default as PageHeader } from "./components/PageHeader.svelte";
 export { default as SegmentedControl } from "./components/SegmentedControl.svelte";
+export { default as ThumbMosaic } from "./components/ThumbMosaic.svelte";
 export { default as SettingRow } from "./components/SettingRow.svelte";
 export { default as SettingsCard } from "./components/SettingsCard.svelte";
 export { default as Sidebar } from "./components/Sidebar.svelte";
