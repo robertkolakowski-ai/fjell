@@ -27,7 +27,9 @@ test("landemerker og overskrifter på alle skjermer", async ({ page }) => {
       if (banners.length !== 1) out.push(`banner: ${banners.length} (forventet 1)`);
       if (count("main, [role=main]") !== 1) out.push(`main: ${count("main, [role=main]")} (forventet 1)`);
       const navs = Array.from(document.querySelectorAll("nav, [role=navigation]"));
-      if (navs.length < 1 || navs.some((n) => !(n.getAttribute("aria-label") || n.getAttribute("aria-labelledby")))) out.push("nav uten navn");
+      // Onboarding er fullskjerm uten sidemeny (V2 3): der finnes ingen navigasjon.
+      if (!location.hash.startsWith("#/onboarding") && navs.length < 1) out.push("ingen nav");
+      if (navs.some((n) => !(n.getAttribute("aria-label") || n.getAttribute("aria-labelledby")))) out.push("nav uten navn");
       // Region-landemerker (section med navn, role=region) må ha unikt navn; for mange gir støy i landemerkelisten.
       const regions = Array.from(document.querySelectorAll("section[aria-label], section[aria-labelledby], [role=region]"));
       const names = regions.map((x) => x.getAttribute("aria-label") ?? document.getElementById(x.getAttribute("aria-labelledby") ?? "")?.textContent ?? "");

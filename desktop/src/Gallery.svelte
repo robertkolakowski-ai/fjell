@@ -3,9 +3,11 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import GalleryV2 from "./GalleryV2.svelte";
+  import CardExplain from "./screens/CardExplain.svelte";
   import { Badge, BottomBar, Button, Card, LiveRegion, PhotoTile, Ring, Toast } from "./lib/index.ts";
   import { fmt, getLanguage, reasonLabel, setLanguage, tr, type LocaleId } from "./lib/i18n";
   import { MockBridge } from "./bridge/mock-bridge";
+  import { provideBridge } from "./context";
   import { groupCards } from "./bridge/groups";
   import type { AppState, Card as BCard } from "./bridge/types";
 
@@ -18,8 +20,11 @@
   let selected = $state<Record<number, boolean>>({});
   let toastOpen = $state(true);
 
+  // Bridge i kontekst, slik at komponenter som henter miniatyrer (CardExplain/ExplainVisual) virker i galleriet.
+  const bridge = new MockBridge();
+  provideBridge(bridge);
+
   onMount(async () => {
-    const bridge = new MockBridge();
     await bridge.startScan(false);
     appState = await bridge.getState();
     const page = await bridge.listCards("visual_dup", 6);
@@ -83,6 +88,15 @@
           label={$tr("home.ring.label", { size: fmt.bytes(appState.reclaimableBytes), trash: fmt.bytes(appState.trashBytes) })}
           value={fmt.bytes(appState.reclaimableBytes)}
         />
+      </Card>
+    </div>
+
+    <div class="grid" data-testid="gallery-explain">
+      <Card heading={$tr("card.explain.title")} headingLevel={2}>
+        <CardExplain reason="Blurry" detail={{ kind: "percent", value: 0.82 }} confidence={0.82} asset={7} />
+      </Card>
+      <Card heading={$tr("card.explain.title")} headingLevel={2}>
+        <CardExplain reason="VisualDuplicate" detail={{ kind: "none" }} confidence={0.9} asset={11} peer={12} />
       </Card>
     </div>
 

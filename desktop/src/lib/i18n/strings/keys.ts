@@ -751,6 +751,47 @@ export interface MessageParams {
   "scene.group.dev.smaller": { size: string | number };
   "scene.group.dev.largest": Record<never, never>;
   "scene.group.dev.same": Record<never, never>;
+  "storage.title.label": Record<never, never>;
+  "storage.map.label": { count: string | number; reclaim: string | number; size: string | number };
+  "storage.map.cell": { name: string | number; reclaim: string | number; size: string | number };
+  "storage.legend.total": Record<never, never>;
+  "storage.legend.reclaim": Record<never, never>;
+  "storage.folder.reclaim": { count: number; size: string | number };
+  "explainvis.sharp.show": Record<never, never>;
+  "explainvis.sharp.hide": Record<never, never>;
+  "explainvis.sharp.alt": Record<never, never>;
+  "explainvis.sharp.summary": { sharp: string | number; total: string | number };
+  "explainvis.sharp.flat": Record<never, never>;
+  "explainvis.error": Record<never, never>;
+  "explainvis.compare.show": Record<never, never>;
+  "explainvis.compare.hide": Record<never, never>;
+  "explainvis.compare.mode": Record<never, never>;
+  "explainvis.compare.blink": Record<never, never>;
+  "explainvis.compare.diff": Record<never, never>;
+  "explainvis.compare.blink.alt": { n: string | number };
+  "explainvis.compare.diff.alt": Record<never, never>;
+  "explainvis.compare.swap": Record<never, never>;
+  "explainvis.compare.showing": { n: string | number };
+  "explainvis.compare.key": Record<never, never>;
+  "explainvis.compare.diff.summary": { pct: string | number };
+  "explainvis.compare.same": Record<never, never>;
+  "home2.hero.title": { size: string | number };
+  "home2.hero.sub": { count: number; kinds: number };
+  "home2.hero.all": Record<never, never>;
+  "home2.bar.title": Record<never, never>;
+  "home2.bar.summary": { pct: string | number; total: string | number };
+  "home2.bar.keep": Record<never, never>;
+  "home2.bar.trash": Record<never, never>;
+  "home2.cat.empty": Record<never, never>;
+  "review2.size.label": Record<never, never>;
+  "review2.size.s": Record<never, never>;
+  "review2.size.m": Record<never, never>;
+  "review2.size.l": Record<never, never>;
+  "review2.cat.empty": Record<never, never>;
+  "onb2.promise.nothing": Record<never, never>;
+  "onb2.promise.undo": Record<never, never>;
+  "onb2.promise.local": Record<never, never>;
+  "onb2.promises.label": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;
@@ -974,4 +1015,18 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "scene.group.col.image",
   "scene.group.size.unknown",
   "scene.group.dev.largest",
+  "explainvis.sharp.show",
+  "explainvis.sharp.hide",
+  "explainvis.compare.blink",
+  "explainvis.compare.diff",
+  "home2.hero.all",
+  "home2.bar.title",
+  "home2.bar.keep",
+  "home2.bar.trash",
+  "home2.cat.empty",
+  "review2.size.label",
+  "review2.size.s",
+  "review2.size.m",
+  "review2.size.l",
+  "review2.cat.empty",
 ]);

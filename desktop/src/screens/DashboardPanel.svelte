@@ -12,6 +12,7 @@
   import { Button, Card, EmptyState, Ring, StatTile } from "../lib";
   import { fmt, getIntlLocale, tr as tx } from "../lib/i18n";
   import { formatHash, navigate } from "../router";
+  import StorageMap from "./StorageMap.svelte";
   import { DashboardSession } from "./dashboardFlow";
   import { cleanable, freedTotals, initialDashboard, kindTiles, monthDate, nextTarget, progressFraction, type DashboardView } from "./dashboardState";
 
@@ -113,6 +114,11 @@
       <li><StatTile label={$tx("rules.title.label")} value={fmt.number(d.rulesActive)} href={formatHash({ name: "rules" })} /></li>
     </ul>
 
+    {#if d.topFolders.length > 0}
+      <h3 class="sub">{$tx("storage.title.label")}</h3>
+      <StorageMap folders={d.topFolders} />
+    {/if}
+
     <div class="lists">
       {#if d.freedByMonth.length > 0}
       <div class="block">
@@ -144,6 +150,7 @@
             <li>
               <span class="path">{f.path}</span>
               <span class="muted">{$tx("home.cat.summary", { count: f.count, size: fmt.bytes(f.bytes) })}</span>
+              {#if f.reclaimableCount > 0}<span class="muted">{$tx("storage.folder.reclaim", { count: f.reclaimableCount, size: fmt.bytes(f.reclaimableBytes) })}</span>{/if}
             </li>
           {/each}
         </ul>

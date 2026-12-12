@@ -7,7 +7,7 @@
   import { groupCards } from "../bridge/groups";
   import { GROUPED_KINDS, KIND_CODES, type BridgeError, type KindSummary, type Card, type KindCode } from "../bridge/types";
   import { useBridge } from "../context";
-  import { Badge, BottomBar, Banner, Button, Card as UiCard, CloudWarning, LiveRegion, PageHeader, PhotoTile, StatTile } from "../lib";
+  import { Badge, BottomBar, Banner, Button, Card as UiCard, CloudWarning, LiveRegion, PageHeader, PhotoTile, SegmentedControl, ThumbMosaic } from "../lib";
   import Thumb from "../lib/components/Thumb.svelte";
   import { fmt, tr, type TFunction } from "../lib/i18n";
   import { formatHash } from "../router";
@@ -17,6 +17,7 @@
   } from "./reviewState";
   import { cardReason, loadRuleNames, type RuleNames } from "./reason";
   import { PROTECTED_ACK } from "./protectAck";
+  import { loadCovers, type Covers } from "./covers";
 
   interface Props {
     bridge?: CoreBridge;
@@ -41,6 +42,21 @@
   /** Skysynket bibliotek (leverandørkode): papirkurv er sperret synlig, med forklaring. */
   let cloud: string | null = $state(null);
   let keyNote = $state(false);
+  /** Forsidebilder per kategori til oversikten. */
+  let covers: Covers = $state({});
+  /** Flisstørrelse i rutenettet. Lagres lokalt (bare et utseendevalg). */
+  type TileSize = "s" | "m" | "l";
+  const SIZE_KEY = "fjell.review.size";
+  const readSize = (): TileSize => {
+    try { const v = localStorage.getItem(SIZE_KEY); if (v === "s" || v === "m" || v === "l") return v; } catch { /* ingen lagring */ }
+    return "m";
+  };
+  let size: TileSize = $state(readSize());
+  function setSize(v: string): void {
+    size = v as TileSize;
+    try { localStorage.setItem(SIZE_KEY, size); } catch { /* ignorer */ }
+  }
+  const sizeOptions = $derived([{ value: "s", label: $tr("review2.size.s") }, { value: "m", label: $tr("review2.size.m") }, { value: "l", label: $tr("review2.size.l") }]);
   let dialog: HTMLDialogElement | undefined = $state();
   let protDialog: HTMLDialogElement | undefined = $state();
   let sentinel: HTMLElement | undefined = $state();
@@ -125,7 +141,7 @@
     untrack(() => { if (k !== shownKind) { shownKind = k; if (k) reload(); } });
   });
   onMount(() => {
-    b.getState().then((s) => { if (!gone) { days = s.trashDays; cloud = s.cloudSync || null; perKind = s.perKind; } }).catch(() => undefined);
+    b.getState().then((s) => { if (!gone) { days = s.trashDays; cloud = s.cloudSync || null; perKind = s.perKind; void loadCovers(b, s.perKind, 3).then((c) => { if (!gone) covers = c; }); } }).catch(() => undefined);
     void loadPage(false);
     void loadRuleNames(b).then((n) => { if (!gone) ruleNames = n; });
   });
@@ -160,8 +176,13 @@
       {#each KIND_CODES as k (k)}
         {@const st = statOf(k)}
         <li>
-          <StatTile label={$tr(catKey[k])} href={formatHash({ name: "review", kind: k })}
-            value={st ? fmt.bytes(st.bytes) : "\u2013"} hint={st ? $tr("common.count.photos", { count: st.count }) : undefined} />
+          <a class="cat" href={formatHash({ name: "review", kind: k })}>
+            {#if st && st.count > 0}<ThumbMosaic ids={covers[k] ?? []} total={st.count} variant="stack" />
+            {:else}<span class="nostack" aria-hidden="true"></span>{/if}
+            <span class="name">{$tr(catKey[k])}</span>
+            <span class="amount">{st ? fmt.bytes(st.bytes) : "\u2013"}</span>
+            <span class="muted count">{st ? (st.count > 0 ? $tr("common.count.photos", { count: st.count }) : $tr("review2.cat.empty")) : ""}</span>
+          </a>
         </li>
       {/each}
     </ul>
@@ -184,8 +205,14 @@
     {#if kind === "series" || kind === "rule"}<p class="muted lead">{$tr(helpKey[kind])}</p>
     {:else if grouped}<p class="muted lead">{$tr("group.exact.note")}</p>{/if}
 
+    {#if !grouped}
+      <div class="tools">
+        <span id="rv-size" class="eyebrow">{$tr("review2.size.label")}</span>
+        <SegmentedControl options={sizeOptions} value={size} onchange={setSize} ariaLabelledby="rv-size" name="rv-size" />
+      </div>
+    {/if}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-    <div class="list" role="group" aria-label={$tr("review.title")} onkeydown={keydown} onclickcapture={(e) => (shift = e.shiftKey)}>
+    <div class="list" data-size={size} role="group" aria-label={$tr("review.title")} onkeydown={keydown} onclickcapture={(e) => (shift = e.shiftKey)}>
       {#if grouped}
         <ul class="rows">
           {#each rows as g (g.id)}
@@ -215,11 +242,11 @@
           {/each}
         </ul>
       {:else}
-        <ul class="grid">
+        <ul class="grid dense">
           {#each free as c, i (c.id)}
             <li>
               <PhotoTile label={nameOf(c, i, free.length, $tr) + (view.selected.has(c.id) ? ` ${$tr("review.select.state.on")}.` : "")}
-                thumbId={c.asset} selected={view.selected.has(c.id)} disabled={busy} badges={badges(c, $tr)} onToggle={() => pick(c.id)} />
+                thumbId={c.asset} selected={view.selected.has(c.id)} disabled={busy} badges={badges(c, $tr)} dense onToggle={() => pick(c.id)} />
             </li>
           {/each}
         </ul>
@@ -228,9 +255,9 @@
       {#if prot.length > 0}
         <h2>{$tr("review.protected.title")}</h2>
         <p class="muted">{$tr("review.protected.note")}</p>
-        <ul class="grid">
+        <ul class="grid dense">
           {#each prot as c, i (c.id)}
-            <li><PhotoTile label={nameOf(c, i, prot.length, $tr)} thumbId={c.asset} disabled badges={badges(c, $tr)} /></li>
+            <li><PhotoTile label={nameOf(c, i, prot.length, $tr)} thumbId={c.asset} disabled dense badges={badges(c, $tr)} /></li>
           {/each}
         </ul>
       {/if}
@@ -285,8 +312,20 @@
   :global(.review .banner p) { margin: 0; }
   .live { align-self: center; }
   ul { list-style: none; margin: 0; padding: 0; }
-  .cats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--card-min)), 1fr)); gap: var(--space-4); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-min)), 1fr)); gap: var(--space-3); margin-block-start: var(--space-3); }
+  .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr)); gap: var(--space-4); }
+  .cat { position: relative; display: flex; flex-direction: column; gap: var(--space-1); min-inline-size: 0; padding: var(--space-4); color: var(--c-text); text-decoration: none; background: var(--c-surface); border: var(--border-width) solid var(--c-border-subtle); border-radius: var(--radius-md); }
+  .cat:hover { background: var(--c-surface-raised); border-color: var(--c-border-strong); }
+  .cat :global(.mosaic), .nostack { margin-block-end: var(--space-3); min-block-size: 3.75rem; }
+  .nostack { display: block; border-radius: var(--radius-sm); background: var(--c-well); }
+  .name { font-weight: var(--fw-medium); }
+  .amount { font-size: var(--fs-2xl); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); font-variant-numeric: var(--num); line-height: var(--lh-tight); }
+  .count { font-size: var(--fs-sm); }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-end: var(--space-3); }
+  .eyebrow { font-size: var(--fs-2xs); font-weight: var(--fw-semibold); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-text-muted); }
+  .list { --tile-w: 10rem; }
+  .list[data-size="s"] { --tile-w: 6.5rem; }
+  .list[data-size="l"] { --tile-w: 15rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--tile-w)), 1fr)); gap: var(--thumb-gap); margin-block-start: var(--space-3); }
   .rows { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); gap: var(--space-4); }
   .row { position: relative; display: flex; flex-direction: column; padding: var(--space-3); border: var(--border-width) solid var(--c-border-subtle); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow-card); }
   .row.on { border: 3px solid var(--c-selected); padding: calc(var(--space-3) - 2px); }

@@ -2,7 +2,7 @@
 // Deterministisk (ingen tilfeldighet, ingen klokke utenom det kalleren gir), slik at skjermtester og e2e er stabile.
 // Semantikken følger V1-PLAN del 7: feilkoder er stabile koder, regler foreslår bare, beskyttede bilder får aldri regeltreff.
 import type { BridgeError } from "./types";
-import type { Condition, Scope, SensitivityCode, Thresholds } from "./types-v1";
+import type { Condition, FolderStat, Scope, SensitivityCode, Thresholds } from "./types-v1";
 
 /** Antall bilder mocken lar «finnes i indeksen» (`unknown_target` utenfor 1..MOCK_ASSETS). */
 export const MOCK_ASSETS = 1200;
@@ -185,12 +185,12 @@ export const yearMonthOf = (ms: number): number => {
   return d.getUTCFullYear() * 100 + d.getUTCMonth() + 1;
 };
 
-export const TOP_FOLDERS = (library: string): { path: string; count: number; bytes: number }[] => {
+export const TOP_FOLDERS = (library: string): FolderStat[] => {
   const sep = library.includes("\\") ? "\\" : "/";
   const base = library.replace(/[\\/]+$/, "");
   return [
-    { path: `${base}${sep}Familie`, count: 508, bytes: 1_750_000_000 },
-    { path: `${base}${sep}Ferie`, count: 412, bytes: 1_850_000_000 },
-    { path: `${base}${sep}Skjermbilder`, count: 280, bytes: 1_200_000_000 },
+    { path: `${base}${sep}Familie`, count: 508, bytes: 1_750_000_000, reclaimableCount: 64, reclaimableBytes: 210_000_000 },
+    { path: `${base}${sep}Ferie`, count: 412, bytes: 1_850_000_000, reclaimableCount: 118, reclaimableBytes: 640_000_000 },
+    { path: `${base}${sep}Skjermbilder`, count: 280, bytes: 1_200_000_000, reclaimableCount: 201, reclaimableBytes: 380_000_000 },
   ];
 };

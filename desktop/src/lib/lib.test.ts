@@ -1,4 +1,5 @@
 import { test, expect } from "vitest";
+import { countAt } from "./countUp.ts";
 import { debounce } from "./debounce.ts";
 import { nb } from "./i18n/strings/nb.ts";
 import { en } from "./i18n/strings/en.ts";
@@ -24,4 +25,11 @@ test("wipe og backup.privacy sier at kopier ikke omfattes, har embeddings og er 
   expect(nb["backup.privacy"]).toMatch(/ikke kryptert/);
   expect(en["backup.privacy"]).toMatch(/embeddings/);
   expect(en["backup.privacy"]).toMatch(/not encrypted/);
+});
+
+test("countUp: starter på fra, slutter nøyaktig på til, og stiger jevnt", () => {
+  expect(countAt(0, 57, 0)).toBe(0);
+  expect(countAt(0, 57, 1)).toBe(57);
+  expect(countAt(0, 57, 0.5)).toBeGreaterThan(28);
+  expect(countAt(0, 57, 0.5)).toBeLessThan(57);
 });

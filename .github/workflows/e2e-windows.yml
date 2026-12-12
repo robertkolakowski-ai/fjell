@@ -4,10 +4,9 @@
 # V1-tillegg (jobbene v1-mock og v1-shell, docs/v1/WINDOWS-V1.md): V1-spesene (v1-win-*) kjører mot MockBridge i Chromium på windows-latest
 # (forced-colors, 200 % skalering, tastatur, axe), og skallets V1-kontraktstest kjører mot ekte kjerne. De er raske og uavhengige av `real`.
 name: e2e-windows
+# Windows-jobber kjører bare på forespørsel (Actions → Run workflow), etter eiers beslutning 2026-12-12: appen testes på VPS-en inntil videre.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 2 * * *"
 permissions:
   contents: read
 concurrency:

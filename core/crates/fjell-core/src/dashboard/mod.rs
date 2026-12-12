@@ -105,7 +105,8 @@ fn assemble(store: &Store, with_distribution: bool) -> Result<Dashboard, StoreEr
     let (_, freed_bytes) = store.dash_freed_total()?;
     let (series_count, people_count, rules_active) = store.dash_counts()?;
 
-    let reclaim = store.dash_reclaimable(&prot)?;
+    let reclaim_map = store.dash_reclaimable_map(&prot)?;
+    let reclaim = Store::reclaimable_per_kind(&reclaim_map);
     let per_kind: Vec<KindStat> = SuggestionKind::ALL
         .iter()
         .map(|&kind| {
@@ -118,7 +119,7 @@ fn assemble(store: &Store, with_distribution: bool) -> Result<Dashboard, StoreEr
         .collect();
 
     let dist = if with_distribution {
-        store.dash_distribution(TOP_FOLDERS)?
+        store.dash_distribution(TOP_FOLDERS, &reclaim_map)?
     } else {
         Default::default()
     };
@@ -134,7 +135,15 @@ fn assemble(store: &Store, with_distribution: bool) -> Result<Dashboard, StoreEr
     let top_folders = dist
         .top_folders
         .into_iter()
-        .map(|(path, count, bytes)| FolderStat { path, count, bytes })
+        .map(
+            |(path, count, bytes, reclaimable_count, reclaimable_bytes)| FolderStat {
+                path,
+                count,
+                bytes,
+                reclaimable_count,
+                reclaimable_bytes,
+            },
+        )
         .collect();
 
     let reclaimable_count = per_kind.iter().map(|k| k.count).sum();

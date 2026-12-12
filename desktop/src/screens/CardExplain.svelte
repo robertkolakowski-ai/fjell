@@ -1,8 +1,10 @@
 <!-- Forklaring av et forslag: hvorfor appen foreslår dette (begrunnelsesmerket i klartekst) og tallene bak det
      (prosent, antall, serieposisjon, regel, person). Brukes i Kortmodus, Gruppe og Serie-sammenligning.
+     Med `asset` (og `peer`) vises «Vis skarphet» / «Sammenlign bildene» (lib/components/ExplainVisual.svelte); regnes først når brukeren åpner dem.
      Appen foreslår, den dømmer ikke: teksten sier hvorfor, aldri hva brukeren bør gjøre. Tilstand i explain.ts. -->
 <script lang="ts">
   import type { Detail, ReasonCode } from "../bridge/types";
+  import ExplainVisual from "../lib/components/ExplainVisual.svelte";
   import { tr } from "../lib/i18n";
   import { explainBody, explainFacts } from "./explain";
   import type { RuleNames } from "./reason";
@@ -14,8 +16,12 @@
     confidence?: number;
     /** Regelnavn per id (brukerens egne navn; forlater aldri enheten). */
     ruleNames?: RuleNames;
+    /** Bildet forklaringen gjelder. Uten dette vises ingen visuell forklaring (som før). */
+    asset?: number;
+    /** Det andre bildet ved nesten like bilder (`VisualDuplicate`): gir «Sammenlign bildene» (blink og differanse). */
+    peer?: number;
   }
-  let { reason, detail, confidence, ruleNames }: Props = $props();
+  let { reason, detail, confidence, ruleNames, asset, peer }: Props = $props();
   const input = $derived({ reason, detail, confidence, ruleNames });
   const body = $derived(explainBody(input, $tr));
   const facts = $derived(explainFacts(input, $tr));
@@ -30,6 +36,11 @@
         <dt>{f.label}</dt><dd data-fact={f.code}>{f.value}</dd>
       {/each}
     </dl>
+  {/if}
+  {#if asset !== undefined && reason === "Blurry"}
+    <ExplainVisual mode="sharpness" {asset} />
+  {:else if asset !== undefined && peer !== undefined && reason === "VisualDuplicate"}
+    <ExplainVisual mode="compare" {asset} {peer} />
   {/if}
   <p class="note">{$tr("card.explain.note")}</p>
 </div>

@@ -1,4 +1,6 @@
 # Jobb `core`: just check + cargo-deny. Stifiltre sparer minutter (ARKITEKTUR del 5).
+# Runner: egen VPS når repo-variabelen CI_RUNNER er satt (f.eks. ["self-hosted","linux","fjell"]), ellers ubuntu-latest.
+# Se docs/DEPLOY-VPS.md, del 3.
 # Golden-porter og migreringstester kommer med M1 og kjøres av `just test`.
 name: core
 on:
@@ -11,20 +13,32 @@ permissions:
   contents: read
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
-      - name: Rust-verktøy
-        run: rustup component add rustfmt clippy
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: |
+            core
+            core/testdata
       - uses: taiki-e/install-action@v2
         with:
           tool: just
       - run: just check
+  # cargo-deny som binær i stedet for cargo-deny-action: actionen er en Docker-action, og VPS-runneren har ikke Docker.
+  # Uten --config leser cargo-deny deny.toml i arbeidsmappen (reporoten), som actionen gjorde.
   deny:
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.CI_RUNNER || '"ubuntu-latest"') }}
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: EmbarkStudios/cargo-deny-action@v2
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: taiki-e/install-action@v2
         with:
-          manifest-path: core/Cargo.toml
-          arguments: --all-features
+          tool: cargo-deny
+      - name: cargo deny (core)
+        run: cargo deny --manifest-path core/Cargo.toml --all-features check

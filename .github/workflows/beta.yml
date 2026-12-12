@@ -3,10 +3,8 @@
 # oppdateringen selv (tauri-plugin-updater). Se docs/OPPDATERING.md for oppsett, rollback og nøkkelrotasjon.
 # Hemmelighet: TAURI_SIGNING_PRIVATE_KEY (minisign, uten passord). Mangler den, bygges pakken usignert uten publisering.
 name: beta
+# Windows-jobber kjører bare på forespørsel (Actions → Run workflow), etter eiers beslutning 2026-12-12: appen testes på VPS-en inntil videre.
 on:
-  push:
-    branches: [main]
-    paths: ["desktop/**", "core/**", "i18n/**", "tools/**", ".github/workflows/beta.yml"]
   workflow_dispatch:
 # Publisering køes og kanselleres aldri midt i (ellers kan release stå halvferdig, og versjonene kan komme i feil rekkefølge).
 concurrency:
