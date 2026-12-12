@@ -21,7 +21,7 @@ const MISSING: u64 = 4_000_000_000;
 // ---- minimal JSON-leser (bare det fixturen bruker) ----
 
 #[derive(Clone, Debug, PartialEq)]
-enum J {
+pub(super) enum J {
     Null,
     Bool(bool),
     Num(f64),
@@ -31,41 +31,41 @@ enum J {
 }
 
 impl J {
-    fn get(&self, k: &str) -> Option<&J> {
+    pub(super) fn get(&self, k: &str) -> Option<&J> {
         match self {
             J::Obj(v) => v.iter().find(|(n, _)| n == k).map(|(_, v)| v),
             _ => None,
         }
     }
-    fn s(&self) -> &str {
+    pub(super) fn s(&self) -> &str {
         match self {
             J::Str(s) => s,
             o => panic!("forventet tekst: {o:?}"),
         }
     }
-    fn arr(&self) -> &[J] {
+    pub(super) fn arr(&self) -> &[J] {
         match self {
             J::Arr(a) => a,
             o => panic!("forventet liste: {o:?}"),
         }
     }
-    fn n(&self) -> i64 {
+    pub(super) fn n(&self) -> i64 {
         match self {
             J::Num(n) => *n as i64,
             o => panic!("forventet tall: {o:?}"),
         }
     }
-    fn b(&self) -> bool {
+    pub(super) fn b(&self) -> bool {
         match self {
             J::Bool(b) => *b,
             o => panic!("forventet bool: {o:?}"),
         }
     }
-    fn field(&self, k: &str) -> &J {
+    pub(super) fn field(&self, k: &str) -> &J {
         self.get(k)
             .unwrap_or_else(|| panic!("mangler {k}: {self:?}"))
     }
-    fn strs(&self, k: &str) -> Vec<String> {
+    pub(super) fn strs(&self, k: &str) -> Vec<String> {
         self.field(k)
             .arr()
             .iter()
@@ -74,9 +74,9 @@ impl J {
     }
 }
 
-struct P<'a> {
-    s: &'a [u8],
-    i: usize,
+pub(super) struct P<'a> {
+    pub(super) s: &'a [u8],
+    pub(super) i: usize,
 }
 
 impl P<'_> {
@@ -120,7 +120,7 @@ impl P<'_> {
             }
         }
     }
-    fn value(&mut self) -> J {
+    pub(super) fn value(&mut self) -> J {
         self.ws();
         match self.s[self.i] {
             b'{' => {

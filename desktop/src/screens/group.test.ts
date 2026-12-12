@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { groupCards } from "../bridge/groups";
 import { MockBridge } from "../bridge/mock-bridge";
 import type { Card, Group } from "../bridge/types";
-import { findGroup, groupItems, initialGroup, keeperForKey, movableCards, reduceGroup } from "./groupState";
+import { clampPan, findGroup, groupItems, initialGroup, keeperForKey, movableCards, panBy, panKey, reduceGroup, sizeReport, stackAssets, stepZoom } from "./groupState";
 
 const mk = (id: number, over: Partial<Card> = {}): Card => ({
   id, kind: "exact_dup", asset: id, group: 1, keeper: 900, reason: "ExactCopy", detail: { kind: "none" }, confidence: 1, bytes: 10, protectFlags: 0, ...over,
@@ -64,5 +64,35 @@ describe("gruppe mot MockBridge", () => {
     const b = new MockBridge();
     await b.startScan(false);
     await expect(b.setKeeper(1, 424242)).rejects.toMatchObject({ code: "unknown_asset" });
+  });
+});
+
+describe("gruppe som lysbord: avvik, stabel, zoom og panorering", () => {
+  it("avvik i filstørrelse: ingen avvik når alle kjente er like, ellers største og differanse", () => {
+    const same = sizeReport(groupItems(grp([mk(1), mk(2)])));
+    expect(same.allSame).toBe(true);
+    expect(same.notes.get(900)).toEqual({ kind: "unknown" }); // keeper har ingen størrelse i data
+    expect(same.notes.get(1)).toEqual({ kind: "same" });
+    const mixed = sizeReport(groupItems(grp([mk(1, { bytes: 100 }), mk(2, { bytes: 70 })])));
+    expect(mixed.allSame).toBe(false);
+    expect(mixed.notes.get(1)).toEqual({ kind: "largest" });
+    expect(mixed.notes.get(2)).toEqual({ kind: "smaller", delta: 30 });
+  });
+  it("miniatyrstabel: keeper først, høyst tre", () => {
+    expect(stackAssets(grp([mk(1), mk(2), mk(3), mk(4)]))).toEqual([900, 1, 2]);
+    expect(stackAssets(grp([mk(1)]), 5)).toEqual([900, 1]);
+  });
+  it("zoomtrinn og panorering holdes innenfor 0–1", () => {
+    expect(stepZoom(1, "zoomIn")).toBe(1.5);
+    expect(stepZoom(4, "zoomIn")).toBe(4);
+    expect(stepZoom(1, "zoomOut")).toBe(1);
+    expect(stepZoom(3, "zoomReset")).toBe(1);
+    expect(clampPan(-1)).toBe(0);
+    expect(clampPan(2)).toBe(1);
+    expect(panBy({ x: 0.5, y: 0.5 }, "left").x).toBeCloseTo(0.35);
+    expect(panBy({ x: 0.95, y: 0.5 }, "right").x).toBe(1);
+    expect(panBy({ x: 0.5, y: 0.05 }, "up").y).toBe(0);
+    expect(panKey("ArrowDown")).toBe("down");
+    expect(panKey("a")).toBeNull();
   });
 });

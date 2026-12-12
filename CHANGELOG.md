@@ -6,6 +6,17 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 
 ## [Ikke utgitt]
 
+Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
+
+### Lagt til
+- **Gratis og ikke-kommersiell linje (M0/Phase 0).** MIT-lisens, ingen betalingsvegger eller annonser, og dokumentasjon som reflecterer dette (README, VEIKART, RELEASE, CHANGELOG).
+- **Agentgraf og gjennomføringsplan.** `docs/FULLVERDIG-PLAN.md` (hvem gør hva, $0-budsjett, akseptkriterier) og `docs/agent-graph/AGENT-GRAF.md` (autonom agent-organisasjon med beslutningsprotokoll: alle valg tas iht planen, uten stopp). Status og beslutningslogg følger i `docs/agent-graph/`.
+- **Flere bibliotekmapper i Hjem.** Viser alle bibliotekets mapper (inkl. eksterne disker og nettverksstasjoner), legge til og fjerne med bekreftelse; første mappe beskyttes. Mapper som er skyspeilede advares.
+- **Albumnavn i regeleditor.** Regelvillkoren «i album» viser albumnavnet når det finnes; til kjernen lever albumliste viser appen generisk tekst (safe default, ingen feil).
+- **`list_albums` i Rust-kjernen.** Albumlisten levers fra lager (sortering per id), shell og Tauri-kommando til frontend — albumnavnet i regeleditoren er nå ekte data, ikke mock.
+- **Signeringsplan (SignPath Foundation).** Beta-utgivelsesworkflowen har et SignPath-trinn, av som standard inntil søknaden er godkjent; usignert er plan-fallback med dokumentert SmartScreen-behandlelse.
+- `SECURITY.md` med ansvarlighetslinjer og sikkerhetsrapportering.
+
 Status per 2026-11-12 (MVP-PLAN 4b): alt er målt på Linux. Windows-koden og selve appen er ikke kjørt på Windows ennå; se «Kjent» nederst.
 
 ### Lagt til

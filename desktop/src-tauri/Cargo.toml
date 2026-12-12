@@ -3,7 +3,7 @@
 # `shell` (ren Rust, testbar overalt) holder kommandologikken; roten her er bare Tauri-limet.
 [workspace]
 resolver = "2"
-members = [".", "shell"]
+members = [".", "shell", "smartnet"]
 
 [workspace.package]
 version = "0.0.0"

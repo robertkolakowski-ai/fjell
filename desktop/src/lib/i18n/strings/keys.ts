@@ -224,6 +224,16 @@ export interface MessageParams {
   "home.folder.browse.picked": { path: string | number };
   "home.folder.current": { path: string | number };
   "home.folder.none": Record<never, never>;
+  "home.roots.title": Record<never, never>;
+  "home.roots.add": Record<never, never>;
+  "home.roots.primary": Record<never, never>;
+  "home.roots.cloud_sync": Record<never, never>;
+  "home.roots.remove": Record<never, never>;
+  "home.roots.error.not_a_folder": { path: string | number };
+  "home.roots.confirm.title": Record<never, never>;
+  "home.roots.confirm.body": { path: string | number };
+  "home.roots.confirm.keep": Record<never, never>;
+  "home.roots.confirm.go": Record<never, never>;
   "home.idle.body": Record<never, never>;
   "home.scan.start": Record<never, never>;
   "home.scan.paused": Record<never, never>;
@@ -389,6 +399,7 @@ export interface MessageParams {
   "rules.cond.larger_than": { size: string | number };
   "rules.cond.smaller_than": { size: string | number };
   "rules.cond.in_album": { name: string | number };
+  "rules.cond.in_album.named": { name: string | number };
   "rules.cond.in_folder": { name: string | number };
   "rules.cond.mime": { type: string | number };
   "rules.error.empty": Record<never, never>;
@@ -573,6 +584,7 @@ export interface MessageParams {
   "rules.value.size": Record<never, never>;
   "rules.value.unit": Record<never, never>;
   "rules.value.album": Record<never, never>;
+  "rules.value.album.select": Record<never, never>;
   "rules.value.folder": Record<never, never>;
   "rules.value.mime": Record<never, never>;
   "rules.unit.kb": Record<never, never>;
@@ -721,6 +733,135 @@ export interface MessageParams {
   "backup.rebuild.body": Record<never, never>;
   "backup.rebuild.check": Record<never, never>;
   "backup.rebuild.button": Record<never, never>;
+  "nav.search": Record<never, never>;
+  "search.title": Record<never, never>;
+  "search.description": Record<never, never>;
+  "search.form.label": Record<never, never>;
+  "search.text.label": Record<never, never>;
+  "search.text.hint": Record<never, never>;
+  "search.kind.label": Record<never, never>;
+  "search.kind.all": Record<never, never>;
+  "search.kind.duplicate": Record<never, never>;
+  "search.kind.blurry": Record<never, never>;
+  "search.kind.screenshot": Record<never, never>;
+  "search.kind.series": Record<never, never>;
+  "search.camera.label": Record<never, never>;
+  "search.camera.any": Record<never, never>;
+  "search.camera.yes": Record<never, never>;
+  "search.camera.no": Record<never, never>;
+  "search.from.label": Record<never, never>;
+  "search.to.label": Record<never, never>;
+  "search.reset": Record<never, never>;
+  "search.more": Record<never, never>;
+  "search.status.count": { count: number };
+  "search.status.capped": { count: string | number };
+  "search.status.none": Record<never, never>;
+  "search.error.body": Record<never, never>;
+  "search.nolib.body": Record<never, never>;
+  "search.results.label": Record<never, never>;
+  "scene.cards.progress": { n: string | number; total: string | number };
+  "scene.group.row.title": { n: string | number };
+  "scene.group.row.meta": { count: number; size: string | number };
+  "scene.group.pan.label": Record<never, never>;
+  "scene.group.pan.left": Record<never, never>;
+  "scene.group.pan.right": Record<never, never>;
+  "scene.group.pan.up": Record<never, never>;
+  "scene.group.pan.down": Record<never, never>;
+  "scene.group.pan.hint": Record<never, never>;
+  "scene.group.panel.title": Record<never, never>;
+  "scene.group.panel.lead": { n: string | number };
+  "scene.group.col.image": Record<never, never>;
+  "scene.group.col.details": Record<never, never>;
+  "scene.group.keeper.reason": Record<never, never>;
+  "scene.group.size.unknown": Record<never, never>;
+  "scene.group.dev.smaller": { size: string | number };
+  "scene.group.dev.largest": Record<never, never>;
+  "scene.group.dev.same": Record<never, never>;
+  "storage.title.label": Record<never, never>;
+  "storage.map.label": { count: string | number; reclaim: string | number; size: string | number };
+  "storage.map.cell": { name: string | number; reclaim: string | number; size: string | number };
+  "storage.legend.total": Record<never, never>;
+  "storage.legend.reclaim": Record<never, never>;
+  "storage.folder.reclaim": { count: number; size: string | number };
+  "explainvis.sharp.show": Record<never, never>;
+  "explainvis.sharp.hide": Record<never, never>;
+  "explainvis.sharp.alt": Record<never, never>;
+  "explainvis.sharp.summary": { sharp: string | number; total: string | number };
+  "explainvis.sharp.flat": Record<never, never>;
+  "explainvis.error": Record<never, never>;
+  "explainvis.compare.show": Record<never, never>;
+  "explainvis.compare.hide": Record<never, never>;
+  "explainvis.compare.mode": Record<never, never>;
+  "explainvis.compare.blink": Record<never, never>;
+  "explainvis.compare.diff": Record<never, never>;
+  "explainvis.compare.blink.alt": { n: string | number };
+  "explainvis.compare.diff.alt": Record<never, never>;
+  "explainvis.compare.swap": Record<never, never>;
+  "explainvis.compare.showing": { n: string | number };
+  "explainvis.compare.key": Record<never, never>;
+  "explainvis.compare.diff.summary": { pct: string | number };
+  "explainvis.compare.same": Record<never, never>;
+  "home2.hero.title": { size: string | number };
+  "home2.hero.sub": { count: number; kinds: number };
+  "home2.hero.all": Record<never, never>;
+  "home2.bar.title": Record<never, never>;
+  "home2.bar.summary": { pct: string | number; total: string | number };
+  "home2.bar.keep": Record<never, never>;
+  "home2.bar.trash": Record<never, never>;
+  "home2.cat.empty": Record<never, never>;
+  "review2.size.label": Record<never, never>;
+  "review2.size.s": Record<never, never>;
+  "review2.size.m": Record<never, never>;
+  "review2.size.l": Record<never, never>;
+  "review2.cat.empty": Record<never, never>;
+  "onb2.promise.nothing": Record<never, never>;
+  "onb2.promise.undo": Record<never, never>;
+  "onb2.promise.local": Record<never, never>;
+  "onb2.promises.label": Record<never, never>;
+  "settings.smart.title": Record<never, never>;
+  "settings.smart.description": Record<never, never>;
+  "settings.smart.toggle": Record<never, never>;
+  "settings.smart.state.on": Record<never, never>;
+  "settings.smart.state.off": Record<never, never>;
+  "settings.smart.off.note": Record<never, never>;
+  "settings.smart.on.note": Record<never, never>;
+  "settings.smart.key.label": Record<never, never>;
+  "settings.smart.key.hint": Record<never, never>;
+  "settings.smart.key.save": Record<never, never>;
+  "settings.smart.key.have": Record<never, never>;
+  "settings.smart.key.remove": Record<never, never>;
+  "settings.smart.progress": { described: string | number; eligible: string | number };
+  "settings.smart.session": { limit: string | number; sent: string | number };
+  "settings.smart.running": Record<never, never>;
+  "settings.smart.start": Record<never, never>;
+  "settings.smart.stop": Record<never, never>;
+  "settings.smart.delete": Record<never, never>;
+  "settings.smart.delete.title": Record<never, never>;
+  "settings.smart.delete.body": Record<never, never>;
+  "settings.smart.deleted": { count: number };
+  "settings.smart.err.key_format": Record<never, never>;
+  "settings.smart.err.no_library": Record<never, never>;
+  "settings.smart.err.invalid_key": Record<never, never>;
+  "settings.smart.err.rate_limited": Record<never, never>;
+  "settings.smart.err.offline": Record<never, never>;
+  "settings.smart.err.unavailable": Record<never, never>;
+  "settings.smart.err.rejected": Record<never, never>;
+  "settings.smart.err.bad_answer": Record<never, never>;
+  "settings.smart.err.session_limit": Record<never, never>;
+  "settings.smart.err.internal": Record<never, never>;
+  "smart.consent.title": Record<never, never>;
+  "smart.consent.lead": Record<never, never>;
+  "smart.consent.sends.title": Record<never, never>;
+  "smart.consent.sends.body": Record<never, never>;
+  "smart.consent.never.title": Record<never, never>;
+  "smart.consent.never.body": Record<never, never>;
+  "smart.consent.stores.title": Record<never, never>;
+  "smart.consent.stores.body": Record<never, never>;
+  "smart.consent.cost.title": Record<never, never>;
+  "smart.consent.cost.body": { limit: string | number };
+  "smart.consent.off.title": Record<never, never>;
+  "smart.consent.off.body": Record<never, never>;
+  "smart.consent.confirm": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;
@@ -822,6 +963,12 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "home.folder.add",
   "home.folder.submit",
   "home.folder.browse",
+  "home.roots.add",
+  "home.roots.primary",
+  "home.roots.cloud_sync",
+  "home.roots.remove",
+  "home.roots.confirm.keep",
+  "home.roots.confirm.go",
   "home.scan.start",
   "home.scan.resume",
   "home.scan.controls",
@@ -916,6 +1063,7 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "rules.value.size",
   "rules.value.unit",
   "rules.value.album",
+  "rules.value.album.select",
   "rules.value.folder",
   "rules.unit.kb",
   "rules.unit.mb",
@@ -927,4 +1075,54 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "settings.protections.add",
   "settings.protections.folder.title",
   "settings.protections.folder.submit",
+  "nav.search",
+  "search.title",
+  "search.kind.label",
+  "search.kind.all",
+  "search.kind.duplicate",
+  "search.kind.blurry",
+  "search.kind.screenshot",
+  "search.kind.series",
+  "search.camera.label",
+  "search.camera.any",
+  "search.from.label",
+  "search.to.label",
+  "search.reset",
+  "search.more",
+  "search.results.label",
+  "scene.cards.progress",
+  "scene.group.pan.label",
+  "scene.group.pan.left",
+  "scene.group.pan.right",
+  "scene.group.pan.up",
+  "scene.group.pan.down",
+  "scene.group.panel.title",
+  "scene.group.col.image",
+  "scene.group.size.unknown",
+  "scene.group.dev.largest",
+  "explainvis.sharp.show",
+  "explainvis.sharp.hide",
+  "explainvis.compare.blink",
+  "explainvis.compare.diff",
+  "home2.hero.all",
+  "home2.bar.title",
+  "home2.bar.keep",
+  "home2.bar.trash",
+  "home2.cat.empty",
+  "review2.size.label",
+  "review2.size.s",
+  "review2.size.m",
+  "review2.size.l",
+  "review2.cat.empty",
+  "settings.smart.state.on",
+  "settings.smart.state.off",
+  "settings.smart.key.save",
+  "settings.smart.key.remove",
+  "settings.smart.start",
+  "settings.smart.stop",
+  "smart.consent.sends.title",
+  "smart.consent.never.title",
+  "smart.consent.stores.title",
+  "smart.consent.cost.title",
+  "smart.consent.off.title",
 ]);

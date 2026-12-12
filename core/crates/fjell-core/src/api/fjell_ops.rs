@@ -441,6 +441,44 @@ impl FjellApi for Fjell {
         self.v1_thresholds()
     }
 
+    fn search(&self, spec: crate::model::SearchSpec) -> Result<crate::model::SearchPage, ApiError> {
+        // Egen skrivebeskyttet tilkobling når indeksen er en fil: søket blokkerer ikke og blokkeres ikke av skanning.
+        let reader = self.actions().store().reader().map_err(internal)?;
+        match reader {
+            Some(conn) => crate::store::search_on(&conn, &spec).map_err(internal),
+            None => self.actions().store().search(&spec).map_err(internal),
+        }
+    }
+
+    fn smart_pending(&self, limit: u32) -> Result<Vec<crate::model::AssetId>, ApiError> {
+        self.actions()
+            .store()
+            .smart_pending(limit)
+            .map_err(internal)
+    }
+
+    fn smart_put(
+        &self,
+        id: crate::model::AssetId,
+        caption: &str,
+        keywords: &str,
+        provider: &str,
+    ) -> Result<bool, ApiError> {
+        let now = self.sh.clock.now();
+        self.actions()
+            .store()
+            .smart_put(id, caption, keywords, provider, now)
+            .map_err(internal)
+    }
+
+    fn smart_clear(&self) -> Result<u64, ApiError> {
+        self.actions().store().smart_clear().map_err(internal)
+    }
+
+    fn smart_stats(&self) -> Result<crate::model::SmartStats, ApiError> {
+        self.actions().store().smart_stats().map_err(internal)
+    }
+
     // Robusthet: sikkerhetskopi og integritet (grenen «backup», se `fjell_backup`).
     fn backup_create(&self) -> Result<super::BackupEntry, ApiError> {
         self.backup_make()

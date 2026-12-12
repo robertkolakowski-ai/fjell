@@ -7,6 +7,7 @@
 // UX-fasen: V1-flagget for beskyttede bilder og konformitet mot MockBridge (egne filer under `fjell_v1_tests/`).
 mod conformance;
 mod scope;
+mod search;
 
 use super::fjell_v1::V1_ERROR_CODES;
 use super::*;

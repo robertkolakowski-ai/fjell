@@ -26,6 +26,7 @@ pub mod dto_v1;
 mod indexing;
 #[cfg(test)]
 mod redteam_flere_mapper;
+pub mod smart;
 #[cfg(test)]
 mod tests;
 #[cfg(test)]
@@ -50,6 +51,7 @@ use dto::{
     parse_consequence, parse_kind, CardPageDto, DecisionDto, EmptyDto, ErrorDto, PermanentAckDto,
     RestoreDto, RootDto, SettingsDto, StateDto, ThumbDto, TrashSummaryDto, TrashedDto,
 };
+use dto_v1::AlbumDto;
 use fjell_core::api::{
     Card, CardCursor, Decision, FjellApi, HomeSummary, KindSummary, MemApi, ScanConfig, ScanMode,
     ScanPhase, ScanProgress, Settings, TrashSummary,
@@ -164,6 +166,8 @@ pub struct Shell {
     paused: AtomicBool,
     /// Modus for siste skann, så `resume_scan` fortsetter likt.
     last_full: AtomicBool,
+    /// Valgfri skyanalyse (docs/v1/SMARTSOK.md).
+    smart: Arc<smart::SmartState>,
 }
 
 impl Shell {
@@ -175,6 +179,7 @@ impl Shell {
             clock: Arc::new(SysClock),
             paused: AtomicBool::new(false),
             last_full: AtomicBool::new(false),
+            smart: Arc::new(smart::SmartState::new()),
         }
     }
 
@@ -196,6 +201,7 @@ impl Shell {
             clock: Arc::new(SysClock),
             paused: AtomicBool::new(false),
             last_full: AtomicBool::new(false),
+            smart: Arc::new(smart::SmartState::new()),
         };
         if let Some(lib) = config::last_library(&data_dir) {
             let mut roots = vec![(PRIMARY_KEY, lib.clone())];
@@ -261,6 +267,11 @@ impl Shell {
     /// Bibliotekets røtter med tall (antall/størrelse fra indeksen) og om mappen er tilgjengelig.
     pub fn list_library_roots(&self) -> Result<Vec<RootDto>, ErrorDto> {
         Ok(self.core()?.root_stats())
+    }
+
+    /// Alle album i biblioteket (sortert etter id). Ingen bildefiler åpnes.
+    pub fn list_albums(&self) -> Result<Vec<AlbumDto>, ErrorDto> {
+        Ok(self.core()?.list_albums())
     }
 
     /// Legger en mappe til i biblioteket. Avvises hvis den ikke er en mappe (`not_a_folder`),

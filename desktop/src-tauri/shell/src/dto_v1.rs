@@ -43,6 +43,14 @@ impl From<ReasonDetail> for DetailDto {
     }
 }
 
+/// Én album i biblioteket. `id` er stabil og brukes i regelvillkoren «i album».
+#[derive(Serialize, Debug, Clone, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct AlbumDto {
+    pub id: u64,
+    pub name: String,
+}
+
 /// Omfang for en beskyttelse: `scope` er `asset|folder|album|person`, `target` er id eller mappeprefiks.
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
@@ -246,6 +254,10 @@ pub struct FolderStatDto {
     pub path: String,
     pub count: u64,
     pub bytes: u64,
+    /// Bilder med ventende forslag i mappen (uten beskyttede).
+    pub reclaimable_count: u64,
+    /// Byte som kan ryddes i mappen (et forslag, ikke frigjort plass).
+    pub reclaimable_bytes: u64,
 }
 
 #[derive(Serialize, Debug, PartialEq, Eq)]
@@ -385,6 +397,8 @@ impl From<&DashboardData> for DashboardDto {
                     path: f.path.clone(),
                     count: f.count,
                     bytes: f.bytes,
+                    reclaimable_count: f.reclaimable_count,
+                    reclaimable_bytes: f.reclaimable_bytes,
                 })
                 .collect(),
             protected_count: d.protected_count,
@@ -500,6 +514,87 @@ impl From<&Thresholds> for ThresholdsDto {
             blur_max_score: t.blur_max_score,
             series_gap_secs: t.series_gap_secs,
             closed_eyes_min_confidence: t.closed_eyes_min_confidence,
+        }
+    }
+}
+
+// ---- Lokalt søk (docs/v1/SOK.md) ----
+
+/// Spørring fra frontend. `kind` er `duplicate`, `blurry`, `screenshot` eller `series`.
+#[derive(Deserialize, Debug, Default, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchQueryDto {
+    #[serde(default)]
+    pub text: String,
+    pub kind: Option<String>,
+    pub from: Option<i64>,
+    pub to: Option<i64>,
+    pub camera: Option<bool>,
+    pub limit: Option<u32>,
+    pub offset: Option<u32>,
+}
+
+impl SearchQueryDto {
+    /// `None` hvis `kind` er ukjent.
+    pub fn to_core(&self) -> Option<fjell_core::model::SearchSpec> {
+        let kind = match &self.kind {
+            None => None,
+            Some(k) => Some(fjell_core::model::SearchKind::from_code(k)?),
+        };
+        Some(fjell_core::model::SearchSpec {
+            text: self.text.clone(),
+            kind,
+            from: self.from,
+            to: self.to,
+            camera: self.camera,
+            limit: self.limit.unwrap_or(0),
+            offset: self.offset.unwrap_or(0),
+        })
+    }
+}
+
+#[derive(Serialize, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchHitDto {
+    pub asset: u64,
+    pub name: String,
+    pub folder: String,
+    pub taken_at: i64,
+    pub width: u32,
+    pub height: u32,
+    pub bytes: u64,
+    pub camera: Option<bool>,
+    pub kinds: Vec<&'static str>,
+}
+
+#[derive(Serialize, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct SearchPageDto {
+    pub total: u64,
+    pub total_capped: bool,
+    pub hits: Vec<SearchHitDto>,
+}
+
+impl From<fjell_core::model::SearchPage> for SearchPageDto {
+    fn from(p: fjell_core::model::SearchPage) -> SearchPageDto {
+        SearchPageDto {
+            total: p.total,
+            total_capped: p.total_capped,
+            hits: p
+                .hits
+                .into_iter()
+                .map(|h| SearchHitDto {
+                    asset: h.id.0,
+                    name: h.name,
+                    folder: h.folder,
+                    taken_at: h.taken_at,
+                    width: h.width,
+                    height: h.height,
+                    bytes: h.bytes,
+                    camera: h.camera,
+                    kinds: h.kinds.into_iter().map(|k| k.code()).collect(),
+                })
+                .collect(),
         }
     }
 }

@@ -28,7 +28,7 @@ async function scanned(page: Page): Promise<void> {
 test("navigasjon: Personer og Regler er toppnivå, Serie hører til Gjennomgang", async ({ page }) => {
   await open(page, "#/");
   const nav = page.getByRole("navigation", { name: "Hovednavigasjon" });
-  await expect(nav.getByRole("link")).toHaveText([/Hjem/, /Gjennomgang/, /Personer/, /Regler/, /Papirkurv/, /Innstillinger/]);
+  await expect(nav.getByRole("link")).toHaveText([/Hjem/, /Gjennomgang/, /Søk/, /Personer/, /Regler/, /Papirkurv/, /Innstillinger/]);
   await nav.getByRole("link", { name: /Personer/ }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Personer" })).toBeFocused();
   await expect(nav.getByRole("link", { name: /Personer/ })).toHaveAttribute("aria-current", "page");

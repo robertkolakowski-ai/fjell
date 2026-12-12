@@ -3,8 +3,10 @@ import type {
   AppSettings, AppState, CardPage, Decision, EmptyResult, KindCode, LibraryRoot, PermanentAck, RestoreResult, Thumbnail, TrashedItem, UpdateCheck,
 } from "./types";
 import type {
-  Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
+  Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
 } from "./types-v1";
+import type { SearchPage, SearchQuery } from "./types-search";
+import type { SmartStatus } from "./types-smart";
 import type {
   Backup, DiagReport, RebuildResult, IndexingSettings, IndexingStatus, IntegrityCode, RestoreReport,
 } from "./types-robust";
@@ -102,6 +104,10 @@ export interface CoreBridge {
   deleteRule(id: number): Promise<void>;
   restoreRule(id: number): Promise<void>;
 
+  /** Albumnavn til regelvillkoren «i album». Avvises med `unsupported` der skallet/kjernen ikke har
+   *  albumliste ennå: UI viser da generisk tekst (ingen feil, ingen «dømming»). */
+  listAlbums(): Promise<Album[]>;
+
   /** Personer (tom liste når ansiktsindeksen er av). */
   listPeople(): Promise<Person[]>;
   /** `null` fjerner navnet. Navnet er brukerens eget og blir på enheten. */
@@ -122,6 +128,23 @@ export interface CoreBridge {
   getSuggestionSettings(): Promise<SuggestionSettings>;
   setSuggestionSettings(settings: SuggestionSettings): Promise<SuggestionSettings>;
   getThresholds(): Promise<Thresholds>;
+
+  /**
+   * Lokalt søk på metadata (docs/v1/SOK.md): filnavn, mappe, periode, type og kamera-EXIF. Skjer i kjernen mot indeksen;
+   * ingenting sendes ut av maskinen og ingenting endres. Treffene kan åpnes og vises, men ikke slettes herfra:
+   * sletting går via de vanlige, trygge flytene.
+   */
+  searchPhotos(query: SearchQuery): Promise<SearchPage>;
+  // Valgfri skyanalyse til søk med vanlig språk (docs/v1/SMARTSOK.md). Av som standard; nettkallet gjøres av skallet, aldri av
+  // frontend. `smartSetEnabled(true, ..)` krever `consent: true` fra samtykkedialogen. Nøkkelen kommer aldri tilbake.
+  smartStatus(): Promise<SmartStatus>;
+  smartSetKey(key: string): Promise<SmartStatus>;
+  smartClearKey(): Promise<SmartStatus>;
+  smartSetEnabled(on: boolean, consent: boolean): Promise<SmartStatus>;
+  smartStart(lang: "nb" | "en"): Promise<SmartStatus>;
+  smartCancel(): Promise<SmartStatus>;
+  /** Sletter alle lagrede beskrivelser (ikke bilder). Gir antallet. */
+  smartDeleteDescriptions(): Promise<number>;
 
   // ---- Robusthet: sikkerhetskopi av indeksen, indeksering og diagnose (docs/v1/ROBUSTHET-KONTRAKT.md) ----
   // Sikkerhet: en kopi inneholder bare Fjells egen indeks, aldri bilder. `restoreBackup` krever avkrysning

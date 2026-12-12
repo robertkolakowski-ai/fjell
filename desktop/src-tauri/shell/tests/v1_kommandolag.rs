@@ -16,7 +16,7 @@ use fjell_core::api::{Fjell, FjellApi, ScanConfig, ScanMode};
 use fjell_core::model::{AssetMeta, FakeClock, Kind, MemSource, ProtectFlags, SourceId};
 use fjell_core::store::Store;
 use fjell_shell::dto::{DecisionDto, ErrorDto};
-use fjell_shell::dto_v1::{ConditionDto, RuleDraftDto, ScopeDto};
+use fjell_shell::dto_v1::{ConditionDto, RuleDraftDto, ScopeDto, SearchQueryDto};
 use fjell_shell::Shell;
 use serde_json::{json, Value};
 use std::collections::BTreeSet;
@@ -455,7 +455,7 @@ const ALLOWED_PLUGINS: [&str; 3] = [
     "tauri-plugin-updater",
 ];
 
-const V1_COMMANDS: [&str; 26] = [
+const V1_COMMANDS: [&str; 34] = [
     "protect",
     "list_protections",
     "list_rules",
@@ -477,6 +477,14 @@ const V1_COMMANDS: [&str; 26] = [
     "get_suggestion_settings",
     "set_suggestion_settings",
     "get_thresholds",
+    "search_photos",
+    "smart_status",
+    "smart_set_key",
+    "smart_clear_key",
+    "smart_set_enabled",
+    "smart_start",
+    "smart_cancel",
+    "smart_delete_descriptions",
     // Delte med MVP, men brukt av V1-skjermene (avgjørelse med bekreftelse, valg av beste, angre).
     "decide_cards",
     "set_keeper",
@@ -809,6 +817,13 @@ fn each_v1_command_answers_within_100_ms_on_a_small_library() {
     });
     tid("get_thresholds", &|| {
         s.thresholds().unwrap();
+    });
+    tid("search_photos", &|| {
+        s.search(&SearchQueryDto {
+            text: "a".into(),
+            ..Default::default()
+        })
+        .unwrap();
     });
     tid("preview_rule", &|| {
         s.preview_rule(&[ConditionDto::IsScreenshot]).unwrap();

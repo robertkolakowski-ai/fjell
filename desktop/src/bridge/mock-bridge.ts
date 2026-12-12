@@ -7,11 +7,15 @@ import {
   type ScanPhase, type Thumbnail, type ThumbErrorCode, type TrashedItem, type UpdateCheck,
 } from "./types";
 import type {
-  Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SensitivityCode, SeriesCompare, SeriesMember,
+  Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SensitivityCode, SeriesCompare, SeriesMember,
   SuggestionSettings, Thresholds,
 } from "./types-v1";
+import { searchAssets, type SearchAsset } from "./mock-search";
+import type { SearchKindCode, SearchPage, SearchQuery } from "./types-search";
+import { MockSmart } from "./mock-smart";
+import type { SmartStatus } from "./types-smart";
 import {
-  cleanRuleName, folderMatches, MOCK_ALBUMS, MOCK_ASSETS, MOCK_BYTES, monthSeries, normalizeScope, PERSON_NAME_MAX, ruleCandidates, ruleHitBytes,
+  assetPath, cleanRuleName, folderMatches, MOCK_ALBUMS, MOCK_ALBUM_NAMES, MOCK_ASSETS, MOCK_BYTES, monthSeries, normalizeScope, PERSON_NAME_MAX, ruleCandidates, ruleHitBytes,
   SCOPE_FLAG, previewHasNoMatches, scopeKey, seedPeople, seedRules, thresholdsFor, TOP_FOLDERS, validateConditions, yearMonthOf, type MockPerson, type MockRule,
 } from "./mock-v1";
 import { MockRobust, type MockRobustOptions } from "./mock-robust";
@@ -152,6 +156,8 @@ export class MockBridge implements CoreBridge {
   private nextCardId = 5000;
   private people: MockPerson[] = seedPeople();
   private faceIndex = false;
+  /** Falsk leverandør for skyanalysen (ingen nettkall). */
+  private readonly smart = new MockSmart(() => this.searchLibrary().map((a) => a.asset));
   private sens = Object.fromEntries(KIND_CODES.map((k) => [k, "normal"])) as Record<KindCode, SensitivityCode>;
   /** Antall tømt fra «Nylig slettet» (teller som avgjort i fremdriften). */
   private purged = 0;
@@ -697,6 +703,12 @@ export class MockBridge implements CoreBridge {
     r.deleted = false;
   }
 
+  /** Albumnavn til «i album»-villkoren (ren lesing, ingen endring). */
+  async listAlbums(): Promise<Album[]> {
+    await this.wait();
+    return Object.entries(MOCK_ALBUM_NAMES).map(([id, name]) => ({ id: Number(id), name })).sort((a, b) => a.id - b.id);
+  }
+
   async listPeople(): Promise<Person[]> {
     await this.wait();
     return this.livePeople().map((p) => {
@@ -842,6 +854,69 @@ export class MockBridge implements CoreBridge {
   async getThresholds(): Promise<Thresholds> {
     await this.wait();
     return thresholdsFor(this.sens);
+  }
+
+  /** Bilder mocken «har indeksert»: alle som ikke ligger i «Nylig slettet». Tatt-tidspunkt og kamera er avledet av id. */
+  private searchLibrary(): SearchAsset[] {
+    const lib = this.library ?? "C:\\Bilder";
+    const nowS = Math.floor(this.now() / 1000);
+    const kinds = new Map<number, Set<SearchKindCode>>();
+    const add = (asset: number, k: SearchKindCode | null): void => {
+      const set = kinds.get(asset) ?? new Set<SearchKindCode>();
+      if (k) set.add(k);
+      kinds.set(asset, set);
+    };
+    const of: Partial<Record<KindCode, SearchKindCode>> = { exact_dup: "duplicate", visual_dup: "duplicate", blurry: "blurry", screenshot: "screenshot", series: "series" };
+    for (const c of [...this.cards, ...this.kept]) add(c.asset, of[c.kind] ?? null);
+    return [...kinds].map(([asset, ks]) => ({
+      asset, path: assetPath(lib, asset), takenAt: nowS - asset * 3 * 86_400, width: 4000, height: 3000, bytes: 3_000_000 + asset,
+      camera: ks.has("screenshot") ? false : asset % 9 === 0 ? null : true, kinds: [...ks], caption: this.smart.captions.get(asset),
+    }));
+  }
+
+  async searchPhotos(query: SearchQuery): Promise<SearchPage> {
+    await this.wait();
+    if (this.library === null) throw err("no_library");
+    if (query.kind !== undefined && !(["duplicate", "blurry", "screenshot", "series"] as string[]).includes(query.kind)) throw err("bad_request", "kind");
+    return searchAssets(this.searchLibrary(), query);
+  }
+
+  // ---- Valgfri skyanalyse (docs/v1/SMARTSOK.md): falsk leverandør, ingen nettkall ----
+
+  async smartStatus(): Promise<SmartStatus> {
+    await this.wait();
+    return this.smart.status();
+  }
+
+  async smartSetKey(key: string): Promise<SmartStatus> {
+    await this.wait();
+    return this.smart.setKey(key);
+  }
+
+  async smartClearKey(): Promise<SmartStatus> {
+    await this.wait();
+    return this.smart.clearKey();
+  }
+
+  async smartSetEnabled(on: boolean, consent: boolean): Promise<SmartStatus> {
+    await this.wait();
+    return this.smart.setEnabled(on, consent);
+  }
+
+  async smartStart(lang: "nb" | "en"): Promise<SmartStatus> {
+    await this.wait();
+    if (this.library === null) throw err("no_library");
+    return this.smart.start(lang);
+  }
+
+  async smartCancel(): Promise<SmartStatus> {
+    await this.wait();
+    return this.smart.cancel();
+  }
+
+  async smartDeleteDescriptions(): Promise<number> {
+    await this.wait();
+    return this.smart.deleteAll();
   }
 
   // ---- Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md); logikken ligger i mock-robust.ts ----

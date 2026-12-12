@@ -24,9 +24,9 @@ describe("identisk grensesnitt", () => {
       // V1
       "compareSeries", "deleteRule", "getDashboard", "getFaceIndex", "getSuggestionSettings", "getThresholds", "listPeople", "listProtections",
       "listRules", "mergePeople", "namePerson", "previewRule", "protect", "protectPerson", "restoreRule", "saveRule", "setFaceIndex",
-      "setSuggestionSettings", "toggleRule", "unmergePerson", "wipeFaceIndex",
+      "searchPhotos", "smartCancel", "smartClearKey", "smartDeleteDescriptions", "smartSetEnabled", "smartSetKey", "smartStart", "smartStatus", "setSuggestionSettings", "toggleRule", "unmergePerson", "wipeFaceIndex",
       // Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md)
-      "cancelIndexing", "checkIntegrity", "createBackup", "exportDiagnostics", "getIndexingSettings", "getIndexingStatus", "listBackups",
+      "cancelIndexing", "checkIntegrity", "createBackup", "exportDiagnostics", "getIndexingSettings", "getIndexingStatus", "listAlbums", "listBackups",
       "pauseIndexing", "previewDiagnostics", "rebuildIndex", "restoreBackup", "resumeIndexing", "setIndexingSettings", "undoRestoreBackup",
     ].sort();
     expect(names(new TauriBridge())).toEqual(pub);
@@ -339,5 +339,19 @@ describe("MockBridge: oppdatering", () => {
     expect(await b.getAutoUpdate()).toBe(false);
     expect(await b.setAutoUpdate(true)).toBe(true);
     expect(await b.getAutoUpdate()).toBe(true);
+  });
+});
+
+describe("listAlbums", () => {
+  it("MockBridge returnerer album med id og navn, sortert etter id", async () => {
+    const albums = await new MockBridge().listAlbums();
+    expect(albums).toEqual([{ id: 1, name: "Skjermbilder" }, { id: 2, name: "Ferie" }]);
+    expect([...albums].map((a) => a.id)).toEqual([...albums].map((a) => a.id).sort((a, b) => a - b));
+  });
+  it("TauriBridge: kaller list_albums-kommandoen (Rust-kjernen leverer album)", async () => {
+    const call = vi.fn().mockResolvedValue([{ id: 1, name: "Skjermbilder" }]);
+    const b = new TauriBridge(call);
+    await expect(b.listAlbums()).resolves.toEqual([{ id: 1, name: "Skjermbilder" }]);
+    expect(call.mock.calls[0][0]).toBe("list_albums");
   });
 });

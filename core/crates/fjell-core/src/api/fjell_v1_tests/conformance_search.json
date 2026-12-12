@@ -1,0 +1,288 @@
+{
+ "comment": "Konformitet for lokalt søk (docs/v1/SOK.md). Kjøres mot kjernen (store/search, api/fjell_v1_tests/search.rs) og mot MockBridge (src/bridge/search.test.ts). Bilder får id 1..n i rekkefølgen under. Kjernen er sannheten.",
+ "version": 1,
+ "assets": [
+  {
+   "path": "C:\\Bilder\\Ferie Hellas\\IMG_001.jpg",
+   "taken": 1721001600,
+   "camera": true,
+   "kinds": [
+    "duplicate"
+   ]
+  },
+  {
+   "path": "C:\\Bilder\\Ferie Hellas\\IMG_002.jpg",
+   "taken": 1721001600,
+   "camera": true,
+   "kinds": [
+    "duplicate",
+    "blurry"
+   ]
+  },
+  {
+   "path": "C:\\Bilder\\Jul\\Ørret.jpg",
+   "taken": 1703376000,
+   "camera": true,
+   "kinds": []
+  },
+  {
+   "path": "C:\\Bilder\\Skjermbilder\\Screen 1.png",
+   "taken": 1719792000,
+   "camera": false,
+   "kinds": [
+    "screenshot",
+    "series"
+   ]
+  },
+  {
+   "path": "C:\\Bilder\\Skjermbilder\\Screen 2.png",
+   "taken": 1719792001,
+   "camera": false,
+   "kinds": [
+    "screenshot"
+   ]
+  },
+  {
+   "path": "C:\\Bilder\\Ukjent\\x.jpg",
+   "taken": 1719792002,
+   "camera": null,
+   "kinds": []
+  },
+  {
+   "path": "D:\\Gamle\\50%_rabatt.jpg",
+   "taken": 946684800,
+   "camera": true,
+   "kinds": [
+    "series"
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "name": "alle, nyest først (like tidspunkt: høyest id først)",
+   "query": {},
+   "names": [
+    "IMG_002.jpg",
+    "IMG_001.jpg",
+    "x.jpg",
+    "Screen 2.png",
+    "Screen 1.png",
+    "Ørret.jpg",
+    "50%_rabatt.jpg"
+   ],
+   "total": 7
+  },
+  {
+   "name": "filnavn uavhengig av store/små bokstaver",
+   "query": {
+    "text": "IMG_001"
+   },
+   "names": [
+    "IMG_001.jpg"
+   ],
+   "total": 1
+  },
+  {
+   "name": "mappe",
+   "query": {
+    "text": "hellas"
+   },
+   "names": [
+    "IMG_002.jpg",
+    "IMG_001.jpg"
+   ],
+   "total": 2
+  },
+  {
+   "name": "flere ord må alle treffe",
+   "query": {
+    "text": "ferie img_002"
+   },
+   "names": [
+    "IMG_002.jpg"
+   ],
+   "total": 1
+  },
+  {
+   "name": "norske bokstaver",
+   "query": {
+    "text": "ØRRET"
+   },
+   "names": [
+    "Ørret.jpg"
+   ],
+   "total": 1
+  },
+  {
+   "name": "joker-tegn er vanlige tegn",
+   "query": {
+    "text": "%_"
+   },
+   "names": [
+    "50%_rabatt.jpg"
+   ],
+   "total": 1
+  },
+  {
+   "name": "år i teksten",
+   "query": {
+    "text": "2024"
+   },
+   "names": [
+    "IMG_002.jpg",
+    "IMG_001.jpg",
+    "x.jpg",
+    "Screen 2.png",
+    "Screen 1.png"
+   ],
+   "total": 5
+  },
+  {
+   "name": "måned i teksten",
+   "query": {
+    "text": "2023-12"
+   },
+   "names": [
+    "Ørret.jpg"
+   ],
+   "total": 1
+  },
+  {
+   "name": "år 2000",
+   "query": {
+    "text": "2000"
+   },
+   "names": [
+    "50%_rabatt.jpg"
+   ],
+   "total": 1
+  },
+  {
+   "name": "ugyldig måned er vanlig tekst",
+   "query": {
+    "text": "2024-13"
+   },
+   "names": [],
+   "total": 0
+  },
+  {
+   "name": "fra og til",
+   "query": {
+    "from": 1719792000,
+    "to": 1719792001
+   },
+   "names": [
+    "Screen 2.png",
+    "Screen 1.png"
+   ],
+   "total": 2
+  },
+  {
+   "name": "med kamera",
+   "query": {
+    "camera": true
+   },
+   "names": [
+    "IMG_002.jpg",
+    "IMG_001.jpg",
+    "Ørret.jpg",
+    "50%_rabatt.jpg"
+   ],
+   "total": 4
+  },
+  {
+   "name": "uten kamera (ukjent teller ikke)",
+   "query": {
+    "camera": false
+   },
+   "names": [
+    "Screen 2.png",
+    "Screen 1.png"
+   ],
+   "total": 2
+  },
+  {
+   "name": "type duplikat",
+   "query": {
+    "kind": "duplicate"
+   },
+   "names": [
+    "IMG_002.jpg",
+    "IMG_001.jpg"
+   ],
+   "total": 2
+  },
+  {
+   "name": "type uskarp",
+   "query": {
+    "kind": "blurry"
+   },
+   "names": [
+    "IMG_002.jpg"
+   ],
+   "total": 1
+  },
+  {
+   "name": "type skjermbilde",
+   "query": {
+    "kind": "screenshot"
+   },
+   "names": [
+    "Screen 2.png",
+    "Screen 1.png"
+   ],
+   "total": 2
+  },
+  {
+   "name": "type serie",
+   "query": {
+    "kind": "series"
+   },
+   "names": [
+    "Screen 1.png",
+    "50%_rabatt.jpg"
+   ],
+   "total": 2
+  },
+  {
+   "name": "type og tekst og periode",
+   "query": {
+    "kind": "screenshot",
+    "text": "2024-07 screen 2"
+   },
+   "names": [
+    "Screen 2.png"
+   ],
+   "total": 1
+  },
+  {
+   "name": "side 2",
+   "query": {
+    "limit": 2,
+    "offset": 2
+   },
+   "names": [
+    "x.jpg",
+    "Screen 2.png"
+   ],
+   "total": 7
+  },
+  {
+   "name": "forbi siste side",
+   "query": {
+    "limit": 2,
+    "offset": 10
+   },
+   "names": [],
+   "total": 7
+  },
+  {
+   "name": "ingen treff",
+   "query": {
+    "text": "finnesikke"
+   },
+   "names": [],
+   "total": 0
+  }
+ ]
+}

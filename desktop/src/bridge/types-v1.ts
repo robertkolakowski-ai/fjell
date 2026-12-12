@@ -13,6 +13,12 @@ export interface Scope {
   target: string;
 }
 
+/** Albumnavn til regelvillkoren «i album» (`in_album`). Kjernen sender id; navn hentes via `listAlbums`. */
+export interface Album {
+  id: number;
+  name: string;
+}
+
 export interface Protection {
   scope: Scope;
   createdAt: number;
@@ -77,6 +83,10 @@ export interface FolderStat {
   path: string;
   count: number;
   bytes: number;
+  /** Bilder i mappen med ventende forslag (uten beskyttede). Et forslag, aldri frigjort plass. */
+  reclaimableCount: number;
+  /** Byte som kan ryddes i mappen (høyst `bytes`). */
+  reclaimableBytes: number;
 }
 
 export interface Dashboard {

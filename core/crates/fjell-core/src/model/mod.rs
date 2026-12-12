@@ -21,6 +21,7 @@ pub mod analyze;
 pub mod mem;
 pub mod plan;
 pub mod robust;
+pub mod search;
 pub mod traits;
 pub mod v1;
 
@@ -31,6 +32,9 @@ pub use analyze::{
 pub use robust::{
     BackupId, BackupKind, DiagMetric, DiagReport, IndexPriority, IndexState, IntegrityStatus,
     RestoreAck, ROBUST_ERROR_CODES,
+};
+pub use search::{
+    SearchHit, SearchKind, SearchPage, SearchSpec, SmartStats, SEARCH_MAX_LIMIT, SEARCH_TOTAL_CAP,
 };
 pub use v1::{
     DashboardData, FolderStat, KindStat, MonthStat, PersonId, ProtectScope, ReasonDetail,

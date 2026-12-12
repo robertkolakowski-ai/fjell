@@ -65,7 +65,11 @@ V1 er påbegynt: serier med beste valg, beskyttelse, personer, forslagsregler og
 Det meste er utviklet og målt på Linux. Windows- og Tauri-delene kan bare kjøres på Windows (CI: `windows-latest`). Hva som er verifisert og ikke, står i [docs/mvp/MVP-PLAN.md](docs/mvp/MVP-PLAN.md) del 4b, [docs/BETA.md](docs/BETA.md) og PR-beskrivelsene. Installasjonsprogrammet er ikke kodesignert, så Windows SmartScreen viser en advarsel.
 
 ## Prøv beta
+**Fjell er gratis og ikke-kommersiell** (MIT). Ingen betaling, ingen annonser, ingen telemetri — analysen skjer på maskinen, og alt du sletter kan angres.
+
 Siste bygg fra `main` ligger som NSIS-installasjonsprogram på [beta-utgivelsen](https://github.com/robertkolakowski-ai/fjell/releases/tag/beta) (Windows 10/11, per bruker, uten administrator). Appen kan deretter oppdatere seg selv når du ber om det: se [docs/OPPDATERING.md](docs/OPPDATERING.md).
+
+> Installasjonsprogrammet er ikke (enda) kodesignert via SignPath Foundation; Windows kan derfor vise en SmartScreen-advarsel. Vel **Mer info → Utfør likevel** — se [docs/RELEASE.md](docs/RELEASE.md) for status.
 
 ## Slik kjører du
 Forutsetninger: Rust (stable), Node 22, `just` (valgfritt, men eneste inngang i CI), Python 3. For selve appvinduet på Windows: Visual Studio Build Tools (C++) og WebView2 (ligger i Windows 11).

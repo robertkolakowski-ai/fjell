@@ -151,6 +151,12 @@ fn i16_schema_has_no_image_data_or_free_text() {
         "person.name",
         "rule.name",
         "rule.spec",
+        // Valgfri skyanalyse (migrering 7, eierbeslutning 2026-12-12, docs/v1/SMARTSOK.md): beskrivelse og nøkkelord per bilde
+        // fra tjenesten, bare etter samtykke. Tekst om bildet, aldri bildedata, sti eller filnavn. Bevisst utvidelse av I16.
+        "asset_caption.caption",
+        "asset_caption.keywords",
+        "asset_caption.search_text",
+        "asset_caption.provider",
     ];
     for t in tables {
         let mut st = s
@@ -234,4 +240,30 @@ fn relocate_source_moves_only_the_pointer_and_refuses_an_occupied_path() {
             .state,
         State::Active
     );
+}
+
+#[test]
+fn list_albums_sorted_by_id_with_shared_flag() {
+    let s = Store::open_in_memory().unwrap();
+    // To album, et med shared=1, insertet i颠倒 rekkefølge for å kjenne sortering.
+    s.conn()
+        .execute(
+            "INSERT INTO album(id, name, shared) VALUES (7, 'Ferie', 0), (3, 'Skjermbilder', 1)",
+            [],
+        )
+        .unwrap();
+    let out = s.list_albums().unwrap();
+    assert_eq!(
+        out,
+        vec![
+            (3, "Skjermbilder".to_string(), true),
+            (7, "Ferie".to_string(), false)
+        ]
+    );
+}
+
+#[test]
+fn list_albums_empty_library() {
+    let s = Store::open_in_memory().unwrap();
+    assert!(s.list_albums().unwrap().is_empty());
 }

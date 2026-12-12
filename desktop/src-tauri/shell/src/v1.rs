@@ -13,7 +13,8 @@
 use crate::dto::ErrorDto;
 use crate::dto_v1::{
     person_id, spec_from, ConditionDto, DashboardDto, PersonDto, ProtectionDto, RuleDraftDto,
-    RuleDto, RulePreviewDto, ScopeDto, SeriesCompareDto, SuggestionSettingsDto, ThresholdsDto,
+    RuleDto, RulePreviewDto, ScopeDto, SearchPageDto, SearchQueryDto, SeriesCompareDto,
+    SuggestionSettingsDto, ThresholdsDto,
 };
 use crate::Shell;
 use fjell_core::api::FjellApi;
@@ -167,5 +168,13 @@ impl Shell {
 
     pub fn thresholds(&self) -> Result<ThresholdsDto, ErrorDto> {
         Ok(ThresholdsDto::from(&self.api()?.thresholds()))
+    }
+
+    /// Lokalt søk på metadata i indeksen. Bare lesing; ingenting forlater maskinen.
+    pub fn search(&self, q: &SearchQueryDto) -> Result<SearchPageDto, ErrorDto> {
+        let spec = q
+            .to_core()
+            .ok_or_else(|| ErrorDto::bad_request("unknown search kind"))?;
+        Ok(SearchPageDto::from(self.api()?.search(spec)?))
     }
 }

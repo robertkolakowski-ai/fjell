@@ -217,3 +217,41 @@ describe("Rust: appens egne crates bruker ingen nettverks-API", () => {
     expect(hits).toEqual([]);
   });
 });
+
+// Valgfri skyanalyse (docs/v1/SMARTSOK.md, eierbeslutning 2026-12-12): nettkoden bor i ÉN egen crate, og testene over er
+// uendret. Denne blokken vokter at crate-en er den eneste, og at den bare kan nå én fast adresse.
+describe("Rust: skyanalysen (fjell-smartnet) er det eneste stedet med nettkode utenom oppdateringssjekken", () => {
+  const crate = join(desktop, "src-tauri", "smartnet");
+
+  test("crate-en har én kildefil med én fast https-adresse til Anthropic, og adressen er ikke en parameter", () => {
+    const files = walk(join(crate, "src"), (p) => p.endsWith(".rs"));
+    expect(files.map((f) => relative(crate, f))).toEqual([join("src", "lib.rs")]);
+    const src = readFileSync(files[0] as string, "utf8");
+    const urls = [...src.matchAll(/https?:\/\/[^\s"')]+/g)].map((m) => m[0]);
+    expect(urls.filter((u) => !u.startsWith("https://api.anthropic.com/"))).toEqual([]);
+    expect(src).toMatch(/pub const ENDPOINT: &str = "https:\/\/api\.anthropic\.com\/v1\/messages";/);
+    expect(src).toMatch(/pub fn post_messages\(key: &str, body: &str\)/);
+    expect(src).toMatch(/\.https_only\(true\)/);
+    expect(src).toMatch(/redirect::Policy::none\(\)/);
+  });
+
+  test("bare skallet (shell) og ingen annen av appens crates avhenger av fjell-smartnet", () => {
+    const manifests = [...walk(join(repo, "core", "crates"), (p) => p.endsWith("Cargo.toml")), join(desktop, "src-tauri", "Cargo.toml"), join(desktop, "src-tauri", "shell", "Cargo.toml")].filter(existsSync);
+    expect(manifests.filter((m) => /fjell-smartnet/.test(readFileSync(m, "utf8"))).map((m) => relative(repo, m))).toEqual([join("desktop", "src-tauri", "shell", "Cargo.toml")]);
+  });
+
+  test("kjernen (core/) får ingen nettverksavhengighet av dette: lockfilen er uten smartnet, reqwest og rustls", () => {
+    const lock = readFileSync(join(repo, "core", "Cargo.lock"), "utf8");
+    expect(lock).not.toMatch(/name = "(fjell-smartnet|reqwest|rustls)"/);
+  });
+
+  test("skyanalysen er av som standard og sender aldri sti eller filnavn (skallets kilde)", () => {
+    const smart = readFileSync(join(desktop, "src-tauri", "shell", "src", "smart.rs"), "utf8");
+    const cfg = readFileSync(join(desktop, "src-tauri", "shell", "src", "config.rs"), "utf8");
+    expect(cfg).toMatch(/#\[serde\(default\)\]\s*smart: bool/);
+    expect(smart).toMatch(/consent_required/);
+    // Forespørselen bygges bare av modell, miniatyr og fast instruksjon.
+    const body = smart.slice(smart.indexOf("pub fn request_body"), smart.indexOf("fn status_error"));
+    expect(body).not.toMatch(/source_id|path|name|folder|exif/i);
+  });
+});

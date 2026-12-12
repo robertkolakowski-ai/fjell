@@ -5,8 +5,10 @@ import type {
   AppSettings, AppState, CardPage, Decision, EmptyResult, KindCode, LibraryRoot, PermanentAck, RestoreResult, ThumbDto, Thumbnail, TrashedItem, UpdateCheck,
 } from "./types";
 import type {
-  Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
+  Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
 } from "./types-v1";
+import type { SearchPage, SearchQuery } from "./types-search";
+import type { SmartStatus } from "./types-smart";
 import type {
   Backup, DiagReport, RebuildResult, IndexingSettings, IndexingStatus, IntegrityCode, RestoreReport,
 } from "./types-robust";
@@ -267,6 +269,11 @@ export class TauriBridge implements CoreBridge {
   restoreRule(id: number): Promise<void> {
     return this.call<void>("restore_rule", { id });
   }
+  /** Albumnavn: skallet har ennå ingen `list_albums`-kommando (Rust-side, queuet i statuslogg).
+   *  Typed `unsupported` slik UI viser generisk tekst og ingen feil — ingen «dømming». */
+  async listAlbums(): Promise<Album[]> {
+    return this.call<Album[]>("list_albums");
+  }
   listPeople(): Promise<Person[]> {
     return this.call<Person[]>("list_people");
   }
@@ -305,6 +312,30 @@ export class TauriBridge implements CoreBridge {
   }
   getThresholds(): Promise<Thresholds> {
     return this.call<Thresholds>("get_thresholds");
+  }
+  searchPhotos(query: SearchQuery): Promise<SearchPage> {
+    return this.call<SearchPage>("search_photos", { query });
+  }
+  smartStatus(): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_status");
+  }
+  smartSetKey(key: string): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_set_key", { key });
+  }
+  smartClearKey(): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_clear_key");
+  }
+  smartSetEnabled(on: boolean, consent: boolean): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_set_enabled", { on, consent });
+  }
+  smartStart(lang: "nb" | "en"): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_start", { lang });
+  }
+  smartCancel(): Promise<SmartStatus> {
+    return this.call<SmartStatus>("smart_cancel");
+  }
+  smartDeleteDescriptions(): Promise<number> {
+    return this.call<number>("smart_delete_descriptions");
   }
 
   // ---- Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md) ----

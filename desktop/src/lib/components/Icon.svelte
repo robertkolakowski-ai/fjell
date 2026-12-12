@@ -1,7 +1,7 @@
 <!-- Dekorative ikoner (aria-hidden). Meningen står alltid i tekst ved siden av. Ingen eksterne ikonfonter. -->
 <script module lang="ts">
   export type IconName = "home" | "review" | "trash" | "settings" | "keyboard" | "info" | "warn" | "ok" | "danger" | "check" | "chevron" | "logo"
-    | "duplicate" | "similar" | "blurry" | "screenshot" | "best" | "restore" | "cloud-off" | "folder" | "zoom" | "compare" | "image" | "undo" | "plus" | "shield" | "people" | "rules";
+    | "duplicate" | "similar" | "blurry" | "screenshot" | "best" | "restore" | "cloud-off" | "folder" | "zoom" | "compare" | "image" | "undo" | "plus" | "shield" | "people" | "rules" | "search";
 </script>
 
 <script lang="ts">
@@ -14,6 +14,7 @@
 <svg class="icon" class:filled viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
   {#if name === "home"}<path d="M4 11.5 12 4l8 7.5V20H4z" /><path d="M10 20v-5h4v5" />
   {:else if name === "review"}<rect x="4" y="4" width="7" height="7" rx="1.5" /><rect x="13" y="4" width="7" height="7" rx="1.5" /><rect x="4" y="13" width="7" height="7" rx="1.5" /><rect x="13" y="13" width="7" height="7" rx="1.5" />
+  {:else if name === "search"}<circle cx="10.5" cy="10.5" r="6" /><path d="m15 15 5 5" />
   {:else if name === "trash"}<path d="M5 7h14M10 7V4.5h4V7M7 7l1 13h8l1-13" /><path d="M10 11v6M14 11v6" />
   {:else if name === "settings"}<path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" />
   {:else if name === "keyboard"}<rect x="3" y="6" width="18" height="12" rx="2" /><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10" />

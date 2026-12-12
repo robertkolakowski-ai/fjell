@@ -1,20 +1,26 @@
-<!-- Gruppevisning (UX-3, PLAN-UX-I18N 3.4): like bilder side om side, «Beste» forhåndsmerket (ikon + tekst + ramme),
-     «Behold dette, flytt N» (primær), «Behold alle», «Gjør dette til beste» (ett trykk eller tast 1–9 når gruppeområdet har fokus).
-     Beskyttede bilder flyttes aldri. Tilstand i groupState.ts. -->
+<!-- Gruppevisning som lysbord (UX-3, PLAN-UX-I18N 3.4; V2 del 3 «Gruppe»): tre soner ≥ 900 px, filmstripe med gruppene til venstre,
+     scene (--c-stage) med bildene side om side i midten, detaljpanel til høyre; under 900 px stables de. Felles zoom og panorering (knapper,
+     + − 0 og piler når bildeområdet har fokus, dra, Ctrl + hjul). «Beste» har moseskilt i hjørnet og 2 px ring, aldri farget bakgrunn.
+     «Behold dette, flytt N» (primær), «Behold alle», «Gjør dette til beste» (ett trykk eller tast 1–9). Beskyttede bilder flyttes aldri.
+     Detaljpanelet viser bare det kjernen leverer (filstørrelse, begrunnelse, beskyttelse); oppløsning, skarphet og dato finnes ikke i data ennå.
+     Tilstand i groupState.ts. -->
 <script lang="ts">
   import { onMount, onDestroy, untrack } from "svelte";
   import type { CoreBridge } from "../bridge/core-bridge";
   import type { BridgeError, Group as Grp } from "../bridge/types";
   import { useBridge } from "../context";
   import Thumb from "../lib/components/Thumb.svelte";
-  import { Badge, BottomBar, Banner, Button, CloudWarning, Icon, PageHeader } from "../lib";
-  import { fmt, tr } from "../lib/i18n";
+  import { Badge, BottomBar, Banner, Button, CloudWarning, Icon, LiveRegion, PageHeader } from "../lib";
+  import { fmt, tr as tx } from "../lib/i18n";
   import { formatHash, navigate } from "../router";
   import { cloudFromError, loadCloud } from "./cloud";
   import CardExplain from "./CardExplain.svelte";
   import { isProtectedAck, PROTECTED_ACK } from "./protectAck";
+  import { cardReason } from "./reason";
+  import { zoomKey } from "./seriesState";
   import {
-    findGroup, groupItems, listGroups, initialGroup, keeperForKey, movableCards, reduceGroup, type GroupEvent, type GroupState,
+    clampPan, findGroup, groupItems, listGroups, initialGroup, keeperForKey, movableCards, panBy, panKey, reduceGroup, sizeReport, stackAssets, stepZoom,
+    type GroupEvent, type GroupItem, type GroupState,
   } from "./groupState";
 
   interface Props {
@@ -34,6 +40,54 @@
   const items = $derived(view.group ? groupItems(view.group) : []);
   const movable = $derived(view.group ? movableCards(view.group) : []);
   const busy = $derived(view.phase === "working");
+  const best = $derived(items.find((i) => i.best) ?? null);
+  const sizes = $derived(sizeReport(items));
+  const cardOf = (it: GroupItem) => view.group?.cards.find((c) => c.id === it.cardId) ?? null;
+  /** Forklaringene i panelet: én per ulik begrunnelse (nesten alltid én per gruppe). */
+  const explains = $derived.by(() => {
+    const seen = new Set<string>();
+    return items.filter((i) => i.reason !== null && !seen.has(`${i.reason}:${i.detail.kind}`) && !!seen.add(`${i.reason}:${i.detail.kind}`));
+  });
+
+  // Felles zoom og panorering for alle bildene (0–1 per akse, 0,5 = midten).
+  let zoom = $state(1);
+  let pan = $state({ x: 0.5, y: 0.5 });
+  let live = $state("");
+  let liveSeq = 0;
+  const say = (m: string): void => { liveSeq++; live = m + (liveSeq % 2 ? "" : " "); };
+  function zoomTo(e: "zoomIn" | "zoomOut" | "zoomReset"): void {
+    zoom = stepZoom(zoom, e);
+    if (zoom === 1) pan = { x: 0.5, y: 0.5 };
+    say($tx("series.zoom.level", { pct: fmt.percent(zoom) }));
+  }
+  const panTo = (d: "left" | "right" | "up" | "down"): void => { if (zoom > 1) pan = panBy(pan, d); };
+  // Ny gruppe: tilbake til tilpasset visning.
+  $effect(() => { void id; untrack(() => { zoom = 1; pan = { x: 0.5, y: 0.5 }; }); });
+  /** Ctrl + musehjul zoomer alle bildene (knappene gjør det samme). Må være ikke-passiv for å stoppe nettleserzoom. */
+  function ctrlWheel(node: HTMLElement): { destroy(): void } {
+    const h = (e: WheelEvent): void => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      zoomTo(e.deltaY < 0 ? "zoomIn" : "zoomOut");
+    };
+    node.addEventListener("wheel", h, { passive: false });
+    return { destroy: () => node.removeEventListener("wheel", h) };
+  }
+  /** Dra i et bilde panorerer alle (bare når zoomet inn). Knappene og tastene gjør det samme. */
+  let dragging: { x: number; y: number; px: number; py: number; w: number; h: number } | null = null;
+  function pdown(e: PointerEvent): void {
+    if (zoom <= 1 || e.button !== 0) return;
+    const el = e.currentTarget as HTMLElement;
+    el.setPointerCapture?.(e.pointerId);
+    const r = el.getBoundingClientRect();
+    dragging = { x: e.clientX, y: e.clientY, px: pan.x, py: pan.y, w: r.width, h: r.height };
+  }
+  function pmove(e: PointerEvent): void {
+    const d = dragging;
+    if (!d) return;
+    pan = { x: clampPan(d.px - (e.clientX - d.x) / (d.w * (zoom - 1))), y: clampPan(d.py - (e.clientY - d.y) / (d.h * (zoom - 1))) };
+  }
+  const pup = (): void => { dragging = null; };
 
   function send(e: GroupEvent): void {
     view = reduceGroup(view, e);
@@ -119,40 +173,47 @@
   });
   function keydown(e: KeyboardEvent): void {
     if (!view.group || e.ctrlKey || e.altKey || e.metaKey || (e.target as HTMLElement).closest("input, textarea, select")) return;
+    const z = zoomKey(e);
+    if (z) { e.preventDefault(); zoomTo(z); return; }
+    const dir = zoom > 1 && !e.shiftKey ? panKey(e.key) : null;
+    if (dir) { e.preventDefault(); panTo(dir); return; }
     const asset = keeperForKey(view.group, e.key);
     if (asset !== null) { e.preventDefault(); void makeBest(asset); }
   }
 </script>
 
 <section class="group">
-  <PageHeader title={$tr("group.title")} back={{ href: formatHash({ name: "review", kind: null }), label: $tr("group.back") }} />
+  <PageHeader title={$tx("group.title")} back={{ href: formatHash({ name: "review", kind: null }), label: $tx("group.back") }} />
   {#if cloud}<CloudWarning provider={cloud} />{/if}
 
   {#if view.phase === "loading"}
-    <p role="status">{$tr("common.loading")}</p>
+    <p role="status">{$tx("common.loading")}</p>
   {:else if view.phase === "error" && !view.group}
     <Banner tone="danger" role="alert">
-      <p>{$tr("group.error.body")}</p>
-      {#snippet actions()}<Button onclick={retry}>{$tr("common.retry")}</Button>{/snippet}
+      <p>{$tx("group.error.body")}</p>
+      {#snippet actions()}<Button onclick={retry}>{$tx("common.retry")}</Button>{/snippet}
     </Banner>
   {:else if view.phase === "committed"}
     <Banner tone="ok" role="status">
-      <p>{$tr("group.committed", { count: view.moved })}</p>
-      {#snippet actions()}<Button onclick={undo}>{$tr("common.undo")}</Button>{/snippet}
+      <p>{$tx("group.committed", { count: view.moved })}</p>
+      {#snippet actions()}<Button onclick={undo}>{$tx("common.undo")}</Button>{/snippet}
     </Banner>
   {:else if view.group}
-    {#if view.error}<Banner tone="danger" role="alert"><p>{$tr(cloudFromError(view.error) ? "cloud.error.blocked" : "group.error.body")}</p></Banner>{/if}
+    {#if view.error}<Banner tone="danger" role="alert"><p>{$tx(cloudFromError(view.error) ? "cloud.error.blocked" : "group.error.body")}</p></Banner>{/if}
 
     <div class="cq"><div class="layout">
       {#if all.length > 1}
-        <ul class="rail" aria-label={$tr("review.title")}>
-          {#each all as g (g.id)}
+        <ul class="rail" aria-label={$tx("review.title")}>
+          {#each all as g, gi (g.id)}
             <li>
-              <a class="gl" class:cur={g.id === id} href={formatHash({ name: "group", id: g.id })} aria-current={g.id === id ? "true" : undefined}>
-                <span class="mini" aria-hidden="true"></span>
+              <a class="gl" class:cur={g.id === id} href={formatHash({ name: "group", id: g.id })} aria-current={g.id === id ? "true" : undefined}
+                aria-label={$tx("scene.group.row.title", { n: gi + 1 }) + ", " + $tx("scene.group.row.meta", { count: g.cards.length + (g.keeper !== null ? 1 : 0), size: fmt.bytes(g.bytes) })}>
+                <span class="stack" aria-hidden="true">
+                  {#each stackAssets(g) as a, i (a)}<span class="st" style:--i={i}><Thumb id={a} size="sm" fit="cover" /></span>{/each}
+                </span>
                 <span class="txt">
-                  <span class="cnt">{$tr("review.group.row", { count: g.cards.length + (g.keeper !== null ? 1 : 0) })}</span>
-                  <span class="muted sz">{fmt.bytes(g.bytes)}</span>
+                  <span class="ttl">{$tx("scene.group.row.title", { n: gi + 1 })}</span>
+                  <span class="muted sz">{$tx("scene.group.row.meta", { count: g.cards.length + (g.keeper !== null ? 1 : 0), size: fmt.bytes(g.bytes) })}</span>
                 </span>
               </a>
             </li>
@@ -161,48 +222,101 @@
       {/if}
 
       <div class="main">
-        <p class="muted lead">{$tr("group.exact.note")}<br />{$tr("group.keys.hint")}</p>
+        <p class="muted lead">{$tx("group.exact.note")}<br />{$tx("group.keys.hint")}</p>
+        <LiveRegion message={live} />
+        <div class="scene">
+          <div class="tools" role="group" aria-label={$tx("common.zoom")}>
+            <Button variant="quiet" size="sm" onStage onclick={() => zoomTo("zoomOut")} disabled={zoom <= 1} ariaKeyshortcuts="-"><span class="tb"><Icon name="zoom" />{$tx("group.zoom.out")}</span></Button>
+            <Button variant="quiet" size="sm" onStage onclick={() => zoomTo("zoomIn")} disabled={zoom >= 4} ariaKeyshortcuts="+"><span class="tb"><Icon name="plus" />{$tx("group.zoom.in")}</span></Button>
+            <Button variant="quiet" size="sm" onStage onclick={() => zoomTo("zoomReset")} disabled={zoom === 1} ariaKeyshortcuts="0">{$tx("series.zoom.reset")}</Button>
+            <span class="zlevel" aria-hidden="true">{$tx("series.zoom.level", { pct: fmt.percent(zoom) })}</span>
+            <span class="pans" role="group" aria-label={$tx("scene.group.pan.label")}>
+              <Button variant="quiet" size="sm" onStage ariaLabel={$tx("scene.group.pan.left")} disabled={zoom <= 1 || pan.x <= 0} onclick={() => panTo("left")}><span aria-hidden="true">←</span></Button>
+              <Button variant="quiet" size="sm" onStage ariaLabel={$tx("scene.group.pan.up")} disabled={zoom <= 1 || pan.y <= 0} onclick={() => panTo("up")}><span aria-hidden="true">↑</span></Button>
+              <Button variant="quiet" size="sm" onStage ariaLabel={$tx("scene.group.pan.down")} disabled={zoom <= 1 || pan.y >= 1} onclick={() => panTo("down")}><span aria-hidden="true">↓</span></Button>
+              <Button variant="quiet" size="sm" onStage ariaLabel={$tx("scene.group.pan.right")} disabled={zoom <= 1 || pan.x >= 1} onclick={() => panTo("right")}><span aria-hidden="true">→</span></Button>
+            </span>
+          </div>
 
-        <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-        <ul class="items" aria-label={$tr("group.title")} onkeydown={keydown}>
-          {#each items as it (it.asset)}
-            <li class="item" class:best={it.best}>
-              <div class="media">
-                <div class="img"><Thumb id={it.asset} fit="contain" alt={$tr("group.item.name", { n: it.n, total: items.length })} /><span class="num" aria-hidden="true">{it.n}</span></div>
-                {#if it.best}
-                  <span class="flag"><Badge label={$tr("group.best")} /></span>
-                  <span class="tick" aria-hidden="true"><Icon name="check" /></span>
+          <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+          <ul class="items" aria-label={$tx("group.title")} onkeydown={keydown} use:ctrlWheel style:--cols={Math.min(items.length, 4)}>
+            {#each items as it (it.asset)}
+              <li class="item" class:best={it.best}>
+                <div class="media">
+                  <!-- svelte-ignore a11y_no_static_element_interactions -->
+                  <div class="img" class:pannable={zoom > 1} style:--z={zoom} style:--px={pan.x} style:--py={pan.y}
+                    onpointerdown={pdown} onpointermove={pmove} onpointerup={pup} onpointercancel={pup}>
+                    <div class="zoomer"><Thumb id={it.asset} fit="contain" alt={$tx("group.item.name", { n: it.n, total: items.length })} /></div>
+                  </div>
+                  <span class="num" aria-hidden="true">{it.n}</span>
+                  {#if it.best}<span class="flag"><Icon name="check" />{$tx("group.best")}</span>{/if}
+                </div>
+                <p class="name">{$tx("group.item.name", { n: it.n, total: items.length })}</p>
+                {#if it.protected}<div class="meta"><Badge tone="warn" label={$tx("group.protected")} /></div>{/if}
+                {#if !it.best}
+                  <Button size="sm" variant="quiet" onStage disabled={busy} ariaKeyshortcuts={it.n <= 9 ? String(it.n) : undefined} onclick={() => makeBest(it.asset)}>{$tx("group.make.best")}</Button>
                 {/if}
-              </div>
-              <p class="name">{$tr("group.item.name", { n: it.n, total: items.length })}</p>
-              {#if it.protected}<div class="meta"><Badge tone="warn" label={$tr("group.protected")} /></div>{/if}
-              <dl>
-                {#if it.bytes !== null}<dt>{$tr("group.info.size")}</dt><dd>{fmt.bytes(it.bytes)}</dd>{/if}
-              </dl>
-              {#if it.reason}<CardExplain reason={it.reason} detail={it.detail} confidence={it.confidence ?? undefined} />{/if}
-              {#if !it.best}
-                <Button size="sm" disabled={busy} ariaKeyshortcuts={it.n <= 9 ? String(it.n) : undefined} onclick={() => makeBest(it.asset)}>{$tr("group.make.best")}</Button>
-              {/if}
-            </li>
-          {/each}
-        </ul>
+              </li>
+            {/each}
+          </ul>
+          <p class="hint">{$tx("scene.group.pan.hint")}</p>
+        </div>
       </div>
+
+      <aside class="panel" aria-labelledby="gp-h">
+        <h2 id="gp-h">{$tx("scene.group.panel.title")}</h2>
+        {#if best}<p class="muted plead">{$tx("scene.group.panel.lead", { n: best.n })}</p>{/if}
+        <table class="cmp">
+          <caption class="sr-only">{$tx("scene.group.panel.title")}</caption>
+          <thead>
+            <tr><th scope="col">{$tx("scene.group.col.image")}</th><th scope="col">{$tx("scene.group.col.details")}</th></tr>
+          </thead>
+          <tbody>
+            {#each items as it (it.asset)}
+              {@const note = sizes.notes.get(it.asset)}
+              {@const card = cardOf(it)}
+              <tr class:isbest={it.best}>
+                <th scope="row">
+                  <span class="chip" aria-hidden="true">{it.n}</span>
+                  <span class="sr-only">{$tx("group.item.name", { n: it.n, total: items.length })}</span>
+                  {#if it.best}<span class="tag"><Icon name="best" />{$tx("group.best")}</span>{/if}
+                </th>
+                <td>
+                  {#if it.bytes !== null}<span class="val">{fmt.bytes(it.bytes)}</span>{:else}<span class="muted">{$tx("scene.group.size.unknown")}</span>{/if}
+                  {#if note?.kind === "smaller"}
+                    <span class="dev"><Icon name="info" />{$tx("scene.group.dev.smaller", { size: fmt.bytes(note.delta) })}</span>
+                  {:else if note?.kind === "largest"}
+                    <span class="dev"><Icon name="info" />{$tx("scene.group.dev.largest")}</span>
+                  {/if}
+                  <span class="why">{#if it.best}{$tx("scene.group.keeper.reason")}{:else if card}{cardReason(card)}{/if}</span>
+                  {#if it.protected}<span class="dev"><Icon name="warn" />{$tx("group.protected")}</span>{/if}
+                </td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+        {#if sizes.allSame}<p class="same"><Icon name="ok" />{$tx("scene.group.dev.same")}</p>{/if}
+        {#each explains as it (it.asset)}
+          {#if it.reason}<CardExplain reason={it.reason} detail={it.detail} confidence={it.confidence ?? undefined}
+            asset={it.asset} peer={view.group?.keeper ?? undefined} />{/if}
+        {/each}
+      </aside>
     </div></div>
 
-    <BottomBar ariaLabel={$tr("group.title")} announce="" label={$tr("group.keep.primary", { count: movable.length })}
+    <BottomBar ariaLabel={$tx("group.title")} announce="" label={$tx("group.keep.primary", { count: movable.length })}
       disabled={busy || (!cloud && movable.length === 0)} blocked={!!cloud} describedby="cloud-why" onclick={() => keepPrimary()}>
       {#snippet secondary()}
-        <Button disabled={busy} onclick={keepAll}>{$tr("group.keep.all")}</Button>
+        <Button disabled={busy} onclick={keepAll}>{$tx("group.keep.all")}</Button>
       {/snippet}
     </BottomBar>
   {/if}
 
   <dialog bind:this={protDialog} aria-labelledby="gr-pt" onclose={() => send({ type: "dismissAsk" })}>
-    <h2 id="gr-pt">{$tr("series.ack.title")}</h2>
-    <p>{$tr("series.ack.body")}</p>
+    <h2 id="gr-pt">{$tx("series.ack.title")}</h2>
+    <p>{$tx("series.ack.body")}</p>
     <div class="actions">
-      <Button onclick={() => send({ type: "dismissAsk" })}>{$tr("series.ack.cancel")}</Button>
-      <Button variant="danger" onclick={() => keepPrimary([PROTECTED_ACK])}>{$tr("series.ack.go")}</Button>
+      <Button onclick={() => send({ type: "dismissAsk" })}>{$tx("series.ack.cancel")}</Button>
+      <Button variant="danger" onclick={() => keepPrimary([PROTECTED_ACK])}>{$tx("series.ack.go")}</Button>
     </div>
   </dialog>
 </section>
@@ -212,52 +326,101 @@
   /* Egen beholder (ikke .group): container-type gir inneslutning som ville gjort den til forelder for den faste bunnlinjen. */
   .cq { container-type: inline-size; }
   .muted { color: var(--c-text-muted); }
-  .lead { margin: 0 0 var(--space-4); font-size: var(--fs-sm); max-inline-size: 62ch; }
+  .lead { margin: 0 0 var(--space-3); font-size: var(--fs-sm); max-inline-size: 62ch; }
   :global(.group .banner p) { margin: 0; }
   ul { list-style: none; margin: 0; padding: 0; }
-  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); align-items: start; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-3); align-items: start; --rail-w: 5rem; }
   .main { min-inline-size: 0; }
 
+  /* Filmstripe: én rad per gruppe med overlappende miniatyrstabel (V2 del 3). Stablet: vannrett rad som ruller. */
   .rail { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-  .gl { display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--target-min); padding: var(--space-2) var(--space-3); color: var(--c-text); text-decoration: none; border: var(--border-width) solid var(--c-border-subtle); border-radius: var(--radius-md); background: var(--c-surface); }
+  .rail li { flex: 1 1 11rem; min-inline-size: 0; }
+  .gl { position: relative; display: flex; align-items: center; gap: var(--space-3); min-block-size: var(--row-h); padding: var(--space-2); color: var(--c-text); text-decoration: none; border: 2px solid transparent; border-radius: var(--radius-md); }
   .gl:hover { background: var(--c-surface-hover); }
-  .gl.cur { background: var(--c-nav-active-bg); border: var(--border-width) solid var(--c-border-strong); border-inline-start: 5px solid var(--c-text); font-weight: var(--fw-semibold); }
-  .mini { flex: none; inline-size: 2.5rem; block-size: 2rem; border-radius: var(--radius-sm); background: repeating-linear-gradient(45deg, var(--c-surface-sunken), var(--c-surface-sunken) 6px, var(--c-border) 6px, var(--c-border) 7px); }
-  .txt { display: flex; flex-direction: column; min-inline-size: 0; }
+  .gl.cur { border-color: var(--c-selected); background: var(--c-surface); }
+  .stack { position: relative; flex: none; inline-size: 4.25rem; block-size: 2.75rem; }
+  .st { position: absolute; inset-block-start: 0; inset-inline-start: calc(var(--i) * 0.75rem); z-index: calc(3 - var(--i)); inline-size: 2.75rem; block-size: 2.75rem; overflow: hidden; border: 2px solid var(--c-bg); border-radius: var(--radius-xs); background: var(--c-well); }
+  .txt { display: flex; flex-direction: column; min-inline-size: 0; overflow-wrap: anywhere; }
+  .ttl { font-weight: var(--fw-medium); }
   .sz { font-size: var(--fs-sm); font-variant-numeric: var(--num); font-weight: var(--fw-regular); }
+  .gl.cur .ttl { font-weight: var(--fw-semibold); }
 
-  .items { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-4); margin: 0; }
-  .item { display: flex; flex-direction: column; gap: var(--space-2); min-inline-size: 0; padding: var(--space-3); border: var(--border-width) solid var(--c-border-subtle); border-radius: var(--radius-lg); background: var(--c-surface); box-shadow: var(--shadow-card); }
-  .item.best { border: 3px solid var(--c-ok); padding: calc(var(--space-3) - 2px); background: var(--c-ok-bg); }
+  /* Scenen: mørk og nøytral i begge moduser; bildene ligger rett på flaten uten ramme. */
+  .scene { display: flex; flex-direction: column; gap: var(--space-2); min-block-size: clamp(20rem, 60vh, 44rem); padding: var(--space-2); border-radius: var(--radius-md); background: var(--c-stage); color: var(--c-stage-text); --c-well: var(--c-stage); --photo-outline: none; --c-text-muted: var(--c-stage-muted); }
+  .scene :global(:focus-visible) { outline-color: var(--c-stage-focus); }
+  .scene :global(.thumb) { border-radius: 0; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); }
+  .tb { display: inline-flex; align-items: center; gap: var(--space-1); }
+  .tb :global(.icon) { inline-size: 1.125rem; block-size: 1.125rem; }
+  .zlevel { color: var(--c-stage-muted); font-size: var(--fs-sm); font-variant-numeric: var(--num); }
+  .pans { display: inline-flex; gap: var(--space-1); margin-inline-start: auto; }
+  .pans :global(.btn) { min-inline-size: var(--control-sm); padding-inline: var(--space-2); }
+  .hint { margin: 0; color: var(--c-stage-muted); font-size: var(--fs-xs); }
+
+  .items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-2); margin: auto 0; }
+  .item { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); min-inline-size: 0; }
   .media { position: relative; }
-  .img { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-md); background: repeating-linear-gradient(45deg, var(--c-surface-sunken), var(--c-surface-sunken) 8px, var(--c-border) 8px, var(--c-border) 9px); }
-  .num { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); min-inline-size: 1.75rem; padding: 0 var(--space-2); text-align: center; background: var(--c-surface); color: var(--c-text); border: var(--border-width) solid var(--c-border-strong); border-radius: var(--radius-pill); font-weight: var(--fw-semibold); font-variant-numeric: var(--num); }
-  .flag { position: absolute; inset-block-end: var(--space-2); inset-inline-start: var(--space-2); max-inline-size: calc(100% - var(--space-4)); }
-  .tick { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); display: grid; place-items: center; inline-size: 1.75rem; block-size: 1.75rem; border-radius: var(--radius-pill); background: var(--c-ok); color: var(--c-surface); }
-  .tick :global(svg) { inline-size: 1.125rem; block-size: 1.125rem; }
-  .name { margin: 0; font-weight: var(--fw-semibold); }
+  .img { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--c-stage); }
+  .img.pannable { cursor: grab; touch-action: none; }
+  .item.best .img { outline: 2px solid var(--c-stage-ok); outline-offset: 2px; }
+  .zoomer { position: absolute; inset: 0; transform-origin: 0 0; transform: translate(calc(var(--px, 0.5) * (var(--z, 1) - 1) * -100%), calc(var(--py, 0.5) * (var(--z, 1) - 1) * -100%)) scale(var(--z, 1)); }
+  .num { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); min-inline-size: 1.5rem; padding: 0 var(--space-2); text-align: center; background: var(--c-stage); color: var(--c-stage-text); border: var(--border-width) solid var(--c-stage-muted); border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: var(--fw-semibold); font-variant-numeric: var(--num); pointer-events: none; }
+  /* Moseskilt i hjørnet (ikon + tekst); aldri farget bakgrunn bak bildet. */
+  .flag { position: absolute; inset-block-end: var(--space-2); inset-inline-start: var(--space-2); display: inline-flex; align-items: center; gap: var(--space-1); max-inline-size: calc(100% - var(--space-4)); padding: 0 var(--space-2); border-radius: var(--radius-xs); background: var(--c-stage-ok); color: var(--c-stage); font-size: var(--fs-sm); font-weight: var(--fw-semibold); pointer-events: none; }
+  .flag :global(.icon) { inline-size: 1rem; block-size: 1rem; flex: none; }
+  .name { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
   .meta { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-  dl { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); margin: 0; padding-block-start: var(--space-2); border-block-start: var(--border-width) solid var(--c-border-subtle); font-size: var(--fs-sm); }
-  dl:empty { display: none; }
-  dt { color: var(--c-text-muted); }
-  dd { margin: 0; font-weight: var(--fw-semibold); font-variant-numeric: var(--num); }
-  .item :global(.btn) { margin-block-start: auto; }
+  .item :global(.btn) { margin-block-start: auto; justify-content: center; }
+
+  .panel { min-inline-size: 0; padding: var(--space-3); border: var(--border-width) solid var(--c-border-subtle); border-radius: var(--radius-md); background: var(--c-surface); }
+  .panel h2 { margin: 0 0 var(--space-1); font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-heading); }
+  .plead { margin: 0 0 var(--space-3); font-size: var(--fs-sm); }
+  .cmp { inline-size: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--fs-sm); }
+  .cmp th, .cmp td { padding: var(--space-2) var(--space-1); overflow-wrap: break-word; text-align: start; vertical-align: top; border-block-end: var(--border-width) solid var(--c-border-subtle); }
+  .cmp thead th { color: var(--c-text-muted); font-size: var(--fs-xs); font-weight: var(--fw-medium); }
+  .cmp tbody th { font-weight: var(--fw-medium); }
+  .cmp th:first-child { inline-size: 35%; }
+  .cmp td, .cmp th { overflow-wrap: anywhere; }
+  .cmp td { font-variant-numeric: var(--num); }
+  .chip { display: inline-grid; place-items: center; min-inline-size: 1.5rem; block-size: 1.5rem; padding-inline: var(--space-1); border: var(--border-width) solid var(--c-border-strong); border-radius: var(--radius-pill); font-weight: var(--fw-semibold); }
+  .tag { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-1); color: var(--c-ok); font-weight: var(--fw-semibold); }
+  .tag :global(.icon), .dev :global(.icon), .same :global(.icon) { inline-size: 1rem; block-size: 1rem; flex: none; }
+  .val { display: block; font-weight: var(--fw-medium); }
+  .why { display: block; color: var(--c-text-muted); }
+  .why:empty { display: none; }
+  /* Avvik utheves med ikon + tekst + vekt (aldri bare farge). */
+  .dev { display: flex; align-items: flex-start; gap: var(--space-1); margin-block-start: var(--space-1); font-weight: var(--fw-semibold); }
+  .same { display: flex; align-items: center; gap: var(--space-1); margin: var(--space-2) 0 0; font-size: var(--fs-sm); color: var(--c-ok); }
 
   /* Containerspørringer (rem følger rot-skriftstørrelsen, media-spørringer gjør ikke det): holder ved 200 % og stor skrift. */
-  @container (min-width: 20rem) { .items { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @container (min-width: 40rem) { .items { grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile-min)), 1fr)); } }
-  @container (min-width: 52rem) {
-    .layout { grid-template-columns: minmax(12rem, 16rem) minmax(0, 1fr); gap: var(--space-5); }
+  @container (min-width: 40rem) { .items { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); } }
+  @container (min-width: 56.25rem) {
+    .layout { grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--panel-w); gap: var(--space-3); }
     .rail { flex-direction: column; flex-wrap: nowrap; position: sticky; inset-block-start: var(--space-4); }
-    .gl { white-space: normal; }
+    .gl { flex-direction: column; justify-content: center; padding-inline: var(--space-1); }
+    .stack { inline-size: 3.5rem; }
+    .st { inline-size: 2.25rem; block-size: 2.25rem; inset-inline-start: calc(var(--i) * 0.625rem); }
+    .stack { block-size: 2.25rem; }
+    /* Smal filmstripe: bare stabelen; teksten er fortsatt tilgjengelig navn. */
+    .txt { display: none; }
+    .panel { position: sticky; inset-block-start: var(--space-4); }
   }
+  @container (min-width: 64rem) {
+    .layout { --rail-w: var(--strip-w); }
+    .gl { flex-direction: row; justify-content: flex-start; padding-inline: var(--space-2); }
+    .stack { inline-size: 3.75rem; }
+    .txt { display: flex; }
+  }
+  @media (prefers-reduced-motion: no-preference) { .zoomer { transition: transform var(--dur-2) var(--ease-out); } }
+  @media (prefers-reduced-motion: reduce) { .zoomer { transition: none; } }
   dialog { max-inline-size: min(32rem, calc(100vw - 2rem)); padding: var(--space-5); border: var(--border-width) solid var(--c-border-subtle); border-radius: var(--radius-lg); background: var(--c-surface); color: var(--c-text); box-shadow: var(--shadow-pop); }
   dialog::backdrop { background: var(--c-scrim); }
   dialog h2 { margin-block-start: 0; font-size: var(--fs-lg); }
   .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
   @media (forced-colors: active) {
-    .item.best { border-color: Highlight; }
-    .tick { background: Highlight; color: HighlightText; }
-    .gl.cur { border-inline-start-color: Highlight; }
+    .item.best .img { outline-color: Highlight; }
+    .flag { background: Highlight; color: HighlightText; }
+    .gl.cur { border-color: Highlight; }
+    .num, .scene { border: var(--border-width) solid CanvasText; }
   }
 </style>
