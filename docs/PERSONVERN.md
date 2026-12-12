@@ -4,9 +4,9 @@ Sist oppdatert: 2026-11-15 (V1: lagt til ansiktsindeks, serier, regler og beskyt
 
 ## Kort fortalt
 
-- **Bildene dine forlater aldri maskinen.** Ingen opplasting, ingen sky, ingen konto.
+- **Bildene dine forlater aldri maskinen i standardmodus.** Ingen opplasting, ingen sky, ingen konto. Eneste unntak er den valgfrie skyanalysen for søk med vanlig språk, som er **av** og aldri slås på uten at du lagrer en nøkkel og svarer ja i en samtykkedialog (se «Søk med vanlig språk (valgfri skyanalyse)»).
 - **Ingen telemetri.** Ingen bruksstatistikk, ingen feilrapporter, ingen annonse- eller sporings-ID-er.
-- **Ingen nettverkskall fra Fjell, bortsett fra oppdateringssjekken i beta-kanalen** (bare når du ber om den, eller har slått på «Sjekk automatisk ved oppstart», standard av; se «Oppdateringssjekk»). Bildene, stiene og filnavnene dine sendes aldri. Dette er testet automatisk (se «Slik kan du kontrollere det»).
+- **Ingen nettverkskall fra Fjell i standardmodus, bortsett fra oppdateringssjekken i beta-kanalen** (bare når du ber om den, eller har slått på «Sjekk automatisk ved oppstart», standard av; se «Oppdateringssjekk»). Bildene, stiene og filnavnene dine sendes aldri. Dette er testet automatisk (se «Slik kan du kontrollere det»).
 - **Originalene dine endres aldri.** Fjell flytter filer til en karantenemappe (som kan angres) og sletter ikke noe uten at du bekrefter.
 - Alt Fjell lagrer, ligger lokalt og kan slettes av deg.
 - **Ansiktsindeks er av som standard.** Fjell analyserer ingen ansikter før du selv slår det på og bekrefter. Se [Ansiktsindeks og personer](#ansiktsindeks-og-personer-valgfritt-av-som-standard).
@@ -64,6 +64,19 @@ Også nytt i V1, uten nye personopplysninger: **beskyttelser** (stier, mappe, al
 
 Søkefeltet søker i Fjells egen indeks på filnavn, mappe, dato, type og kamera-EXIF. Søket skjer på maskinen din og sender ingenting ut. Se `docs/v1/SOK.md`.
 
+## Søk med vanlig språk (valgfri skyanalyse)
+
+**Eierbeslutning 2026-12-12:** Fjell kan, hvis du selv slår det på, be en skytjeneste beskrive bildene dine, så du kan søke som «hund på stranda». Dette er det eneste stedet Fjell sender bilder ut av maskinen, og det er **av som standard**. Er det av, sender Fjell ingenting, og testene i `nonet.test.ts` og `e2e/nonet.spec.ts` gjelder uendret.
+
+- **Slik slås det på:** (1) du limer inn din egen API-nøkkel fra Anthropic i Innstillinger → «Søk med vanlig språk (valgfritt)», og (2) du svarer ja i en samtykkedialog som sier nøyaktig hva som sendes. Uten nøkkel og uten ja er funksjonen av. Skallet avviser «på» uten begge deler.
+- **Hva som sendes:** én nedskalert miniatyr per bilde (høyst 256 piksler på lengste side, kodet på nytt som JPEG fra pikslene, så uten EXIF) og en fast instruksjon. Ett bilde om gangen, i bakgrunnen, med pause mellom. **Aldri** filnavn, mappenavn, stier, tidspunkt eller EXIF (som posisjon). Originalfilene forlater aldri maskinen.
+- **Mottaker:** Anthropic (`api.anthropic.com`, Messages API, modell `claude-haiku-5-5`). Du er kunde hos Anthropic med din egen nøkkel og betaler selv; Anthropics egne vilkår og personvernregler gjelder for det som er sendt. Som for alle nettforespørsler ser mottakeren også IP-adressen og tidspunktet.
+- **Hva som lagres:** svaret (én setning og noen nøkkelord per bilde) i indeksen på maskinen din (tabellen `asset_caption`, migrering 7). Selve søket går lokalt mot disse tekstene; søket sender ingenting. Beskrivelsene er avledede data og følger med i sikkerhetskopi av indeksen.
+- **Nøkkelen:** lagres i filen `smart-key.txt` i appens datamappe, utenfor indeksen (på Unix med rettighet 0600; på Windows i brukerens egen app-data-mappe, uten ekstra kryptering: Windows Credential Manager brukes ikke ennå). Den logges aldri, står ikke i diagnoserapporten, sendes aldri til grensesnittet etter lagring (det får bare «nøkkel finnes») og følger ikke med ved omdirigering. Fjerner du nøkkelen, slås funksjonen av.
+- **Grenser og kontroll:** høyst 200 bilder sendes per økt (app-start). Du kan stoppe jobben når som helst, slå funksjonen av, og slette alle beskrivelsene (bildene røres ikke).
+- **Innhold i bildet:** tekst som står i et bilde behandles som bildeinnhold, ikke som instruks. Svaret leses strengt (to kjente felt, begrenset lengde) og lagres bare som søketekst.
+- **Hvor koden bor:** nettkallet gjøres i Rust i en egen crate, `fjell-smartnet` (`desktop/src-tauri/smartnet`), aldri i grensesnittet og aldri i kjernen. Adressen er en konstant i crate-en. Frontendens innholdsregel (CSP) og Tauri-rettigheter er uendret. Se `docs/v1/SMARTSOK.md`.
+
 ## Tøm og sletting
 
 - «Flytt til papirkurv» flytter filen til karantenemappen. Ingenting er slettet; Angre flytter tilbake.
@@ -90,7 +103,7 @@ Fjell deler ikke data med noen. Det finnes ingen server å dele med. Du kan selv
 
 ## Nettverk
 
-- Fjell har ingen egen nettverkskode og ingen innebygd nettleser mot eksterne sider; eneste unntak er oppdateringsprogramtillegget til Tauri (beta-kanalen, se «Oppdateringssjekk»). Innholdsregelen (CSP) i appvinduet tillater kun intern kommunikasjon mellom grensesnitt og Fjells egen kjerne (`ipc:`), ingen internettadresser, ingen eksterne fonter eller skript.
+- Fjell har ingen egen nettverkskode og ingen innebygd nettleser mot eksterne sider; unntakene er oppdateringsprogramtillegget til Tauri (beta-kanalen, se «Oppdateringssjekk») og den valgfrie skyanalysen for søk med vanlig språk (av som standard, se «Søk med vanlig språk (valgfri skyanalyse)»; egen crate `fjell-smartnet`). Innholdsregelen (CSP) i appvinduet tillater kun intern kommunikasjon mellom grensesnitt og Fjells egen kjerne (`ipc:`), ingen internettadresser, ingen eksterne fonter eller skript.
 - **Oppdateringssjekk (beta):** se [Oppdateringssjekk](#oppdateringssjekk-beta-kanalen). Dette er et unntak fra at Fjell ellers ikke kontakter noen; det skjer bare på ditt initiativ eller hvis du har slått det på.
 - **Installasjon:** installasjonsprogrammet kan hente Microsofts WebView2 hvis det mangler på maskinen. Det er installasjonsprogrammet (ikke Fjell) og kontakter bare Microsoft.
 - **WebView2** (Microsofts nettleserkomponent) oppdateres av Windows/Microsoft på egen hånd og er ikke en del av Fjell. Fjell sender ikke noe gjennom den.

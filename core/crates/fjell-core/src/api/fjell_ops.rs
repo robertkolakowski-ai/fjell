@@ -450,6 +450,35 @@ impl FjellApi for Fjell {
         }
     }
 
+    fn smart_pending(&self, limit: u32) -> Result<Vec<crate::model::AssetId>, ApiError> {
+        self.actions()
+            .store()
+            .smart_pending(limit)
+            .map_err(internal)
+    }
+
+    fn smart_put(
+        &self,
+        id: crate::model::AssetId,
+        caption: &str,
+        keywords: &str,
+        provider: &str,
+    ) -> Result<bool, ApiError> {
+        let now = self.sh.clock.now();
+        self.actions()
+            .store()
+            .smart_put(id, caption, keywords, provider, now)
+            .map_err(internal)
+    }
+
+    fn smart_clear(&self) -> Result<u64, ApiError> {
+        self.actions().store().smart_clear().map_err(internal)
+    }
+
+    fn smart_stats(&self) -> Result<crate::model::SmartStats, ApiError> {
+        self.actions().store().smart_stats().map_err(internal)
+    }
+
     // Robusthet: sikkerhetskopi og integritet (grenen «backup», se `fjell_backup`).
     fn backup_create(&self) -> Result<super::BackupEntry, ApiError> {
         self.backup_make()

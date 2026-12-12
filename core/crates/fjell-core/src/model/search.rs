@@ -81,3 +81,12 @@ pub struct SearchPage {
     pub total_capped: bool,
     pub hits: Vec<SearchHit>,
 }
+
+/// Status for lokale beskrivelser (søk med vanlig språk, docs/v1/SMARTSOK.md).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub struct SmartStats {
+    /// Bilder som har en lagret beskrivelse.
+    pub described: u64,
+    /// Aktive bilder (kandidater for beskrivelse).
+    pub eligible: u64,
+}

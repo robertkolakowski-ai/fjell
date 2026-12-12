@@ -131,8 +131,15 @@ fn plan(spec: &SearchSpec) -> Plan {
         } else if tok.is_ascii() {
             has_text = true;
             // `LIKE` er ASCII-ufølsom i SQLite og lager ingen kopi per rad (raskere enn `instr(lower(..))`).
-            wher.push_str(" AND a.source_id LIKE ? ESCAPE '\\'");
+            // Treff i sti/filnavn, eller i beskrivelsen (valgfri, `asset_caption`). Underspørringen er ukorrelert: den leses
+            // én gang og gir en liten mengde id-er, i stedet for ett oppslag per bilde. `search_text` lagres med små
+            // bokstaver (`smart_put`), så `instr` er nok og billigere enn `LIKE`.
+            wher.push_str(
+                " AND (a.source_id LIKE ? ESCAPE '\\' OR a.id IN \
+                 (SELECT c.asset_id FROM asset_caption c WHERE instr(c.search_text, ?) > 0))",
+            );
             args.push(Value::Text(like_pattern(tok)));
+            args.push(Value::Text(tok.to_ascii_lowercase()));
         } else {
             has_text = true;
             unicode.push(tok.to_lowercase());
@@ -297,20 +304,26 @@ pub fn search_on(conn: &Connection, spec: &SearchSpec) -> Result<SearchPage, Sto
 
     // Ord med æ/ø/å o.l.: SQL snevrer inn, Rust avgjør. Rader hentes uten typekolonner først.
     let sql = format!(
-        "SELECT a.id, a.source_id FROM {} WHERE {} {order}",
+        "SELECT a.id, a.source_id, (SELECT c.search_text FROM asset_caption c WHERE c.asset_id = a.id) \
+         FROM {} WHERE {} {order}",
         p.from, p.wher
     );
     let mut st = conn.prepare_cached(&sql)?;
     let ids: Vec<i64> = st
         .query_map(params_from_iter(p.args.iter()), |r| {
-            Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?))
+            Ok((
+                r.get::<_, i64>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, Option<String>>(2)?,
+            ))
         })?
         .filter_map(|r| match r {
-            Ok((id, src)) => {
+            Ok((id, src, caption)) => {
                 let low = src.to_lowercase();
+                let cap = caption.unwrap_or_default().to_lowercase();
                 p.unicode
                     .iter()
-                    .all(|t| low.contains(t.as_str()))
+                    .all(|t| low.contains(t.as_str()) || cap.contains(t.as_str()))
                     .then_some(Ok(id))
             }
             Err(e) => Some(Err(e)),

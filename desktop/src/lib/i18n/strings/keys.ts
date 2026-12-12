@@ -818,6 +818,50 @@ export interface MessageParams {
   "onb2.promise.undo": Record<never, never>;
   "onb2.promise.local": Record<never, never>;
   "onb2.promises.label": Record<never, never>;
+  "settings.smart.title": Record<never, never>;
+  "settings.smart.description": Record<never, never>;
+  "settings.smart.toggle": Record<never, never>;
+  "settings.smart.state.on": Record<never, never>;
+  "settings.smart.state.off": Record<never, never>;
+  "settings.smart.off.note": Record<never, never>;
+  "settings.smart.on.note": Record<never, never>;
+  "settings.smart.key.label": Record<never, never>;
+  "settings.smart.key.hint": Record<never, never>;
+  "settings.smart.key.save": Record<never, never>;
+  "settings.smart.key.have": Record<never, never>;
+  "settings.smart.key.remove": Record<never, never>;
+  "settings.smart.progress": { described: string | number; eligible: string | number };
+  "settings.smart.session": { limit: string | number; sent: string | number };
+  "settings.smart.running": Record<never, never>;
+  "settings.smart.start": Record<never, never>;
+  "settings.smart.stop": Record<never, never>;
+  "settings.smart.delete": Record<never, never>;
+  "settings.smart.delete.title": Record<never, never>;
+  "settings.smart.delete.body": Record<never, never>;
+  "settings.smart.deleted": { count: number };
+  "settings.smart.err.key_format": Record<never, never>;
+  "settings.smart.err.no_library": Record<never, never>;
+  "settings.smart.err.invalid_key": Record<never, never>;
+  "settings.smart.err.rate_limited": Record<never, never>;
+  "settings.smart.err.offline": Record<never, never>;
+  "settings.smart.err.unavailable": Record<never, never>;
+  "settings.smart.err.rejected": Record<never, never>;
+  "settings.smart.err.bad_answer": Record<never, never>;
+  "settings.smart.err.session_limit": Record<never, never>;
+  "settings.smart.err.internal": Record<never, never>;
+  "smart.consent.title": Record<never, never>;
+  "smart.consent.lead": Record<never, never>;
+  "smart.consent.sends.title": Record<never, never>;
+  "smart.consent.sends.body": Record<never, never>;
+  "smart.consent.never.title": Record<never, never>;
+  "smart.consent.never.body": Record<never, never>;
+  "smart.consent.stores.title": Record<never, never>;
+  "smart.consent.stores.body": Record<never, never>;
+  "smart.consent.cost.title": Record<never, never>;
+  "smart.consent.cost.body": { limit: string | number };
+  "smart.consent.off.title": Record<never, never>;
+  "smart.consent.off.body": Record<never, never>;
+  "smart.consent.confirm": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;
@@ -1070,4 +1114,15 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "review2.size.m",
   "review2.size.l",
   "review2.cat.empty",
+  "settings.smart.state.on",
+  "settings.smart.state.off",
+  "settings.smart.key.save",
+  "settings.smart.key.remove",
+  "settings.smart.start",
+  "settings.smart.stop",
+  "smart.consent.sends.title",
+  "smart.consent.never.title",
+  "smart.consent.stores.title",
+  "smart.consent.cost.title",
+  "smart.consent.off.title",
 ]);
