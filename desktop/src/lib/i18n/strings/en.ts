@@ -734,4 +734,8 @@ export const en: Readonly<Record<MessageKey, string>> = {
   "backup.rebuild.body": "If no copy fits, Fjell can build a new index from your folders. The damaged index is set aside in the app's data folder and is not deleted. \"Recently deleted\" and undo history are reset, but files that were in quarantine are put back, and no pictures are deleted. Fjell then scans your folders again.",
   "backup.rebuild.check": "I understand that \"Recently deleted\" and undo history are reset",
   "backup.rebuild.button": "Rebuild",
+  "onb2.promise.nothing": "Nothing is deleted without you",
+  "onb2.promise.undo": "Everything can be undone",
+  "onb2.promise.local": "Your photos stay on this PC",
+  "onb2.promises.label": "Our three promises",
 };

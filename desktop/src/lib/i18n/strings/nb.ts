@@ -734,4 +734,8 @@ export const nb: Readonly<Record<MessageKey, string>> = {
   "backup.rebuild.body": "Hvis ingen kopi passer, kan Fjell bygge en ny indeks fra mappene dine. Den ødelagte indeksen legges til side i appens datamappe og slettes ikke. «Nylig slettet» og angrehistorikk nullstilles, men filer som lå i karantenen legges tilbake, og ingen bilder slettes. Fjell skanner mappene på nytt.",
   "backup.rebuild.check": "Jeg forstår at «Nylig slettet» og angrehistorikk nullstilles",
   "backup.rebuild.button": "Bygg på nytt",
+  "onb2.promise.nothing": "Ingenting slettes uten deg",
+  "onb2.promise.undo": "Alt kan angres",
+  "onb2.promise.local": "Bildene blir på PC-en",
+  "onb2.promises.label": "Våre tre løfter",
 };

@@ -734,4 +734,8 @@ export const pseudo: Readonly<Record<MessageKey, string>> = {
   "backup.rebuild.body": "[Hvis ingæn køpi påssær, kån Fjæll byggæ æn ny indæks frå måppænæ dinæ. Dæn ødælågtæ indæksæn læggæs til sidæ i åppæns dåtåmåppæ øg slættæs ikkæ. «Nylig slættæt» øg ångræhistørikk nüllstillæs, mæn filær søm lå i kåråntænæn læggæs tilbåkæ, øg ingæn bildær slættæs. Fjæll skånnær måppænæ på nytt.························································································]",
   "backup.rebuild.check": "[Jæg førstår åt «Nylig slættæt» øg ångræhistørikk nüllstillæs··················]",
   "backup.rebuild.button": "[Bygg på nytt····]",
+  "onb2.promise.nothing": "[Ingænting slættæs ütæn dæg········]",
+  "onb2.promise.undo": "[Ålt kån ångræs·····]",
+  "onb2.promise.local": "[Bildænæ blir på PC-æn·······]",
+  "onb2.promises.label": "[Våræ træ løftær·····]",
 };
