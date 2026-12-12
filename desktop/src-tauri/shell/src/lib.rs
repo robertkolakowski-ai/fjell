@@ -19,12 +19,12 @@
 pub mod backup;
 mod config;
 mod core;
-mod models;
 pub mod diag;
 pub mod dto;
 pub mod dto_robust;
 pub mod dto_v1;
 mod indexing;
+mod models;
 #[cfg(test)]
 mod redteam_flere_mapper;
 #[cfg(test)]

@@ -26,6 +26,8 @@ pub use manifest::{
     license_allowed, ModelManifest, Purpose, ALLOWED_LICENSES, EYE_MIN_CONFIDENCE,
     FACE_MIN_QUALITY, MAX_MODEL_BYTES,
 };
+#[cfg(feature = "onnx")]
+pub use session::onnx::OnnxFactory;
 pub use session::{MockFactory, MockSession, NoRuntime, OnnxSession, SessionFactory, Tensor};
 pub use sface::{crop_box, face_center, face_size_from_eyes, scale_to_sface, SFACE_SIZE};
 pub use yunet::{decode as decode_yunet, FaceDetection, YunetInput};
