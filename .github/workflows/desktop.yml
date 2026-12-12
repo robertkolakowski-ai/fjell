@@ -1,7 +1,8 @@
 # Jobb `desktop`: fjell-fs (inkl. windows.rs) og Tauri-skallet på windows-latest (MVP-PLAN M5 DoD).
 # Det som ikke trenger Windows (cargo-deny, fjell-shell, frontend og Playwright uten ytelsesmålingene) kjører i `frontend`
 # på egen VPS når repo-variabelen CI_RUNNER er satt (docs/DEPLOY-VPS.md, del 3), ellers på ubuntu-latest.
-# Ytelsestestene (p95 < 100 ms, alle har «p95» i tittelen) blir på windows-latest: de må måles på en maskin uten annen last.
+# Ytelsestestene (p95 < 100 ms, «p95» i tittelen) kjører i `perf` på ubuntu-latest: de må måles på en maskin uten annen last.
+# Windows-jobben kjører bare på forespørsel (Run workflow), etter eiers beslutning 2026-12-12.
 # Det er eneste sted cfg(windows)-koden kompileres og testes. Ingen kodesignering: NSIS-pakken bygges usignert
 # (ingen sertifikat eller hemmeligheter kreves; signering er et åpent spørsmål, se MVP-PLAN M8).
 name: desktop
@@ -11,6 +12,7 @@ on:
     paths: &paths ["desktop/**", "core/**", ".github/workflows/desktop.yml"]
   pull_request:
     paths: *paths
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -70,7 +72,26 @@ jobs:
           name: playwright-resultater
           path: desktop/e2e/.results
           if-no-files-found: ignore
+  # Ytelsesmålingene (p95 < 100 ms) på én GitHub-maskin uten annen last. VPS-en egner seg ikke til måling.
+  perf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: e2e (ytelse)
+        working-directory: desktop
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps chromium
+          npx playwright test --grep p95
+  # Windows bare på forespørsel (Actions → desktop → Run workflow), eiers beslutning 2026-12-12.
   desktop:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -101,12 +122,6 @@ jobs:
       - name: npm ci
         working-directory: desktop
         run: npm ci --no-audit --no-fund
-      # Playwright mot vite dev med MockBridge: bare ytelsesmålingene (p95 < 100 ms)
-      - name: e2e (ytelse)
-        working-directory: desktop
-        run: |
-          npx playwright install --with-deps chromium
-          npx playwright test --grep p95
       - uses: actions/upload-artifact@v4
         if: failure()
         with:

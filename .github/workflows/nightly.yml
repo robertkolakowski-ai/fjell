@@ -19,7 +19,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest]
+        # windows-latest bare ved manuell kjøring (Windows på forespørsel, 2026-12-12)
+        os: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest"]') }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     steps:
@@ -67,6 +68,7 @@ jobs:
   # dette er et billig sikkerhetsnett som fanger avhengighetsdrift (Tauri, WebView2) uten ny pakking.
   # `cargo check` trenger frontendDist, så vi lager en tom dist (ingen npm, ingen signering).
   desktop-windows:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
     timeout-minutes: 45
     steps:

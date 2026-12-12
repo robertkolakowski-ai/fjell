@@ -164,13 +164,13 @@ fjell/
 
 **CI (GitHub Actions, stifiltre for å spare minutter)**
 
-Linux-jobbene kjører på egen VPS når repo-variabelen `CI_RUNNER` er satt, ellers på `ubuntu-latest`. Windows-jobbene og ytelsesmålingene blir hos GitHub. Se `docs/DEPLOY-VPS.md`, del 3.
+Linux-jobbene kjører på egen VPS når repo-variabelen `CI_RUNNER` er satt, ellers på `ubuntu-latest`. Ytelsesmålingene blir hos GitHub (`ubuntu-latest`). Windows-jobbene kjører bare på forespørsel (Run workflow), etter eiers beslutning 2026-12-12. Se `docs/DEPLOY-VPS.md`, del 3.
 
 | Jobb | Utløser | Innhold |
 |---|---|---|
 | `core` | endring i `core/` eller `i18n/` | `just check` på `ubuntu-latest` og `windows-latest` (hashdeterminisme Linux/Windows), golden-porter, migrering, `cargo-deny` (lisens og sårbarheter) |
 | `layers` | som `core` | `tools/check-layers` feiler på `use` mot høyere lag eller på syklus |
-| `desktop` | endring i `desktop/` eller `core/` | `frontend` (VPS): fjell-shell, kontrast, Vitest, svelte-check, vite build, Playwright + axe uten ytelsesmålingene. `desktop` (`windows-latest`): fjell-fs med Windows-koden, Tauri-bygg (NSIS-artefakt) og røyktest, Playwright-ytelse (p95). `deny` (VPS) |
+| `desktop` | endring i `desktop/` eller `core/` | `frontend` (VPS): fjell-shell, kontrast, Vitest, svelte-check, vite build, Playwright + axe uten ytelsesmålingene. `perf` (`ubuntu-latest`): Playwright-ytelse (p95). `desktop` (`windows-latest`, bare manuelt): fjell-fs med Windows-koden, Tauri-bygg (NSIS-artefakt) og røyktest. `deny` (VPS) |
 | `i18n` | endring i `i18n/` eller `desktop/` | nøkkelparitet, hardkodet-tekst-lint, pseudo-lokale |
 | `nightly` | tidsplan | 10 000-bilders indekseringsbudsjett, 50 000-bilders handlings-p95, ende-til-ende-ytelse og kald oppstart på referansemaskinen (Windows, self-hosted runner) |
 
