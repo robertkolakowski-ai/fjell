@@ -5,6 +5,7 @@ import type {
 import type {
   Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
 } from "./types-v1";
+import type { SearchPage, SearchQuery } from "./types-search";
 import type {
   Backup, DiagReport, RebuildResult, IndexingSettings, IndexingStatus, IntegrityCode, RestoreReport,
 } from "./types-robust";
@@ -126,6 +127,13 @@ export interface CoreBridge {
   getSuggestionSettings(): Promise<SuggestionSettings>;
   setSuggestionSettings(settings: SuggestionSettings): Promise<SuggestionSettings>;
   getThresholds(): Promise<Thresholds>;
+
+  /**
+   * Lokalt søk på metadata (docs/v1/SOK.md): filnavn, mappe, periode, type og kamera-EXIF. Skjer i kjernen mot indeksen;
+   * ingenting sendes ut av maskinen og ingenting endres. Treffene kan åpnes og vises, men ikke slettes herfra:
+   * sletting går via de vanlige, trygge flytene.
+   */
+  searchPhotos(query: SearchQuery): Promise<SearchPage>;
 
   // ---- Robusthet: sikkerhetskopi av indeksen, indeksering og diagnose (docs/v1/ROBUSTHET-KONTRAKT.md) ----
   // Sikkerhet: en kopi inneholder bare Fjells egen indeks, aldri bilder. `restoreBackup` krever avkrysning

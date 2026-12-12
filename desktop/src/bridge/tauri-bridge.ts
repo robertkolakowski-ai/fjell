@@ -7,6 +7,7 @@ import type {
 import type {
   Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
 } from "./types-v1";
+import type { SearchPage, SearchQuery } from "./types-search";
 import type {
   Backup, DiagReport, RebuildResult, IndexingSettings, IndexingStatus, IntegrityCode, RestoreReport,
 } from "./types-robust";
@@ -310,6 +311,9 @@ export class TauriBridge implements CoreBridge {
   }
   getThresholds(): Promise<Thresholds> {
     return this.call<Thresholds>("get_thresholds");
+  }
+  searchPhotos(query: SearchQuery): Promise<SearchPage> {
+    return this.call<SearchPage>("search_photos", { query });
   }
 
   // ---- Robusthet (docs/v1/ROBUSTHET-KONTRAKT.md) ----

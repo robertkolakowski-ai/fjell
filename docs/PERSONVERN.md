@@ -60,6 +60,10 @@ V1 kan gruppere bilder etter hvem som er på dem («Personer»). Dette er det me
 
 Også nytt i V1, uten nye personopplysninger: **beskyttelser** (stier, mappe, album eller person du har merket), **forslagsregler** (navn og vilkår du selv skriver) og **dashboard** (tall regnet fra indeksen). Alt ligger lokalt i `index.db` og forlater ikke maskinen. Navn på regler og personer er fritekst du selv har skrevet.
 
+## Søk
+
+Søkefeltet søker i Fjells egen indeks på filnavn, mappe, dato, type og kamera-EXIF. Søket skjer på maskinen din og sender ingenting ut. Se `docs/v1/SOK.md`.
+
 ## Tøm og sletting
 
 - «Flytt til papirkurv» flytter filen til karantenemappen. Ingenting er slettet; Angre flytter tilbake.

@@ -20,8 +20,8 @@ describe("router", () => {
   it("ugyldig serie-id gir Hjem", () => {
     for (const h of ["#/series", "#/series/abc", "#/series/0", "#/series/-3"]) expect(parseHash(h)).toEqual({ name: "home" });
   });
-  it("Personer og Regler er toppnivå; Serie hører til Gjennomgang", () => {
-    expect(NAV_ROUTES).toEqual(["home", "review", "people", "rules", "trash", "settings"]);
+  it("Søk, Personer og Regler er toppnivå; Serie hører til Gjennomgang", () => {
+    expect(NAV_ROUTES).toEqual(["home", "review", "search", "people", "rules", "trash", "settings"]);
     expect(navFor({ name: "people" })).toBe("people");
     expect(navFor({ name: "rules" })).toBe("rules");
     expect(navFor({ name: "series", id: 3 })).toBe("review");

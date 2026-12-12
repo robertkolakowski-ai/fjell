@@ -43,7 +43,7 @@ for (const scheme of ["light", "dark"] as const) {
         ["#/review/visual_dup", "gjennomgang like"], ["#/group/1", "gruppe"], ["#/cards", "kortmodus"], ["#/settings", "innstillinger"],
         // V1-skjermer
         ["#/review/series", "gjennomgang serier"], ["#/review/rule", "gjennomgang regler"], ["#/series/41", "serie"], ["#/series/42", "serie med lukkede øyne"],
-        ["#/cards/series", "kortmodus serie"], ["#/cards/rule", "kortmodus regel"], ["#/rules", "regler"], ["#/people", "personer (indeks av)"],
+        ["#/cards/series", "kortmodus serie"], ["#/cards/rule", "kortmodus regel"], ["#/rules", "regler"], ["#/people", "personer (indeks av)"], ["#/search", "søk"],
       ] as const) {
         await go(page, hash);
         await page.waitForTimeout(100);

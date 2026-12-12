@@ -303,6 +303,8 @@ pub struct PerfResult {
     pub decide_p95_ms: f64,
     pub undo_p95_ms: f64,
     pub cards_p95_ms: f64,
+    /// `search` (lokalt søk på metadata) p95 over en blanding av spørringer.
+    pub search_p95_ms: f64,
     pub refresh_p95_ms: f64,
     pub scan_decide_p95_ms: f64,
     pub scan_undo_p95_ms: f64,
@@ -622,6 +624,59 @@ pub fn run(o: &PerfOptions, out: &mut dyn Write) -> Result<PerfResult, String> {
         if v > 10.0 * fac {
             r.failures
                 .push(format!("{name} p95 {v:.2} ms > {} ms", 10.0 * fac));
+        }
+    }
+    // Lokalt søk på metadata (docs/v1/SOK.md): blanding av tekst, periode og type; samme budsjett som kjernekall.
+    {
+        use fjell_core::model::{SearchKind, SearchSpec};
+        let specs = [
+            SearchSpec::default(),
+            SearchSpec {
+                text: "img/00004".into(),
+                ..Default::default()
+            },
+            SearchSpec {
+                text: "nomatch".into(),
+                ..Default::default()
+            },
+            SearchSpec {
+                kind: Some(SearchKind::Duplicate),
+                ..Default::default()
+            },
+            SearchSpec {
+                kind: Some(SearchKind::Blurry),
+                camera: Some(true),
+                ..Default::default()
+            },
+        ];
+        let mut sv = Vec::new();
+        let mut per = vec![Vec::new(); specs.len()];
+        for _ in 0..o.rounds.max(5) {
+            for (i, sp) in specs.iter().enumerate() {
+                let t = Instant::now();
+                if f.search(sp.clone()).is_ok() {
+                    let ms = t.elapsed().as_secs_f64() * 1000.0;
+                    sv.push(ms);
+                    per[i].push(ms);
+                }
+            }
+        }
+        if std::env::var("FJ_PROF").is_ok() {
+            for (sp, v) in specs.iter().zip(per.iter_mut()) {
+                eprintln!("søk {:?} {:?}: p95 {:.2} ms", sp.text, sp.kind, p95(v));
+            }
+        }
+        r.search_p95_ms = p95(&mut sv);
+        say(format!(
+            "søk på {} bilder: p95 {:.2} ms (budsjett 10 ms kjernekall)",
+            o.rows, r.search_p95_ms
+        ))?;
+        if r.search_p95_ms > 10.0 * fac {
+            r.failures.push(format!(
+                "search p95 {:.2} ms > {} ms",
+                r.search_p95_ms,
+                10.0 * fac
+            ));
         }
     }
     // Gruppeoppdateringen etter en handling går i bakgrunnen (utenfor handlingens vei); mål hvor lenge den tar.

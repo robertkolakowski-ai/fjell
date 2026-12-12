@@ -441,6 +441,15 @@ impl FjellApi for Fjell {
         self.v1_thresholds()
     }
 
+    fn search(&self, spec: crate::model::SearchSpec) -> Result<crate::model::SearchPage, ApiError> {
+        // Egen skrivebeskyttet tilkobling når indeksen er en fil: søket blokkerer ikke og blokkeres ikke av skanning.
+        let reader = self.actions().store().reader().map_err(internal)?;
+        match reader {
+            Some(conn) => crate::store::search_on(&conn, &spec).map_err(internal),
+            None => self.actions().store().search(&spec).map_err(internal),
+        }
+    }
+
     // Robusthet: sikkerhetskopi og integritet (grenen «backup», se `fjell_backup`).
     fn backup_create(&self) -> Result<super::BackupEntry, ApiError> {
         self.backup_make()

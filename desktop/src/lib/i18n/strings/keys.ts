@@ -733,6 +733,32 @@ export interface MessageParams {
   "backup.rebuild.body": Record<never, never>;
   "backup.rebuild.check": Record<never, never>;
   "backup.rebuild.button": Record<never, never>;
+  "nav.search": Record<never, never>;
+  "search.title": Record<never, never>;
+  "search.description": Record<never, never>;
+  "search.form.label": Record<never, never>;
+  "search.text.label": Record<never, never>;
+  "search.text.hint": Record<never, never>;
+  "search.kind.label": Record<never, never>;
+  "search.kind.all": Record<never, never>;
+  "search.kind.duplicate": Record<never, never>;
+  "search.kind.blurry": Record<never, never>;
+  "search.kind.screenshot": Record<never, never>;
+  "search.kind.series": Record<never, never>;
+  "search.camera.label": Record<never, never>;
+  "search.camera.any": Record<never, never>;
+  "search.camera.yes": Record<never, never>;
+  "search.camera.no": Record<never, never>;
+  "search.from.label": Record<never, never>;
+  "search.to.label": Record<never, never>;
+  "search.reset": Record<never, never>;
+  "search.more": Record<never, never>;
+  "search.status.count": { count: number };
+  "search.status.capped": { count: string | number };
+  "search.status.none": Record<never, never>;
+  "search.error.body": Record<never, never>;
+  "search.nolib.body": Record<never, never>;
+  "search.results.label": Record<never, never>;
   "scene.cards.progress": { n: string | number; total: string | number };
   "scene.group.row.title": { n: string | number };
   "scene.group.row.meta": { count: number; size: string | number };
@@ -1005,6 +1031,21 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "settings.protections.add",
   "settings.protections.folder.title",
   "settings.protections.folder.submit",
+  "nav.search",
+  "search.title",
+  "search.kind.label",
+  "search.kind.all",
+  "search.kind.duplicate",
+  "search.kind.blurry",
+  "search.kind.screenshot",
+  "search.kind.series",
+  "search.camera.label",
+  "search.camera.any",
+  "search.from.label",
+  "search.to.label",
+  "search.reset",
+  "search.more",
+  "search.results.label",
   "scene.cards.progress",
   "scene.group.pan.label",
   "scene.group.pan.left",
