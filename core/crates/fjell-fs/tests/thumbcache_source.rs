@@ -148,3 +148,34 @@ fn cleared_cache_regenerates_and_path_escape_is_impossible() {
     let _ = fs::remove_dir_all(&root);
     let _ = fs::remove_dir_all(&cdir);
 }
+
+#[test]
+fn face_image_is_640_px_and_never_cached() {
+    let root = tempdir("tc-face");
+    let cdir = tempdir("tc-face-cache");
+    write(&root, "a.jpg", &jpeg(1600, 800, None));
+    write(&root, "small.jpg", &jpeg(300, 200, None));
+    let src = FsSource::new(&root).with_thumb_cache(ThumbCache::new(&cdir, 1 << 24));
+
+    let f = src.face_image(&id("a.jpg")).unwrap();
+    assert_eq!(
+        (f.w, f.h),
+        (640, 320),
+        "lengste side 640, bildeforhold bevart"
+    );
+    assert!(cache_files(&cdir).is_empty(), "ansiktsbildet lagres aldri");
+
+    // Miniatyren er uendret 256 px og lagres som før.
+    let t = src.thumbnail(&id("a.jpg")).unwrap();
+    assert_eq!((t.w, t.h), (256, 128));
+    assert_eq!(cache_files(&cdir).len(), 1);
+
+    // Bilder under 640 px skaleres ikke opp.
+    let s = src.face_image(&id("small.jpg")).unwrap();
+    assert_eq!((s.w, s.h), (300, 200));
+
+    // Ukjent id og avslått dekoding feiler som thumbnail.
+    assert_eq!(src.face_image(&id("nope.jpg")), Err(SourceError::NotFound));
+    let _ = fs::remove_dir_all(&root);
+    let _ = fs::remove_dir_all(&cdir);
+}

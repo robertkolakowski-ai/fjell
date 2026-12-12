@@ -56,6 +56,11 @@ fn thumb(src: &dyn AssetSource, id: &SourceId) -> Option<Thumb> {
     src.thumbnail(id).ok()
 }
 
+/// Større bilde til ansiktsanalyse (egen dekoding, aldri lagret).
+fn face_image(src: &dyn AssetSource, id: &SourceId) -> Option<Thumb> {
+    src.face_image(id).ok()
+}
+
 /// Kjører øyne og (om på) ansikter. Se modulhodet.
 pub fn run_analyzers<H: StoreHandle>(
     src: &dyn AssetSource,
@@ -104,7 +109,9 @@ pub fn run_analyzers<H: StoreHandle>(
             if store.with_store(|s| s.asset_has_faces(id, FACE_ALGO))? {
                 continue;
             }
-            let Some(t) = thumb(src, &sid) else { continue };
+            let Some(t) = face_image(src, &sid) else {
+                continue;
+            };
             // Analysen går utenfor låsen; indeksen kan ha blitt slått av eller slettet i mellomtiden.
             match face.detect(&t) {
                 Ok(faces) if !faces.is_empty() => {

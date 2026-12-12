@@ -204,7 +204,7 @@ Robert valgte **vei A: `tract` + SFace fp32**. Dette er det som er avgjort og de
 - Detektoren er foreløpig anbefalt, ikke bekreftet: YuNet `2026may` (se 7.5). Siden `tract` støtter den dynamiske modellen, er den kompatibel med vei A.
 
 **Fortsatt åpent (ikke avgjort)**
-- Oppløsning for ansiktsdeteksjon: valgt 640 px (avsnitt 10), men kan ikke tas i bruk før miniatyrtaket i kjernen er avklart.
+- Oppløsning for ansiktsdeteksjon: valgt 640 px og innført i kjernen og `fjell-fs` (avsnitt 10); gjenstår å måle kostnaden og kalibrere.
 - Øyemodell (ingen kandidat verifisert).
 - Treningsdatavilkår for YuNet og SFace (juridisk vurdering).
 - Kalibrering og terskler.
@@ -221,7 +221,9 @@ Robert valgte **vei A: `tract` + SFace fp32**. Dette er det som er avgjort og de
 
 **Valg 1: detektoroppløsning = 640 px (eiers delegerte valg, 2026-12-12).** Begrunnelse: 256 px fant 8 av 53 ansikter på gruppeselfien (avsnitt 7.4). Prisen er ca. 40 ms i detektoren per bilde (tract), akseptabelt fordi analysen kjører i bakgrunnen.
 
-**Funn som stopper valg 1 i praksis:** `Thumb` i kjernen har et hardt tak på `THUMB_MAX_SIDE = 256` (`fjell_core::model`, brukt av `fjell-fs/src/thumb.rs`), og `FaceAnalyzer::detect` tar en `Thumb`. Adapteren kan derfor bare få 256 px, og et 640-vindu forstørrer bare bildet (90 ms uten gevinst). For at 640 skal ha effekt må kjernen få en egen, større inndata til ansiktsanalyse (egen type eller høyere tak for ansiktsstien) og `fjell-fs` må dekode til 640 px. Det er en endring i L0 og i miniatyrstien, og etter CLAUDE.md skal `docs/mvp/ARKITEKTUR.md` og `tools/check-layers/layers.toml` oppdateres først. **Ikke gjort her; eier må velge fase.** Inntil da bør detektor-manifestet ha `input_shape` `[1,3,256,256]` (ca. 6 ms) hvis analysen kobles på.
+**Valg 1 gjennomført (2026-12-12, eier ba om å løfte taket for ansiktsstien):** `Thumb` har fortsatt taket `THUMB_MAX_SIDE = 256`. Ansiktsstien har fått en egen metode `AssetSource::face_image` (standard: samme som `thumbnail`, så kilder som ikke kan mer er upåvirket) og taket `FACE_MAX_SIDE = 640` (`Thumb::new_face`). `fjell-fs` dekoder til 640 px **uten** å lagre resultatet (ingen miniatyrbuffer, ingen indeks). `pipeline::run_analyzers` bruker `face_image` bare for ansikter; øyne, hash, uskarphet og skjermbilder bruker fortsatt 256 px. Videresendende kilder (`MultiSource`, `GuardedSource`, `fjell-cli`) videresender `face_image` (uten dette ville de stille falt tilbake til 256 px). `fjell-ffi`s `CallbackSource` har ikke `face_image` ennå (mobil kommer etter MVP) og faller tilbake til miniatyren. Tester: grensene (256/640), at analysatoren får 640-bildet og ikke miniatyren, og at `FsSource` gir 640 px uten å skrive til bufferen.
+
+**Når den ekte analysatoren kobles på:** detektor-manifestet skal ha `input_shape` `[1,3,640,640]`, og `FACE_ALGO` (`pipeline/analyzers.rs`, nå 1) må økes slik at ansikter lagret av en annen modell/oppløsning indekseres på nytt. Ikke gjort her fordi ingen modell er koblet til. Merk at dekoding til 640 px er dyrere enn til 256 px; kostnaden er ikke målt (ansiktsanalyse kjører i bakgrunnen og bare med `face_index` på).
 
 **Ikke gjort / ikke verifisert:**
 - Ingen modellfil og ingen manifest er sjekket inn (lisens- og treningsdatavurdering gjenstår, avsnitt 9). Ingenting er koblet til appen.

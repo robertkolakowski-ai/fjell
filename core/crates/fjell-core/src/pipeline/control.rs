@@ -574,6 +574,11 @@ impl AssetSource for GuardedSource {
         self.guarded(move |s| s.thumbnail(&id))
     }
 
+    fn face_image(&self, id: &SourceId) -> Result<Thumb, SourceError> {
+        let id = id.clone();
+        self.guarded(move |s| s.face_image(&id))
+    }
+
     fn read_bytes(&self, id: &SourceId) -> Result<Box<dyn Read + Send>, SourceError> {
         let id = id.clone();
         self.guarded(move |s| s.read_bytes(&id))
