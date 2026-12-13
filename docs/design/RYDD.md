@@ -25,9 +25,17 @@ Eiers beslutning 2026-12-13 om å ta de delene som først ble utsatt. Dette erst
 - **Merke:** to fjelltopper, den bakerste halvt gjennomsiktig. Gjelder symbolet i sidemenyen (`Logo.svelte`), nettleserikonet (`fjell.svg`) og appikonene i `desktop/src-tauri/icons` (PNG, ICO, ICNS, generert fra `docs/design/merke/app-icon.svg`). ICO-filen er laget med Pillow fra ett 256 px-motiv; den håndtegnede `app-icon-small.svg` for 16–32 px er ikke brukt i ICO ennå.
 - Navnet «Fjell» står uendret i installasjonsprogram og produktnavn; ikonet i installasjonsprogrammet følger `icons/`.
 
+## Fase B: Gjennomgang
+
+- `CategoryTabs.svelte`: kategorivalg øverst i Gjennomgang (Eksakte duplikater, Like bilder, Uskarpe, Skjermbilder, Serier, Regelforslag) med ikon, navn og antall fra `getState().perKind`. Hver kategori er en egen rute, så komponenten er `nav` med `aria-current="page"`, ikke ARIA-faner. Antallet vises bare når tallet er kjent.
+- Gruppevisningen (`Group.svelte`) viser «Gruppe n av N» og «m igjen» med fremdriftslinje (`<progress>`), og hvert bilde har et merke med ikon og tekst: «Beholdes» eller «Flyttes til papirkurv». Farge alene bærer aldri betydningen.
+- Standard er uendret: beste bilde beholdes, resten flyttes. Under hvert bilde kan brukeren bytte mellom «Behold dette» og «Flytt dette». Valget er lokalt i skjermen og endrer ingenting før «Behold dette, flytt N til papirkurv» trykkes. «Bruk anbefaling» tilbakestiller merkene.
+- Ved bekreftelse avgjøres bilder merket «behold» først (`decide(..., "keep")`), deretter flyttes resten til papirkurven (`decide(..., "trash")`). Da tar én «Angre» tilbake flyttingen. Keeperen er alltid blant de beholdte, så minst ett bilde blir igjen, og beskyttede bilder flyttes aldri. Reglene i `CLAUDE.md` om trygg sletting er uendret: ingen ny slettesti, ingen svekkede tester.
+- «Hopp over» går til neste gruppe uten å bestemme noe; etter en ferdig gruppe finnes «Neste gruppe».
+- Rene hjelpefunksjoner (`groupProgress`, `nextGroupId`, `movableExcept`, `keptMarked`, `movedBytes`) ligger i `groupState.ts` og er enhetstestet.
+
 ## Ikke i denne fasen
 
-- Kategorifaner i Gjennomgang og «én gruppe om gangen» med Beholdes/Flyttes-merker utover det V2 har.
 - Detaljpanel med filnavn, mappe, dato og oppløsning: kjernen leverer ikke disse feltene til kortene (V2 del 11), så det krever en egen kjernefase.
 - Tall i prototypen (934 MB, 305 bilder) var illustrative.
 

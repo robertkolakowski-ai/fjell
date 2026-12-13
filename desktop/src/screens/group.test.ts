@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { groupCards } from "../bridge/groups";
 import { MockBridge } from "../bridge/mock-bridge";
 import type { Card, Group } from "../bridge/types";
-import { clampPan, findGroup, groupItems, initialGroup, keeperForKey, movableCards, panBy, panKey, reduceGroup, sizeReport, stackAssets, stepZoom } from "./groupState";
+import { clampPan, findGroup, groupItems, groupProgress, initialGroup, keeperForKey, keptMarked, movableCards, movableExcept, movedBytes, nextGroupId, panBy, panKey, reduceGroup, sizeReport, stackAssets, stepZoom } from "./groupState";
 
 const mk = (id: number, over: Partial<Card> = {}): Card => ({
   id, kind: "exact_dup", asset: id, group: 1, keeper: 900, reason: "ExactCopy", detail: { kind: "none" }, confidence: 1, bytes: 10, protectFlags: 0, ...over,
@@ -35,6 +35,31 @@ describe("gruppe: rene funksjoner", () => {
     expect(w.phase).toBe("working");
     expect(reduceGroup(w, { type: "actionFailed", error: { code: "x", detail: "" } }).phase).toBe("ready");
     expect(reduceGroup(w, { type: "committed", batch: 1, moved: 1 })).toMatchObject({ phase: "committed", moved: 1 });
+  });
+});
+
+describe("gruppe: fremdrift og merker (Rydd fase B)", () => {
+  const g1 = { ...grp([mk(1)]), id: 1 } as Group;
+  const g2 = { ...grp([mk(2)]), id: 2 } as Group;
+  const g3 = { ...grp([mk(3)]), id: 3 } as Group;
+  it("fremdrift og neste gruppe følger listen", () => {
+    expect(groupProgress([g1, g2, g3], 2)).toEqual({ n: 2, total: 3, left: 1 });
+    expect(groupProgress([g1, g2, g3], 3)).toEqual({ n: 3, total: 3, left: 0 });
+    expect(groupProgress([g1, g2, g3], 9)).toBeNull();
+    expect(nextGroupId([g1, g2, g3], 1)).toBe(2);
+    expect(nextGroupId([g1, g2, g3], 3)).toBeNull();
+    expect(nextGroupId([g1, g2, g3], 9)).toBeNull();
+  });
+  it("«behold»-merkede flyttes ikke; beskyttede og keeper aldri i flyttelisten", () => {
+    const g = grp([mk(1), mk(2), mk(3, { protectFlags: 2 })]);
+    expect(movableExcept(g, new Set()).map((c) => c.id)).toEqual([1, 2]);
+    expect(movableExcept(g, new Set([2])).map((c) => c.id)).toEqual([1]);
+    expect(movableExcept(g, new Set([1, 2, 3])).map((c) => c.id)).toEqual([]);
+    expect(keptMarked(g, new Set([2, 3, 99])).map((c) => c.id)).toEqual([2]); // beskyttet og ukjent id ignoreres
+  });
+  it("sum av byte for kort som flyttes", () => {
+    expect(movedBytes([mk(1, { bytes: 10 }), mk(2, { bytes: 32 })])).toBe(42);
+    expect(movedBytes([])).toBe(0);
   });
 });
 

@@ -7,7 +7,7 @@
   import { groupCards } from "../bridge/groups";
   import { GROUPED_KINDS, KIND_CODES, type BridgeError, type KindSummary, type Card, type KindCode } from "../bridge/types";
   import { useBridge } from "../context";
-  import { Badge, BottomBar, Banner, Button, Card as UiCard, CloudWarning, LiveRegion, PageHeader, PhotoTile, SegmentedControl, ThumbMosaic } from "../lib";
+  import { Badge, BottomBar, Banner, Button, CategoryTabs, Card as UiCard, CloudWarning, LiveRegion, PageHeader, PhotoTile, SegmentedControl, ThumbMosaic } from "../lib";
   import Thumb from "../lib/components/Thumb.svelte";
   import { fmt, tr, type TFunction } from "../lib/i18n";
   import { formatHash } from "../router";
@@ -169,6 +169,7 @@
 
 <section class="review">
   <PageHeader title={$tr("review.title")} sub={kind ? $tr(catKey[kind]) : undefined} back={{ href: formatHash({ name: "home" }), label: $tr("review.back") }} />
+  {#if kind}<CategoryTabs current={kind} stats={perKind} />{/if}
   {#if cloud}<CloudWarning provider={cloud} />{/if}
 
   {#if !kind}

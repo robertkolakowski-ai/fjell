@@ -872,5 +872,17 @@
   "settings.people.open": {"t": "Åpne Personer", "ctx": "Lenke til Personer fra Innstillinger", "len": "short"},
   "settings.rules.open": {"t": "Åpne Regler", "ctx": "Lenke til Regler fra Innstillinger", "len": "short"},
   "install.button": {"t": "Installer på PC", "ctx": "Knapp i menyen, bare på nettsiden (ikke i selve appen). Laster ned installasjonsfilen", "len": "short"},
-  "install.note": {"t": "For Windows 10 og 11", "ctx": "Liten tekst under installasjonsknappen", "len": "short"}
+  "install.note": {"t": "For Windows 10 og 11", "ctx": "Liten tekst under installasjonsknappen", "len": "short"},
+  "review.tabs.label": {"t": "Kategorier", "ctx": "Navigasjon over listen i Gjennomgang: velg hva du vil gå gjennom", "len": "short"},
+  "group.progress": {"t": "Gruppe {n} av {total}", "ctx": "Fremdrift øverst i gruppevisningen. {n} = nummer, {total} = antall grupper", "len": "short"},
+  "group.left": {"t": "{count, plural, one {# igjen} other {# igjen}}", "ctx": "Ved siden av fremdriften: hvor mange grupper som gjenstår", "len": "short"},
+  "group.mark.keep": {"t": "Beholdes", "ctx": "Merke på bilde som blir værende (ikon + tekst)", "len": "short"},
+  "group.mark.move": {"t": "Flyttes til papirkurv", "ctx": "Merke på bilde som flyttes til papirkurven (ikon + tekst)", "len": "short"},
+  "group.toggle.keep": {"t": "Behold dette", "ctx": "Knapp under et bilde som er merket for flytting: bytter til å beholde det", "len": "short"},
+  "group.toggle.move": {"t": "Flytt dette", "ctx": "Knapp under et bilde som beholdes: bytter til å flytte det til papirkurven", "len": "short"},
+  "group.skip": {"t": "Hopp over", "ctx": "Knapp: gå til neste gruppe uten å bestemme noe", "len": "short"},
+  "group.reset": {"t": "Bruk anbefaling", "ctx": "Knapp: tilbakestill merkene til forslaget fra appen", "len": "short"},
+  "group.next": {"t": "Neste gruppe", "ctx": "Knapp etter at en gruppe er flyttet: gå til neste", "len": "short"},
+  "group.status": {"t": "{count, plural, one {# bilde} other {# bilder}} · {size} flyttes til papirkurven", "ctx": "Statuslinje i bunnen av gruppevisningen. {count} = antall, {size} = formatert størrelse"},
+  "group.status.none": {"t": "Ingenting flyttes", "ctx": "Statuslinje når alle bildene i gruppen beholdes", "len": "short"}
 }
