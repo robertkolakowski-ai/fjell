@@ -5,7 +5,7 @@ import type {
 import type {
   Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
 } from "./types-v1";
-import type { SearchPage, SearchQuery } from "./types-search";
+import type { AssetDetail, SearchPage, SearchQuery } from "./types-search";
 import type { SmartStatus } from "./types-smart";
 import type {
   Backup, DiagReport, RebuildResult, IndexingSettings, IndexingStatus, IntegrityCode, RestoreReport,
@@ -135,6 +135,11 @@ export interface CoreBridge {
    * sletting går via de vanlige, trygge flytene.
    */
   searchPhotos(query: SearchQuery): Promise<SearchPage>;
+  /**
+   * Filnavn, mappe, dato, oppløsning og størrelse for bilder i en gruppe (detaljpanelet, Rydd fase C). Bare lesing, skjer i
+   * kjernen; navn og mappe vises bare lokalt. Maks 50 bilder per kall (`bad_request` over det). Ukjente bilder hoppes over.
+   */
+  getAssetDetails(assets: number[]): Promise<AssetDetail[]>;
   // Valgfri skyanalyse til søk med vanlig språk (docs/v1/SMARTSOK.md). Av som standard; nettkallet gjøres av skallet, aldri av
   // frontend. `smartSetEnabled(true, ..)` krever `consent: true` fra samtykkedialogen. Nøkkelen kommer aldri tilbake.
   smartStatus(): Promise<SmartStatus>;

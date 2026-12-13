@@ -7,7 +7,7 @@ import type {
 import type {
   Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SeriesCompare, SuggestionSettings, Thresholds,
 } from "./types-v1";
-import type { SearchPage, SearchQuery } from "./types-search";
+import type { AssetDetail, SearchPage, SearchQuery } from "./types-search";
 import type { SmartStatus } from "./types-smart";
 import type {
   Backup, DiagReport, RebuildResult, IndexingSettings, IndexingStatus, IntegrityCode, RestoreReport,
@@ -315,6 +315,9 @@ export class TauriBridge implements CoreBridge {
   }
   searchPhotos(query: SearchQuery): Promise<SearchPage> {
     return this.call<SearchPage>("search_photos", { query });
+  }
+  getAssetDetails(assets: number[]): Promise<AssetDetail[]> {
+    return this.call<AssetDetail[]>("get_asset_details", { assets });
   }
   smartStatus(): Promise<SmartStatus> {
     return this.call<SmartStatus>("smart_status");

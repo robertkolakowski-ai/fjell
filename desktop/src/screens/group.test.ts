@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { groupCards } from "../bridge/groups";
 import { MockBridge } from "../bridge/mock-bridge";
 import type { Card, Group } from "../bridge/types";
-import { clampPan, findGroup, groupItems, groupProgress, initialGroup, keeperForKey, keptMarked, movableCards, movableExcept, movedBytes, nextGroupId, panBy, panKey, reduceGroup, sizeReport, stackAssets, stepZoom } from "./groupState";
+import { clampPan, detailFacts, findGroup, groupItems, groupProgress, initialGroup, keeperForKey, keptMarked, movableCards, movableExcept, movedBytes, nextGroupId, panBy, panKey, reduceGroup, sizeReport, stackAssets, stepZoom } from "./groupState";
 
 const mk = (id: number, over: Partial<Card> = {}): Card => ({
   id, kind: "exact_dup", asset: id, group: 1, keeper: 900, reason: "ExactCopy", detail: { kind: "none" }, confidence: 1, bytes: 10, protectFlags: 0, ...over,
@@ -35,6 +35,30 @@ describe("gruppe: rene funksjoner", () => {
     expect(w.phase).toBe("working");
     expect(reduceGroup(w, { type: "actionFailed", error: { code: "x", detail: "" } }).phase).toBe("ready");
     expect(reduceGroup(w, { type: "committed", batch: 1, moved: 1 })).toMatchObject({ phase: "committed", moved: 1 });
+  });
+});
+
+describe("gruppe: detaljer (Rydd fase C)", () => {
+  it("tomme felter hoppes over", () => {
+    expect(detailFacts(undefined)).toEqual({ name: null, folder: null, takenAt: null, res: null });
+    expect(detailFacts({ asset: 1, name: "", folder: "", takenAt: 0, width: 0, height: 3000, bytes: 1 })).toEqual({ name: null, folder: null, takenAt: null, res: null });
+    expect(detailFacts({ asset: 1, name: "a.jpg", folder: "C:\\Bilder", takenAt: 5, width: 4000, height: 3000, bytes: 1 }))
+      .toEqual({ name: "a.jpg", folder: "C:\\Bilder", takenAt: 5, res: { w: 4000, h: 3000 } });
+  });
+  it("MockBridge gir detaljer for kort og behold-kandidat, hopper over ukjente og avviser for mange", async () => {
+    const b = new MockBridge();
+    await b.startScan(false);
+    const g = (await findGroup(b, 1))!;
+    const ids = [g.keeper!, ...g.cards.map((c) => c.asset), 9_999_999];
+    const d = await b.getAssetDetails(ids);
+    expect(d.map((x) => x.asset)).toEqual(ids.slice(0, -1));
+    for (const x of d) {
+      expect(x.name).toMatch(/\.(jpg|png|heic)$/i);
+      expect(x.folder.length).toBeGreaterThan(0);
+      expect(x.width * x.height).toBeGreaterThan(0);
+      expect(x.takenAt).toBeGreaterThan(0);
+    }
+    await expect(b.getAssetDetails(Array.from({ length: 51 }, (_, i) => i))).rejects.toMatchObject({ code: "bad_request" });
   });
 });
 

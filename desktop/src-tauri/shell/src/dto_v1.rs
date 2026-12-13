@@ -553,6 +553,33 @@ impl SearchQueryDto {
     }
 }
 
+/// Detaljer om ett bilde til gruppevisningen. Navn og mappe er bildets sti og vises bare lokalt.
+#[derive(Serialize, Debug, PartialEq, Eq)]
+#[serde(rename_all = "camelCase")]
+pub struct AssetDetailDto {
+    pub asset: u64,
+    pub name: String,
+    pub folder: String,
+    pub taken_at: i64,
+    pub width: u32,
+    pub height: u32,
+    pub bytes: u64,
+}
+
+impl From<fjell_core::model::AssetDetail> for AssetDetailDto {
+    fn from(d: fjell_core::model::AssetDetail) -> AssetDetailDto {
+        AssetDetailDto {
+            asset: d.id.0,
+            name: d.name,
+            folder: d.folder,
+            taken_at: d.taken_at,
+            width: d.width,
+            height: d.height,
+            bytes: d.bytes,
+        }
+    }
+}
+
 #[derive(Serialize, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct SearchHitDto {

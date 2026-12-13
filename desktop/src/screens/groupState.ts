@@ -2,6 +2,7 @@
 // foreslår bare det som kan flyttes), så den vises først og er aldri med i trash-kall. Beskyttede forslag flyttes aldri.
 import type { CoreBridge } from "../bridge/core-bridge";
 import { groupCards } from "../bridge/groups";
+import type { AssetDetail } from "../bridge/types-search";
 import type { BridgeError, Card, Detail, Group, ReasonCode } from "../bridge/types";
 import { ZOOM_STEPS } from "./seriesState";
 
@@ -82,6 +83,18 @@ export function groupItems(g: Group): GroupItem[] {
 
 /** Kort som «Behold dette» flytter: aldri beskyttede, aldri keeper (keeper er ikke et kort). */
 export const movableCards = (g: Group): Card[] => g.cards.filter((c) => c.protectFlags === 0);
+
+/** Det detaljpanelet viser for ett bilde: tomme felter (dato 0, oppløsning 0 × 0, tomt navn eller mappe) blir null og hoppes over. */
+export interface DetailFacts { name: string | null; folder: string | null; takenAt: number | null; res: { w: number; h: number } | null }
+export function detailFacts(d: AssetDetail | undefined): DetailFacts {
+  if (!d) return { name: null, folder: null, takenAt: null, res: null };
+  return {
+    name: d.name || null,
+    folder: d.folder || null,
+    takenAt: d.takenAt > 0 ? d.takenAt : null,
+    res: d.width > 0 && d.height > 0 ? { w: d.width, h: d.height } : null,
+  };
+}
 
 /** Kort som flyttes når brukeren har merket noen som «behold» (kort-id). Aldri beskyttede, aldri keeper. */
 export const movableExcept = (g: Group, kept: ReadonlySet<number>): Card[] => movableCards(g).filter((c) => !kept.has(c.id));

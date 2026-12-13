@@ -34,9 +34,17 @@ Eiers beslutning 2026-12-13 om å ta de delene som først ble utsatt. Dette erst
 - «Hopp over» går til neste gruppe uten å bestemme noe; etter en ferdig gruppe finnes «Neste gruppe».
 - Rene hjelpefunksjoner (`groupProgress`, `nextGroupId`, `movableExcept`, `keptMarked`, `movedBytes`) ligger i `groupState.ts` og er enhetstestet.
 
+## Fase C: detaljpanel
+
+- Kjernen: ny lesemetode `FjellApi::asset_details(ids)` (maks 50 per kall, ukjente id-er hoppes over) med typen `AssetDetail` (`model::search`) og oppslaget `store::search::asset_details_on`. Samme kolonner og sti-oppdeling som søket, på den skrivebeskyttede tilkoblingen. Beskrevet i `docs/mvp/ARKITEKTUR.md`; ingen nye modulkanter.
+- Skallet: appkommandoen `get_asset_details` (ingen ny Tauri-tillatelse). Frontend: `CoreBridge.getAssetDetails`, `MockBridge` og `TauriBridge`.
+- Gruppevisningen viser filnavn, mappe («Mappe: …»), dato («Tatt …») og oppløsning («4 000 × 3 000 piksler») per bilde i detaljpanelet, før størrelse og begrunnelse. Felt som mangler (dato 0, oppløsning 0 × 0, tomt navn) hoppes over; får vi ikke svar, vises panelet som før.
+- Personvern: navn og mappe er bildets sti. De hentes lokalt fra indeksen, vises bare i appen og forlater aldri maskinen. Ingen nye nettverkskall, ingenting i logg eller diagnose, `nonet`-testene er uendret.
+- Skarphet vises ikke: kjernen har ingen skarphetsverdi brukeren kan forstå (se `docs/mvp/ARKITEKTUR.md` om uskarphet), og et tall uten forklaring ville vært verre enn ingenting.
+- Ikke speilet i `fjell-ffi` (`NOT_MIRRORED_API`) før mobilskjermen bygges.
+
 ## Ikke i denne fasen
 
-- Detaljpanel med filnavn, mappe, dato og oppløsning: kjernen leverer ikke disse feltene til kortene (V2 del 11), så det krever en egen kjernefase.
 - Tall i prototypen (934 MB, 305 bilder) var illustrative.
 
 ## Verifisering

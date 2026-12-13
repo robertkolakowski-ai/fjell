@@ -12,13 +12,13 @@
 
 use crate::dto::ErrorDto;
 use crate::dto_v1::{
-    person_id, spec_from, ConditionDto, DashboardDto, PersonDto, ProtectionDto, RuleDraftDto,
-    RuleDto, RulePreviewDto, ScopeDto, SearchPageDto, SearchQueryDto, SeriesCompareDto,
-    SuggestionSettingsDto, ThresholdsDto,
+    person_id, spec_from, AssetDetailDto, ConditionDto, DashboardDto, PersonDto, ProtectionDto,
+    RuleDraftDto, RuleDto, RulePreviewDto, ScopeDto, SearchPageDto, SearchQueryDto,
+    SeriesCompareDto, SuggestionSettingsDto, ThresholdsDto,
 };
 use crate::Shell;
 use fjell_core::api::FjellApi;
-use fjell_core::model::{RuleId, SeriesId};
+use fjell_core::model::{AssetId, RuleId, SeriesId, ASSET_DETAILS_MAX};
 use std::sync::Arc;
 
 fn scope(s: &ScopeDto) -> Result<fjell_core::model::ProtectScope, ErrorDto> {
@@ -168,6 +168,21 @@ impl Shell {
 
     pub fn thresholds(&self) -> Result<ThresholdsDto, ErrorDto> {
         Ok(ThresholdsDto::from(&self.api()?.thresholds()))
+    }
+
+    /// Filnavn, mappe, dato, oppløsning og størrelse for bildene i en gruppe (detaljpanelet). Bare lesing; navn og
+    /// mappe vises bare lokalt. Maks `ASSET_DETAILS_MAX` bilder per kall, ukjente hoppes over.
+    pub fn asset_details(&self, assets: &[u64]) -> Result<Vec<AssetDetailDto>, ErrorDto> {
+        if assets.len() > ASSET_DETAILS_MAX {
+            return Err(ErrorDto::bad_request("too many assets"));
+        }
+        let ids = assets.iter().map(|a| AssetId(*a)).collect();
+        Ok(self
+            .api()?
+            .asset_details(ids)?
+            .into_iter()
+            .map(AssetDetailDto::from)
+            .collect())
     }
 
     /// Lokalt søk på metadata i indeksen. Bare lesing; ingenting forlater maskinen.

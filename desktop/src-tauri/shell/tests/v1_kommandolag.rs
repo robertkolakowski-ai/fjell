@@ -455,7 +455,7 @@ const ALLOWED_PLUGINS: [&str; 3] = [
     "tauri-plugin-updater",
 ];
 
-const V1_COMMANDS: [&str; 34] = [
+const V1_COMMANDS: [&str; 35] = [
     "protect",
     "list_protections",
     "list_rules",
@@ -478,6 +478,7 @@ const V1_COMMANDS: [&str; 34] = [
     "set_suggestion_settings",
     "get_thresholds",
     "search_photos",
+    "get_asset_details",
     "smart_status",
     "smart_set_key",
     "smart_clear_key",
@@ -824,6 +825,9 @@ fn each_v1_command_answers_within_100_ms_on_a_small_library() {
             ..Default::default()
         })
         .unwrap();
+    });
+    tid("get_asset_details", &|| {
+        s.asset_details(&[card.asset]).unwrap();
     });
     tid("preview_rule", &|| {
         s.preview_rule(&[ConditionDto::IsScreenshot]).unwrap();

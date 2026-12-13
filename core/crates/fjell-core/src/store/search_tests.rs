@@ -3,7 +3,8 @@
 use super::search::search_on;
 use super::*;
 use crate::model::{
-    AssetMeta, Kind, ProtectFlags, SearchKind, SearchPage, SearchSpec, SourceId, SEARCH_MAX_LIMIT,
+    AssetId, AssetMeta, Kind, ProtectFlags, SearchKind, SearchPage, SearchSpec, SourceId,
+    SEARCH_MAX_LIMIT,
 };
 use std::time::Instant;
 
@@ -73,6 +74,38 @@ fn text_matches_name_and_folder_case_insensitively_newest_first() {
     assert!(s.search(&spec("finnesikke")).unwrap().hits.is_empty());
     let h = &s.search(&spec("hellas")).unwrap().hits[0];
     assert_eq!(h.folder, "C:\\Bilder\\Ferie Hellas");
+}
+
+#[test]
+fn asset_details_gives_name_folder_date_and_size_in_given_order() {
+    let s = store();
+    let all = s.search(&spec("")).unwrap().hits;
+    let ids: Vec<_> = all.iter().map(|h| h.id).collect();
+    // Omvendt rekkefølge og en ukjent id: svar følger forespørselen, ukjente hoppes over.
+    let want = vec![ids[3], AssetId(9_999_999), ids[0]];
+    let d = s.asset_details(&want).unwrap();
+    assert_eq!(d.len(), 2);
+    assert_eq!(
+        (d[0].name.as_str(), d[0].folder.as_str()),
+        ("Ørret.jpg", "C:\\Bilder\\Jul")
+    );
+    assert_eq!(d[0].taken_at, 1_703_376_000);
+    assert_eq!(
+        (d[1].name.as_str(), d[1].width, d[1].height, d[1].bytes),
+        ("IMG_001.jpg", 4000, 3000, 1000)
+    );
+    assert!(s.asset_details(&[]).unwrap().is_empty());
+}
+
+#[test]
+fn asset_details_reads_at_most_the_cap() {
+    let s = store();
+    let id = s.search(&spec("")).unwrap().hits[0].id;
+    let many = vec![id; crate::model::ASSET_DETAILS_MAX + 25];
+    assert_eq!(
+        s.asset_details(&many).unwrap().len(),
+        crate::model::ASSET_DETAILS_MAX
+    );
 }
 
 #[test]

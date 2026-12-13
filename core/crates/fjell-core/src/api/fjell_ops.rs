@@ -450,6 +450,17 @@ impl FjellApi for Fjell {
         }
     }
 
+    fn asset_details(
+        &self,
+        ids: Vec<crate::model::AssetId>,
+    ) -> Result<Vec<crate::model::AssetDetail>, ApiError> {
+        let reader = self.actions().store().reader().map_err(internal)?;
+        match reader {
+            Some(conn) => crate::store::asset_details_on(&conn, &ids).map_err(internal),
+            None => self.actions().store().asset_details(&ids).map_err(internal),
+        }
+    }
+
     fn smart_pending(&self, limit: u32) -> Result<Vec<crate::model::AssetId>, ApiError> {
         self.actions()
             .store()

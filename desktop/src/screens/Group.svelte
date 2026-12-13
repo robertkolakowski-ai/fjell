@@ -2,12 +2,14 @@
      scene (--c-stage) med bildene side om side i midten, detaljpanel til høyre; under 900 px stables de. Felles zoom og panorering (knapper,
      + − 0 og piler når bildeområdet har fokus, dra, Ctrl + hjul). «Beste» har moseskilt i hjørnet og 2 px ring, aldri farget bakgrunn.
      «Behold dette, flytt N» (primær), «Behold alle», «Gjør dette til beste» (ett trykk eller tast 1–9). Beskyttede bilder flyttes aldri.
-     Detaljpanelet viser bare det kjernen leverer (filstørrelse, begrunnelse, beskyttelse); oppløsning, skarphet og dato finnes ikke i data ennå.
+     Detaljpanelet viser filnavn, mappe, dato, oppløsning og størrelse (Rydd fase C, `getAssetDetails`, bare lesing og bare lokalt), pluss begrunnelse
+     og beskyttelse. Skarphet vises ikke: kjernen leverer ikke et tall brukeren kan forstå. Mangler detaljene, vises resten som før.
      Tilstand i groupState.ts. -->
 <script lang="ts">
   import { onMount, onDestroy, untrack } from "svelte";
   import type { CoreBridge } from "../bridge/core-bridge";
   import type { BridgeError, Group as Grp } from "../bridge/types";
+  import type { AssetDetail } from "../bridge/types-search";
   import { useBridge } from "../context";
   import Thumb from "../lib/components/Thumb.svelte";
   import { Badge, BottomBar, Banner, Button, CloudWarning, Icon, LiveRegion, PageHeader } from "../lib";
@@ -19,7 +21,7 @@
   import { cardReason } from "./reason";
   import { zoomKey } from "./seriesState";
   import {
-    clampPan, findGroup, groupItems, groupProgress, initialGroup, keeperForKey, keptMarked, listGroups, movableExcept, movedBytes, nextGroupId, panBy, panKey,
+    clampPan, detailFacts, findGroup, groupItems, groupProgress, initialGroup, keeperForKey, keptMarked, listGroups, movableExcept, movedBytes, nextGroupId, panBy, panKey,
     reduceGroup, sizeReport, stackAssets, stepZoom,
     type GroupEvent, type GroupItem, type GroupState,
   } from "./groupState";
@@ -122,6 +124,20 @@
   }
   /** Alle grupper til listen ved siden av (leser samme kort som findGroup; vises først når den er lastet). */
   let all: Grp[] = $state([]);
+  /** Filnavn, mappe, dato og oppløsning per bilde. Et tillegg: feil eller manglende svar skjuler bare disse linjene. */
+  let details: ReadonlyMap<number, AssetDetail> = $state(new Map());
+  async function loadDetails(assets: number[]): Promise<void> {
+    try {
+      const d = await b.getAssetDetails(assets);
+      if (!gone) details = new Map(d.map((x) => [x.asset, x]));
+    } catch { /* detaljene er et tillegg */ }
+  }
+  $effect(() => {
+    const g = view.group;
+    if (!g) return;
+    const assets = groupItems(g).map((i) => i.asset);
+    untrack(() => { details = new Map(); void loadDetails(assets); });
+  });
   const progress = $derived(groupProgress(all, id));
   const nextId = $derived(nextGroupId(all, id));
   function skip(): void {
@@ -315,6 +331,7 @@
             {#each items as it (it.asset)}
               {@const note = sizes.notes.get(it.asset)}
               {@const card = cardOf(it)}
+              {@const facts = detailFacts(details.get(it.asset))}
               <tr class:isbest={it.best}>
                 <th scope="row">
                   <span class="chip" aria-hidden="true">{it.n}</span>
@@ -322,6 +339,10 @@
                   {#if it.best}<span class="tag"><Icon name="best" />{$tx("group.best")}</span>{/if}
                 </th>
                 <td>
+                  {#if facts.name}<span class="fname">{facts.name}</span>{/if}
+                  {#if facts.folder}<span class="folder">{$tx("group.detail.folder", { folder: facts.folder })}</span>{/if}
+                  {#if facts.takenAt !== null}<span class="meta">{$tx("group.detail.taken", { date: fmt.date(facts.takenAt * 1000) })}</span>{/if}
+                  {#if facts.res}<span class="meta">{$tx("group.detail.res", { w: fmt.number(facts.res.w), h: fmt.number(facts.res.h) })}</span>{/if}
                   {#if it.bytes !== null}<span class="val">{fmt.bytes(it.bytes)}</span>{:else}<span class="muted">{$tx("scene.group.size.unknown")}</span>{/if}
                   {#if note?.kind === "smaller"}
                     <span class="dev"><Icon name="info" />{$tx("scene.group.dev.smaller", { size: fmt.bytes(note.delta) })}</span>
@@ -441,6 +462,9 @@
   .chip { display: inline-grid; place-items: center; min-inline-size: 1.5rem; block-size: 1.5rem; padding-inline: var(--space-1); border: var(--border-width) solid var(--c-border-strong); border-radius: var(--radius-pill); font-weight: var(--fw-semibold); }
   .tag { display: inline-flex; align-items: center; gap: var(--space-1); margin-inline-start: var(--space-1); color: var(--c-ok); font-weight: var(--fw-semibold); }
   .tag :global(.icon), .dev :global(.icon), .same :global(.icon) { inline-size: 1rem; block-size: 1rem; flex: none; }
+  .fname { display: block; font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+  .folder { display: block; color: var(--c-text-muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+  .meta { display: block; font-variant-numeric: var(--num); }
   .val { display: block; font-weight: var(--fw-medium); }
   .why { display: block; color: var(--c-text-muted); }
   .why:empty { display: none; }
