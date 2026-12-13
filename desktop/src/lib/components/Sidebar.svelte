@@ -30,7 +30,7 @@
     background: var(--c-nav-bg); border-block-end: var(--border-width) solid var(--c-border-subtle);
   }
   /* Ordmerke (V2 2.8): symbol 24 px i aksent + «Fjell» i Inter 600, sporing -0.02em, 17 px. Ingen boks rundt. */
-  .brand { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 1.0625rem; font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); line-height: 1; }
+  .brand { font-family: var(--font-display); display: inline-flex; align-items: center; gap: var(--space-2); font-size: 1.0625rem; font-weight: 700; letter-spacing: var(--ls-tight); line-height: 1; }
   .logo { display: inline-flex; color: var(--c-accent); }
   nav { flex: 1 1 auto; min-inline-size: 0; }
   ul { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }

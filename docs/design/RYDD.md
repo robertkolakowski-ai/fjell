@@ -15,9 +15,18 @@ Status: fase 1 av designforslaget «Rydd» (se artefakten «Rydd – nytt design
 - Innstillinger er delt i fem seksjoner med overskrift: Generelt, Forslag, Personer og regler, Data og personvern, Oppdateringer. En hoppmeny øverst (knapper, ikke ankerlenker, fordi hash-ruteren ellers ville tolket dem som rutebytte) flytter fokus og rulling til seksjonen; rulling er av ved redusert bevegelse.
 - Nye kort i «Personer og regler» med forklaring, teller og lenke. Tellerne hentes fra `getDashboard` når Innstillinger åpnes og vises bare når de er over 0. Menyen henter dem ikke lenger.
 
+## Fase A: palett, skrift og merke (2026-12-13)
+
+Eiers beslutning 2026-12-13 om å ta de delene som først ble utsatt. Dette erstatter «behold V2-tokens» fra første fase for lys tema.
+
+- **Lys palett** (bare verdiene i `tokens.css` er endret; ingen komponent har egne farger): Papir `#f6f5f1` som bakgrunn, Flate `#ffffff` for kort og felt, Fjord `#0e5a60` som aksent (hover `#0a4549`, tone `#e2efee`), Leire `#a8431f` for fare og «flyttes», Blekk `#16211f` som tekst. Kantlinjer og sidemeny er varme grå (`#e0ddd3`, `#cfcbbf`, `#edebe4`). Alle 273 fargepar består fortsatt `npm run contrast` (lys, mørk, høykontrast).
+- **Mørkt tema er uendret.** Designet viser bare lys tema; et varmt mørkt tema er en egen vurdering.
+- **Skrift:** Schibsted Grotesk Variable (OFL-1.1, latin og latin-ext, lokale woff2-filer) til overskrifter, ordmerke og store tall via `--font-display`. Inter beholdes til brødtekst og kontroller. Ingen CDN.
+- **Merke:** to fjelltopper, den bakerste halvt gjennomsiktig. Gjelder symbolet i sidemenyen (`Logo.svelte`), nettleserikonet (`fjell.svg`) og appikonene i `desktop/src-tauri/icons` (PNG, ICO, ICNS, generert fra `docs/design/merke/app-icon.svg`). ICO-filen er laget med Pillow fra ett 256 px-motiv; den håndtegnede `app-icon-small.svg` for 16–32 px er ikke brukt i ICO ennå.
+- Navnet «Fjell» står uendret i installasjonsprogram og produktnavn; ikonet i installasjonsprogrammet følger `icons/`.
+
 ## Ikke i denne fasen
 
-- Varm papir-palett, Schibsted Grotesk og nytt merke (to fjelltopper). V2-merket beholdes.
 - Kategorifaner i Gjennomgang og «én gruppe om gangen» med Beholdes/Flyttes-merker utover det V2 har.
 - Detaljpanel med filnavn, mappe, dato og oppløsning: kjernen leverer ikke disse feltene til kortene (V2 del 11), så det krever en egen kjernefase.
 - Tall i prototypen (934 MB, 305 bilder) var illustrative.

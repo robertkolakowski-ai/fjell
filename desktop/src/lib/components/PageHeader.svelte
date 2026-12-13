@@ -34,7 +34,7 @@
   .back { display: inline-block; margin-block-end: var(--space-1); color: var(--c-text-muted); font-size: var(--fs-sm); }
   .row { display: flex; flex-wrap: wrap; align-items: center; min-block-size: var(--header-h); justify-content: space-between; gap: var(--space-2) var(--space-4); }
   .txt { flex: 1 1 16rem; min-inline-size: 0; }
-  h1 { margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-semibold); line-height: var(--lh-heading); letter-spacing: var(--ls-snug); }
+  h1 { font-family: var(--font-display); margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-semibold); line-height: var(--lh-heading); letter-spacing: var(--ls-snug); }
   h1:focus { outline: none; }
   .sub { font-weight: var(--fw-regular); color: var(--c-text-muted); }
   .desc { margin: var(--space-1) 0 0; color: var(--c-text-muted); font-size: var(--fs-sm); max-inline-size: 62ch; }
