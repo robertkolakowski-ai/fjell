@@ -319,7 +319,7 @@
   .cat :global(.mosaic), .nostack { margin-block-end: var(--space-3); min-block-size: 3.75rem; }
   .nostack { display: block; border-radius: var(--radius-sm); background: var(--c-well); }
   .name { font-weight: var(--fw-medium); }
-  .amount { font-size: var(--fs-2xl); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); font-variant-numeric: var(--num); line-height: var(--lh-tight); }
+  .amount { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); font-variant-numeric: var(--num); line-height: var(--lh-tight); }
   .count { font-size: var(--fs-sm); }
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-end: var(--space-3); }
   .eyebrow { font-size: var(--fs-2xs); font-weight: var(--fw-semibold); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-text-muted); }

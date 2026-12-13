@@ -39,6 +39,8 @@ ASSET_ALLOWED = {"OFL-1.1"}
 BUNDLED_ASSETS = [
     {"name": "Inter Variable (latin, latin-ext)", "version": "5.2.8", "license": "OFL-1.1", "source": "https://github.com/rsms/inter",
      "dir": "desktop/src/assets/fonts", "files": ["OFL.txt"]},
+    {"name": "Schibsted Grotesk Variable (latin, latin-ext)", "version": "5.3.1", "license": "OFL-1.1", "source": "https://github.com/schibsted/schibsted-grotesk",
+     "dir": "desktop/src/assets/fonts", "files": ["OFL-schibsted-grotesk.txt"]},
 ]
 
 
@@ -237,7 +239,7 @@ def render(cargo: list[dict], npm: list[dict], assets: list[dict] | None = None)
     a(f"- **Rust:** normale (innlenkede) avhengigheter av `{ROOT_CRATE}` for `{TARGET_TRIPLE}`; byggeverktøy og testbiblioteker er ikke med. Egne crates (`fjell-*`) er ikke listet.")
     a("- **npm:** kjøretidsavhengigheter som bundles i frontend (`@tauri-apps/api`, `svelte` og deres avhengigheter). Utviklingsverktøy (vite, vitest, playwright, axe-core, typescript) leveres ikke.")
     a("- **Ikke med:** systemkomponenter fra Windows (WebView2, Segoe UI). Appen bundler ingen bilder fra tredjepart og ingen modeller. Appikonet og merket er egne.")
-    a("- **Bundlede ressurser:** skriften Inter Variable (SIL Open Font License 1.1) ligger som woff2-filer i `desktop/src/assets/fonts` og lastes lokalt (ingen CDN).")
+    a("- **Bundlede ressurser:** skriftene Inter Variable og Schibsted Grotesk Variable (SIL Open Font License 1.1) ligger som woff2-filer i `desktop/src/assets/fonts` og lastes lokalt (ingen CDN).")
     a("")
     a(f"Antall komponenter: **{len(comps)}** (Rust {len(cargo)}, npm {len(npm)}" + (f", ressurser {len(assets)}" if assets else "") + ").")
     a("")

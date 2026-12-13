@@ -212,7 +212,7 @@
   .promises li { display: flex; align-items: center; gap: var(--space-3); font-weight: var(--fw-medium); }
   .promises :global(svg) { flex: none; color: var(--c-accent); }
   @media (forced-colors: active) { .fill { background: Highlight; } .bar { border: 1px solid CanvasText; } .promises :global(svg) { color: CanvasText; } }
-  h1 { margin-block: 0 var(--space-3); font-size: var(--fs-xl); line-height: var(--lh-tight); letter-spacing: -0.01em; }
+  h1 { font-family: var(--font-display); margin-block: 0 var(--space-3); font-size: var(--fs-xl); line-height: var(--lh-tight); letter-spacing: -0.01em; }
   h1:focus { outline: none; }
   h2 { margin: 0 0 var(--space-2); font-size: var(--fs-lg); }
   p { margin-block: 0 var(--space-4); }

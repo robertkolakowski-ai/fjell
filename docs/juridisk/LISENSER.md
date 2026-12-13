@@ -16,7 +16,7 @@
 
 - **Rust:** `deny.toml` (rot) gjelder kjernen; `desktop/src-tauri/deny.toml` gjelder skallet og tillater i tillegg `CDLA-Permissive-2.0` (Mozillas CA-data via `webpki-root-certs`, bare i oppdateringsstien) og tillater `tokio` (Tauri). Fortegnelsen genereres for Windows-målet (`x86_64-pc-windows-msvc`) fra `fjell-desktop`, bare normale avhengigheter. Verktøyet sjekker mot **rot-`deny.toml`**; `CDLA-Permissive-2.0` er ikke i den, og er heller ikke i fortegnelsen akkurat nå (ingen komponent bruker den i Windows-treet, bekreftet av `--policy`). Kommer en slik komponent, vil verktøyet feile og eier må avgjøre om rot-lista eller skall-lista skal utvides.
 - **npm:** kjøretidsavhengigheter (`@tauri-apps/api`, plugin-dialog/-process/-updater, `svelte` med transitive avhengigheter) fra `desktop/package-lock.json`; utviklingsverktøy leveres ikke og er ikke med. Samme tillatt-liste som cargo.
-- **Bundlede ressurser:** skriften Inter Variable 5.2.8 (OFL-1.1) med `desktop/src/assets/fonts/OFL.txt` er med i fortegnelsen. Ikoner i appen er egne inline-SVG (`Icon.svelte`, `fjell.svg`) og appikonene i `desktop/src-tauri/icons` er egne; ingen tredjepartsikoner bundles. Ingen modeller er bundlet.
+- **Bundlede ressurser:** skriftene Inter Variable 5.2.8 og Schibsted Grotesk Variable 5.3.1 (begge OFL-1.1) med `desktop/src/assets/fonts/OFL.txt` og `OFL-schibsted-grotesk.txt` er med i fortegnelsen. Ikoner i appen er egne inline-SVG (`Icon.svelte`, `fjell.svg`) og appikonene i `desktop/src-tauri/icons` er egne; ingen tredjepartsikoner bundles. Ingen modeller er bundlet.
 - **Modeller:** ingen valgt, ingen i installasjonsprogrammet (`docs/v1/MODELLER.md`).
 
 ## Sjekkliste for ny avhengighet (cargo eller npm)

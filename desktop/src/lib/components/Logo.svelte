@@ -1,20 +1,14 @@
-<!-- Merkesymbol (V2 2.8): to nesten like bilder (det bakerste forskjøvet opp til høyre) der det fremste har en diagonal ryggkant
-     som deler flaten i lys og skygge. Leses både som «duplikat» og «fjell». 24 px rutenett, 2 px hjørner, ryggkant 30°.
-     Tegnes i currentColor (aksent i sidemenyen). Dekorativ: navnet står i ordmerket ved siden av. Kilde: docs/design/merke/. -->
+<!-- Merkesymbol (Rydd, docs/design/RYDD.md): to fjelltopper, den bakerste forskjøvet opp til høyre og halvt gjennomsiktig.
+     Leses som «fjell» og som to bilder bak hverandre. Tegnes i currentColor (aksent i sidemenyen). Dekorativ: navnet står i
+     ordmerket ved siden av. Kilde: docs/design/merke/. -->
 <script lang="ts">
   interface Props { size?: number }
   let { size = 24 }: Props = $props();
-  const uid = $props.id();
 </script>
 
-<svg class="logo" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
-  <defs><clipPath id="{uid}-c"><rect x="3" y="9" width="12" height="12" rx="2" /></clipPath></defs>
-  <rect x="9" y="3" width="12" height="12" rx="2" />
-  <g clip-path="url(#{uid}-c)" stroke="none">
-    <rect x="3" y="9" width="12" height="12" fill="currentColor" fill-opacity="0.28" />
-    <path d="M3 17 15 10.07V21H3z" fill="currentColor" />
-  </g>
-  <rect x="3" y="9" width="12" height="12" rx="2" />
+<svg class="logo" width={size} height={size} viewBox="4 4.5 32 32" aria-hidden="true" focusable="false" fill="currentColor" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round">
+  <path d="M14 29 24 12l10 17z" fill-opacity="0.5" stroke-opacity="0.5" />
+  <path d="M6 29 16 14l10 15z" />
 </svg>
 
 <style>

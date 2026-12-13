@@ -291,7 +291,7 @@
 
   .end { margin: auto; text-align: center; }
   .end:focus { outline: none; }
-  .end h2 { margin-block: 0 var(--space-2); font-size: var(--fs-xl); }
+  .end h2 { font-family: var(--font-display); margin-block: 0 var(--space-2); font-size: var(--fs-xl); }
   .end p { margin: 0; color: var(--c-stage-muted); }
   .endact { display: flex; justify-content: center; margin-block-start: var(--space-4); }
 

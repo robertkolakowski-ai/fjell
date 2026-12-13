@@ -98,7 +98,7 @@
     c.width = thumb.width; c.height = thumb.height;
     const ctx = c.getContext("2d");
     if (!ctx) return;
-    const accent = getComputedStyle(c).getPropertyValue("--c-accent").trim() || "#0e5f6e";
+    const accent = getComputedStyle(c).getPropertyValue("--c-accent").trim() || "#0e5a60";
     ctx.clearRect(0, 0, c.width, c.height);
     const cw = c.width / cols, ch = c.height / rows;
     ctx.fillStyle = accent; ctx.strokeStyle = accent; ctx.lineWidth = 2;
