@@ -328,7 +328,7 @@
   .ctl { display: flex; flex-wrap: wrap; gap: var(--space-2); }
   .dash { margin-block-start: var(--space-4); }
   .hero { padding-block: var(--space-4) var(--space-5); }
-  .display { margin: 0; font-size: var(--fs-display); font-weight: var(--fw-display); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); font-variant-numeric: var(--num); }
+  .display { font-family: var(--font-display); margin: 0; font-size: var(--fs-display); font-weight: var(--fw-display); letter-spacing: var(--ls-tight); line-height: var(--lh-tight); font-variant-numeric: var(--num); }
   .sub { margin: var(--space-1) 0 0; font-size: var(--fs-lg); color: var(--c-text-muted); }
   .acts { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin-block-start: var(--space-4); }
   .space { margin-block-end: var(--space-5); }
@@ -347,7 +347,7 @@
   .cat { display: grid; gap: var(--space-1); color: var(--c-text); text-decoration: none; border-radius: var(--radius-sm); }
   a.cat:hover .name { text-decoration: underline; }
   .name { margin-block-start: var(--space-2); font-weight: var(--fw-medium); }
-  .size { font-size: var(--fs-2xl); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); font-variant-numeric: var(--num); line-height: var(--lh-tight); }
+  .size { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); font-variant-numeric: var(--num); line-height: var(--lh-tight); }
   .count { font-size: var(--fs-sm); }
   .none { display: grid; place-items: center; aspect-ratio: 16 / 10; border-radius: var(--radius-xs); background: var(--c-well); color: var(--c-text-muted); }
   .none svg { inline-size: 2rem; block-size: 2rem; }
