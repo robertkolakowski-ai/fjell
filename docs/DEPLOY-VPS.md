@@ -132,12 +132,13 @@ egen maskin først, GitHub bare der det må). Uten variabelen kjører alt på `u
 | `nightly` → `e2e` (uten ytelsesmålingene) | VPS |
 | `desktop` → `perf` (Playwright-ytelse p95) | `ubuntu-latest` (én maskin) |
 | `nightly` → `bench` | `ubuntu-latest` (+ `windows-latest` ved manuell kjøring) |
-| `desktop` → `desktop`, `nightly` → `desktop-windows`, `e2e-windows`, `update-e2e`, `beta` | `windows-latest`, **bare på forespørsel** (Actions → Run workflow) |
+| `desktop` → `desktop`, `nightly` → `desktop-windows`, `e2e-windows`, `update-e2e` | `windows-latest`, **bare på forespørsel** (Actions → Run workflow) |
+| `beta` | `windows-latest`, **automatisk** ved sammenslåing til `main` som rører appen (og manuelt) |
 | `release` | `windows-latest`, ved versjonstagg |
 
 - **Ytelsen måles ikke på VPS-en.** Maskinen deler last med andre tjenester, så p95-tall derfra sier ingenting. Testene med «p95» i
   tittelen hoppes over der (`--grep-invert p95`) og kjøres i `perf` på én `ubuntu-latest`-maskin. `just bench` blir også hos GitHub.
-- **Windows bare på forespørsel** (eiers beslutning 2026-12-12): ingen Windows-jobb kjører automatisk på PR, push eller om natten. Kjør `desktop`, `e2e-windows` eller `update-e2e` manuelt før en utgivelse eller når Windows-kode endres.
+- **Windows bare på forespørsel** (eiers beslutning 2026-12-12), med ett unntak (2026-12-13): `beta` bygger automatisk ved sammenslåing til `main`, slik at «Installer på PC» gir siste versjon. Ingen annen Windows-jobb kjører automatisk på PR, push eller om natten. Kjør `desktop`, `e2e-windows` eller `update-e2e` manuelt før en utgivelse eller når Windows-kode endres.
 - **cargo-deny kjører som binær**, ikke som `cargo-deny-action`: actionen trenger Docker, og runneren har det ikke.
 - **Én runner, én jobb om gangen.** Playwright bruker fast port 1420, så to Fjell-runnere på samme maskin ville kollidert.
 - **Disk:** Rust-bygg i `/home/gh-runner/actions-runner-fjell/_work` tar noen GB. Rydd med `sudo rm -rf …/_work/fjell/fjell/*/target`
