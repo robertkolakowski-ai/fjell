@@ -29,6 +29,21 @@ export interface SearchHit {
   kinds: SearchKindCode[];
 }
 
+/** Detaljer om ett bilde til gruppevisningen (Rydd fase C). Speiler fjell-shell::dto_v1 (`AssetDetailDto`). Navn og mappe vises bare lokalt. */
+export interface AssetDetail {
+  asset: number;
+  name: string;
+  folder: string;
+  /** Unix-sekunder: tatt-tidspunkt, ellers filens dato. */
+  takenAt: number;
+  width: number;
+  height: number;
+  bytes: number;
+}
+
+/** Største antall bilder `getAssetDetails` svarer for i ett kall. */
+export const ASSET_DETAILS_MAX = 50;
+
 export interface SearchPage {
   /** Antall treff, opptil `SEARCH_TOTAL_CAP`. */
   total: number;

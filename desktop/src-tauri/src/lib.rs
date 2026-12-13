@@ -9,7 +9,7 @@
 //! V1 (ingen skjermer bruker dem ennå): `protect`, `list_protections`, `list_rules`, `save_rule`, `preview_rule`,
 //! `toggle_rule`, `delete_rule`, `restore_rule`, `list_people`, `name_person`, `merge_people`, `unmerge_person`,
 //! `protect_person`, `get_face_index`, `set_face_index`, `wipe_face_index`, `get_dashboard`, `compare_series`,
-//! `get_suggestion_settings`, `set_suggestion_settings`, `get_thresholds`, `search_photos`. Skyanalyse (valgfri, av): `smart_status`, `smart_set_key`, `smart_clear_key`, `smart_set_enabled`, `smart_start`, `smart_cancel`, `smart_delete_descriptions`. Robusthet (kontraktfasen): `backup_create`,
+//! `get_suggestion_settings`, `set_suggestion_settings`, `get_thresholds`, `search_photos`, `get_asset_details`. Skyanalyse (valgfri, av): `smart_status`, `smart_set_key`, `smart_clear_key`, `smart_set_enabled`, `smart_start`, `smart_cancel`, `smart_delete_descriptions`. Robusthet (kontraktfasen): `backup_create`,
 //! `backup_list`, `backup_restore`, `backup_restore_undo`, `integrity_check`, `indexing_status`, `indexing_pause`,
 //! `indexing_resume`, `indexing_cancel`, `get_indexing_settings`, `set_indexing_settings`, `diag_preview`, `diag_export`. Plugins: `dialog` (mappevalg),
 //! `updater` (bare skrivebord) og `process` (omstart etter oppdatering); sjekk/installasjon kalles fra frontend. Ingen logikk her; ingen sletting utenom
@@ -29,8 +29,8 @@ use fjell_shell::dto_robust::{
     BackupDto, DiagDto, IndexingSettingsDto, IndexingStatusDto, RestoreReportDto,
 };
 use fjell_shell::dto_v1::{
-    AlbumDto, ConditionDto, DashboardDto, PersonDto, ProtectionDto, RuleDraftDto, RuleDto,
-    RulePreviewDto, ScopeDto, SearchPageDto, SearchQueryDto, SeriesCompareDto,
+    AlbumDto, AssetDetailDto, ConditionDto, DashboardDto, PersonDto, ProtectionDto, RuleDraftDto,
+    RuleDto, RulePreviewDto, ScopeDto, SearchPageDto, SearchQueryDto, SeriesCompareDto,
     SuggestionSettingsDto, ThresholdsDto,
 };
 use fjell_shell::smart::SmartStatusDto;
@@ -365,6 +365,15 @@ async fn search_photos(shell: State<'_, Arc<Shell>>, query: SearchQueryDto) -> R
     shell.search(&query)
 }
 
+/// Detaljer (navn, mappe, dato, oppløsning, størrelse) for bildene i en gruppe. Bare lesing; vises bare lokalt.
+#[tauri::command]
+async fn get_asset_details(
+    shell: State<'_, Arc<Shell>>,
+    assets: Vec<u64>,
+) -> Res<Vec<AssetDetailDto>> {
+    shell.asset_details(&assets)
+}
+
 // ---- Valgfri skyanalyse til søk med vanlig språk (docs/v1/SMARTSOK.md). AV som standard; nettkallet ligger i `fjell-smartnet`,
 // aldri i frontend. Nøkkelen kommer inn én gang (`smart_set_key`) og sendes aldri tilbake. ----
 
@@ -576,6 +585,7 @@ pub fn run() {
             set_suggestion_settings,
             get_thresholds,
             search_photos,
+            get_asset_details,
             smart_status,
             smart_set_key,
             smart_clear_key,

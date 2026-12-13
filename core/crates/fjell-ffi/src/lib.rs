@@ -369,6 +369,7 @@ const DESKTOP_ONLY: &str =
     "robusthet (ROBUSTHET-KONTRAKT.md): bare desktop i MVP, speiles etter MVP ved behov";
 pub const NOT_MIRRORED_API: &[(&str, &str)] = &[
     ("search", "Søk på metadata (docs/v1/SOK.md) kommer til mobil etter MVP; speiles når mobilskjermen bygges."),
+    ("asset_details", "Detaljpanelet i gruppevisningen (docs/design/RYDD.md) er skrivebord; speiles når mobilskjermen bygges."),
     ("smart_pending", "Beskrivelser til søk med vanlig språk (docs/v1/SMARTSOK.md) er skrivebord; skallet eier nettkontakten."),
     ("smart_put", "Som smart_pending."),
     ("smart_clear", "Som smart_pending."),

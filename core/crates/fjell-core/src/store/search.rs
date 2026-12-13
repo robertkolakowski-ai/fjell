@@ -7,7 +7,8 @@
 
 use super::{Store, StoreError};
 use crate::model::{
-    AssetId, SearchHit, SearchKind, SearchPage, SearchSpec, SEARCH_MAX_LIMIT, SEARCH_TOTAL_CAP,
+    AssetDetail, AssetId, SearchHit, SearchKind, SearchPage, SearchSpec, ASSET_DETAILS_MAX,
+    SEARCH_MAX_LIMIT, SEARCH_TOTAL_CAP,
 };
 use rusqlite::{params_from_iter, types::Value, Connection};
 use std::cmp::Reverse;
@@ -347,7 +348,52 @@ pub fn search_on(conn: &Connection, spec: &SearchSpec) -> Result<SearchPage, Sto
     })
 }
 
+/// Detaljer for gitte bilder (Rydd fase C), i den rekkefølgen idene står. Ukjente id-er hoppes over; maks
+/// `ASSET_DETAILS_MAX` id-er leses. Bare lesing.
+pub fn asset_details_on(
+    conn: &Connection,
+    ids: &[AssetId],
+) -> Result<Vec<AssetDetail>, StoreError> {
+    let mut st = conn.prepare_cached(
+        "SELECT a.source_id, a.created_at, a.width, a.height, a.bytes FROM asset a WHERE a.id = ?1",
+    )?;
+    let mut out = Vec::with_capacity(ids.len().min(ASSET_DETAILS_MAX));
+    for id in ids.iter().take(ASSET_DETAILS_MAX) {
+        let row = st.query_row([id.0 as i64], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, i64>(1)?,
+                r.get::<_, i64>(2)?,
+                r.get::<_, i64>(3)?,
+                r.get::<_, i64>(4)?,
+            ))
+        });
+        match row {
+            Ok((src, taken_at, w, h, bytes)) => {
+                let (folder, name) = split_path(&src);
+                out.push(AssetDetail {
+                    id: *id,
+                    name: name.to_string(),
+                    folder: folder.to_string(),
+                    taken_at,
+                    width: w as u32,
+                    height: h as u32,
+                    bytes: bytes as u64,
+                });
+            }
+            Err(rusqlite::Error::QueryReturnedNoRows) => {}
+            Err(e) => return Err(e.into()),
+        }
+    }
+    Ok(out)
+}
+
 impl Store {
+    /// Detaljer om bilder (se `asset_details_on`).
+    pub fn asset_details(&self, ids: &[AssetId]) -> Result<Vec<AssetDetail>, StoreError> {
+        asset_details_on(self.read_conn(), ids)
+    }
+
     /// Søk på metadata i indeksen (se modulens dokumentasjon).
     pub fn search(&self, spec: &SearchSpec) -> Result<SearchPage, StoreError> {
         search_on(self.read_conn(), spec)

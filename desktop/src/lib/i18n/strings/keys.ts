@@ -875,6 +875,9 @@ export interface MessageParams {
   "settings.rules.open": Record<never, never>;
   "install.button": Record<never, never>;
   "install.note": Record<never, never>;
+  "group.detail.folder": { folder: string | number };
+  "group.detail.taken": { date: string | number };
+  "group.detail.res": { h: string | number; w: string | number };
 }
 
 export type MessageKey = keyof MessageParams;
@@ -1148,4 +1151,7 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "settings.rules.open",
   "install.button",
   "install.note",
+  "group.detail.folder",
+  "group.detail.taken",
+  "group.detail.res",
 ]);

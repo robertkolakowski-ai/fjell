@@ -876,4 +876,7 @@ export const pseudo: Readonly<Record<MessageKey, string>> = {
   "settings.rules.open": "[Åpnæ Ræglær····]",
   "install.button": "[Instållær på PC·····]",
   "install.note": "[Før Windøws 10 øg 11······]",
+  "group.detail.folder": "[Måppæ: {folder}···]",
+  "group.detail.taken": "[Tått {date}··]",
+  "group.detail.res": "[{w} × {h} pikslær····]",
 };

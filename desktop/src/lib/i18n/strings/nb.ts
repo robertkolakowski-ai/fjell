@@ -876,4 +876,7 @@ export const nb: Readonly<Record<MessageKey, string>> = {
   "settings.rules.open": "Åpne Regler",
   "install.button": "Installer på PC",
   "install.note": "For Windows 10 og 11",
+  "group.detail.folder": "Mappe: {folder}",
+  "group.detail.taken": "Tatt {date}",
+  "group.detail.res": "{w} × {h} piksler",
 };

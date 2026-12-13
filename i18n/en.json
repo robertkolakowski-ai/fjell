@@ -872,5 +872,8 @@
   "settings.people.open": {"t": "Open People", "ctx": "Lenke til Personer fra Innstillinger", "len": "short"},
   "settings.rules.open": {"t": "Open Rules", "ctx": "Lenke til Regler fra Innstillinger", "len": "short"},
   "install.button": {"t": "Install on PC", "ctx": "Knapp i menyen, bare på nettsiden (ikke i selve appen). Laster ned installasjonsfilen", "len": "short"},
-  "install.note": {"t": "For Windows 10 and 11", "ctx": "Liten tekst under installasjonsknappen", "len": "short"}
+  "install.note": {"t": "For Windows 10 and 11", "ctx": "Liten tekst under installasjonsknappen", "len": "short"},
+  "group.detail.folder": {"t": "Folder: {folder}", "ctx": "Details panel in the group view. {folder} = the photo's folder (shown on this computer only)", "len": "short"},
+  "group.detail.taken": {"t": "Taken {date}", "ctx": "Details panel: date the photo was taken. {date} = formatted date", "len": "short"},
+  "group.detail.res": {"t": "{w} × {h} pixels", "ctx": "Details panel: resolution. {w} = width, {h} = height", "len": "short"}
 }

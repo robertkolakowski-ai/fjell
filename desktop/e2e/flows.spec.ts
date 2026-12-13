@@ -44,6 +44,16 @@ test("gruppe: bytt keeper, flytt, angre", async ({ page }) => {
   await expect(page).toHaveURL(/#\/review$/);
 });
 
+test("gruppe: detaljpanelet viser filnavn, mappe, dato og oppløsning", async ({ page }) => {
+  await open(page, "#/");
+  await go(page, "#/group/1");
+  const panel = page.getByRole("complementary");
+  await expect(panel.getByText(/\.(jpg|png|heic)$/i).first()).toBeVisible();
+  await expect(panel.getByText(/^Mappe: /).first()).toBeVisible();
+  await expect(panel.getByText(/^Tatt /).first()).toBeVisible();
+  await expect(panel.getByText(/^4\s?000 × 3\s?000 piksler$/).first()).toBeVisible();
+});
+
 test("kortmodus kun med tastatur", async ({ page }) => {
   await open(page, "#/cards");
   const left = page.locator('.cards p.muted[aria-hidden="true"]');

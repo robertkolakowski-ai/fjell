@@ -10,8 +10,8 @@ import type {
   Album, Condition, Dashboard, Person, Protection, Rule, RuleDraft, RulePreview, Scope, SensitivityCode, SeriesCompare, SeriesMember,
   SuggestionSettings, Thresholds,
 } from "./types-v1";
-import { searchAssets, type SearchAsset } from "./mock-search";
-import type { SearchKindCode, SearchPage, SearchQuery } from "./types-search";
+import { searchAssets, splitPath, type SearchAsset } from "./mock-search";
+import { ASSET_DETAILS_MAX, type AssetDetail, type SearchKindCode, type SearchPage, type SearchQuery } from "./types-search";
 import { MockSmart } from "./mock-smart";
 import type { SmartStatus } from "./types-smart";
 import {
@@ -879,6 +879,25 @@ export class MockBridge implements CoreBridge {
     if (this.library === null) throw err("no_library");
     if (query.kind !== undefined && !(["duplicate", "blurry", "screenshot", "series"] as string[]).includes(query.kind)) throw err("bad_request", "kind");
     return searchAssets(this.searchLibrary(), query);
+  }
+
+  /** Detaljer for bilder mocken kjenner (kort, behold-kandidater og beholdte). Ukjente hoppes over. Samme tak som kjernen. */
+  async getAssetDetails(assets: number[]): Promise<AssetDetail[]> {
+    await this.wait();
+    if (assets.length > ASSET_DETAILS_MAX) throw err("bad_request", "too many assets");
+    if (this.library === null) return [];
+    const known = new Map(this.searchLibrary().map((a) => [a.asset, a]));
+    const lib = this.library;
+    const nowS = Math.floor(this.now() / 1000);
+    const out: AssetDetail[] = [];
+    for (const id of assets) {
+      // Behold-kandidater er ikke kort selv, men er bilder i biblioteket.
+      const a = known.get(id) ?? (this.cards.some((c) => c.keeper === id) ? { asset: id, path: assetPath(lib, id), takenAt: nowS - id * 3 * 86_400, width: 4000, height: 3000, bytes: 3_000_000 + id } : null);
+      if (!a) continue;
+      const { folder, name } = splitPath(a.path);
+      out.push({ asset: id, name, folder, takenAt: a.takenAt, width: a.width, height: a.height, bytes: a.bytes });
+    }
+    return out;
   }
 
   // ---- Valgfri skyanalyse (docs/v1/SMARTSOK.md): falsk leverandør, ingen nettkall ----

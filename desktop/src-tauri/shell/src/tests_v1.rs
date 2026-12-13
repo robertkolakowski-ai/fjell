@@ -277,3 +277,22 @@ fn set_trash_days_keeps_suggestion_settings() {
         "bad_request"
     );
 }
+
+#[test]
+fn asset_details_have_contract_shape_skip_unknown_and_cap_the_request() {
+    let s = shell();
+    let card = &s.cards("exact_dup", 10, None).unwrap().cards[0];
+    let d = s.asset_details(&[card.asset, 9_999_999]).unwrap();
+    assert_eq!(d.len(), 1);
+    let j = serde_json::to_value(&d[0]).unwrap();
+    assert_eq!(j["asset"], json!(card.asset));
+    assert!(matches!(j["name"].as_str(), Some("a.jpg" | "b.jpg")));
+    assert_eq!(j["folder"], json!(""));
+    assert_eq!(j["takenAt"], json!(1_000));
+    assert_eq!(j["bytes"], json!(10));
+    for k in ["width", "height"] {
+        assert!(j[k].is_number(), "{k}");
+    }
+    let many = vec![card.asset; 51];
+    assert_eq!(s.asset_details(&many).unwrap_err().code, "bad_request");
+}

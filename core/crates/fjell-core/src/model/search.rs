@@ -74,6 +74,23 @@ pub struct SearchHit {
     pub kinds: Vec<SearchKind>,
 }
 
+/// Største antall bilder `asset_details` svarer for i ett kall.
+pub const ASSET_DETAILS_MAX: usize = 50;
+
+/// Detaljer om ett bilde til gruppevisningen (Rydd fase C). Samme felt som et søketreff, men uten typer:
+/// `name` og `folder` er fra kildens sti og vises bare lokalt (aldri i logg eller diagnose).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AssetDetail {
+    pub id: AssetId,
+    pub name: String,
+    pub folder: String,
+    /// Unix-sekunder (tatt-tidspunkt, ellers filens dato).
+    pub taken_at: i64,
+    pub width: u32,
+    pub height: u32,
+    pub bytes: u64,
+}
+
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct SearchPage {
     /// Antall treff (opptil `SEARCH_TOTAL_CAP`).

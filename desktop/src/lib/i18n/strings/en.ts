@@ -876,4 +876,7 @@ export const en: Readonly<Record<MessageKey, string>> = {
   "settings.rules.open": "Open Rules",
   "install.button": "Install on PC",
   "install.note": "For Windows 10 and 11",
+  "group.detail.folder": "Folder: {folder}",
+  "group.detail.taken": "Taken {date}",
+  "group.detail.res": "{w} × {h} pixels",
 };

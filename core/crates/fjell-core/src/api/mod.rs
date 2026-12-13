@@ -41,9 +41,9 @@ pub use types_robust::*;
 
 use crate::dashboard::{Dashboard, Insights, NextStep, Progress};
 use crate::model::{
-    AssetId, BackupId, BatchId, CardId, ConsequenceCode, DashboardData, DeleteOutcome, DiagReport,
-    GroupId, IntegrityStatus, PersonId, ProtectScope, PurgeTicket, RestoreAck, RuleId, RuleSpec,
-    SearchPage, SearchSpec, SeriesId, SmartStats, SuggestionKind,
+    AssetDetail, AssetId, BackupId, BatchId, CardId, ConsequenceCode, DashboardData, DeleteOutcome,
+    DiagReport, GroupId, IntegrityStatus, PersonId, ProtectScope, PurgeTicket, RestoreAck, RuleId,
+    RuleSpec, SearchPage, SearchSpec, SeriesId, SmartStats, SuggestionKind,
 };
 
 /// Standardsvar for V1-metoder som ennå ikke er koblet til `Fjell` (gjøres i integrasjonsfasen).
@@ -214,6 +214,13 @@ pub trait FjellApi: Send + Sync {
     fn search(&self, spec: SearchSpec) -> Result<SearchPage, ApiError> {
         let _ = spec;
         Ok(SearchPage::default())
+    }
+
+    /// Filnavn, mappe, dato, oppløsning og størrelse for opptil 50 bilder (detaljpanelet i gruppevisningen, Rydd fase C).
+    /// Bare lesing; navn og mappe vises bare lokalt. Ukjente id-er hoppes over. Standard (mocken): ingen detaljer.
+    fn asset_details(&self, ids: Vec<AssetId>) -> Result<Vec<AssetDetail>, ApiError> {
+        let _ = ids;
+        Ok(Vec::new())
     }
 
     // ---- Beskrivelser til søk med vanlig språk (docs/v1/SMARTSOK.md). Kjernen lagrer og søker bare i tekst; hvem som
