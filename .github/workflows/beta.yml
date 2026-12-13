@@ -1,4 +1,4 @@
-# Beta-kanal: for hver sammenslåing til main bygges og signeres en NSIS-pakke som publiseres i en rullerende
+# Beta-kanal: ved manuell kjøring (Actions → beta → Run workflow, fra main) bygges og signeres en NSIS-pakke som publiseres i en rullerende
 # GitHub Release med tag «beta» (prerelease, aldri draft), sammen med latest.json. Appen sjekker og installerer
 # oppdateringen selv (tauri-plugin-updater). Se docs/OPPDATERING.md for oppsett, rollback og nøkkelrotasjon.
 # Hemmelighet: TAURI_SIGNING_PRIVATE_KEY (minisign, uten passord). Mangler den, bygges pakken usignert uten publisering.
