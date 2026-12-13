@@ -878,6 +878,17 @@ export interface MessageParams {
   "group.detail.folder": { folder: string | number };
   "group.detail.taken": { date: string | number };
   "group.detail.res": { h: string | number; w: string | number };
+  "review.tabs.label": Record<never, never>;
+  "group.progress": { n: string | number; total: string | number };
+  "group.left": { count: number };
+  "group.mark.keep": Record<never, never>;
+  "group.mark.move": Record<never, never>;
+  "group.toggle.keep": Record<never, never>;
+  "group.toggle.move": Record<never, never>;
+  "group.skip": Record<never, never>;
+  "group.reset": Record<never, never>;
+  "group.status": { count: number; size: string | number };
+  "group.status.none": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;
@@ -1154,4 +1165,14 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "group.detail.folder",
   "group.detail.taken",
   "group.detail.res",
+  "review.tabs.label",
+  "group.progress",
+  "group.left",
+  "group.mark.keep",
+  "group.mark.move",
+  "group.toggle.keep",
+  "group.toggle.move",
+  "group.skip",
+  "group.reset",
+  "group.status.none",
 ]);

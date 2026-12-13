@@ -28,6 +28,9 @@ test("skrift: Inter Variable lastes fra egen opprinnelse (ingen eksterne foresp�
   await page.evaluate(() => document.fonts.load('600 16px "Inter Variable"', "Fjellæøå"));
   expect(await page.evaluate(() => document.fonts.check('600 16px "Inter Variable"', "Fjellæøå"))).toBe(true);
   expect(await page.evaluate(() => getComputedStyle(document.body).fontFamily)).toMatch(/^"?Inter Variable/);
+  // Overskrifter og ordmerke bruker Schibsted Grotesk, også lokalt bundlet.
+  await page.evaluate(() => document.fonts.load('700 24px "Schibsted Grotesk Variable"', "Ryddæøå"));
+  expect(await page.evaluate(() => document.fonts.check('700 24px "Schibsted Grotesk Variable"', "Ryddæøå"))).toBe(true);
   expect(fonts.length).toBeGreaterThan(0);
   expect(external).toEqual([]);
 });

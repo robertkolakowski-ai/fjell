@@ -14,15 +14,29 @@
   }
   let { open, busy = false, limit, onconfirm, oncancel }: Props = $props();
   let sheet: HTMLDialogElement | undefined = $state();
+  // «close»-hendelsen etter en programmatisk lukking kommer som egen oppgave og kan treffe et nytt samtykke som er åpnet i
+  // mellomtiden. Den regnes derfor ikke som brukerens avbrudd (Esc).
+  let closedByCode = false;
 
   $effect(() => {
     if (!sheet) return;
     if (open && !sheet.open) sheet.showModal();
-    else if (!open && sheet.open) sheet.close();
+    else if (!open && sheet.open) {
+      closedByCode = true;
+      sheet.close();
+    }
   });
+
+  function onclose(): void {
+    if (closedByCode) {
+      closedByCode = false;
+      return;
+    }
+    if (open) oncancel();
+  }
 </script>
 
-<dialog class="sheet" bind:this={sheet} aria-labelledby="sc-t" aria-describedby="sc-d" onclose={() => { if (open) oncancel(); }}>
+<dialog class="sheet" bind:this={sheet} aria-labelledby="sc-t" aria-describedby="sc-d" {onclose}>
   <div class="sheet-body">
     <h2 id="sc-t">{$tr("smart.consent.title")}</h2>
     <p id="sc-d">{$tr("smart.consent.lead")}</p>

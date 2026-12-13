@@ -16,7 +16,7 @@ test("tokens.css består AA i lys, mørk og høykontrast", () => {
 });
 
 test("testen feiler under AA", () => {
-  const bad = css.replace("--c-text-muted: #465055;", "--c-text-muted: #aaaaaa;");
+  const bad = css.replace("--c-text-muted: #46524f;", "--c-text-muted: #aaaaaa;");
   expect(check(bad).fails.some((f) => f.startsWith("light: --c-text-muted"))).toBe(true);
 });
 

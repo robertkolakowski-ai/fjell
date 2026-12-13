@@ -875,5 +875,17 @@
   "install.note": {"t": "For Windows 10 and 11", "ctx": "Liten tekst under installasjonsknappen", "len": "short"},
   "group.detail.folder": {"t": "Folder: {folder}", "ctx": "Details panel in the group view. {folder} = the photo's folder (shown on this computer only)", "len": "short"},
   "group.detail.taken": {"t": "Taken {date}", "ctx": "Details panel: date the photo was taken. {date} = formatted date", "len": "short"},
-  "group.detail.res": {"t": "{w} × {h} pixels", "ctx": "Details panel: resolution. {w} = width, {h} = height", "len": "short"}
+  "group.detail.res": {"t": "{w} × {h} pixels", "ctx": "Details panel: resolution. {w} = width, {h} = height", "len": "short"},
+  "review.tabs.label": {"t": "Categories", "ctx": "Navigation above the list in Review: choose what to go through", "len": "short"},
+  "group.progress": {"t": "Group {n} of {total}", "ctx": "Progress at the top of the group view. {n} = number, {total} = number of groups", "len": "short"},
+  "group.left": {"t": "{count} left", "ctx": "Next to the progress: how many groups remain", "len": "short"},
+  "group.mark.keep": {"t": "Kept", "ctx": "Mark on a photo that stays (icon + text)", "len": "short"},
+  "group.mark.move": {"t": "Moving to trash", "ctx": "Mark on a photo that will move to the trash (icon + text)", "len": "short"},
+  "group.toggle.keep": {"t": "Keep this", "ctx": "Button under a photo marked to move: switches to keeping it", "len": "short"},
+  "group.toggle.move": {"t": "Move this", "ctx": "Button under a kept photo: switches to moving it to the trash", "len": "short"},
+  "group.skip": {"t": "Skip", "ctx": "Button: go to the next group without deciding anything", "len": "short"},
+  "group.reset": {"t": "Use recommendation", "ctx": "Button: reset the marks to the app's suggestion", "len": "short"},
+  "group.next": {"t": "Next group", "ctx": "Button after a group was moved: go to the next one", "len": "short"},
+  "group.status": {"t": "{count, plural, one {# photo} other {# photos}} · {size} will move to the trash", "ctx": "Status line at the bottom of the group view. {count} = number, {size} = formatted size"},
+  "group.status.none": {"t": "Nothing will move", "ctx": "Status line when every photo in the group is kept", "len": "short"}
 }

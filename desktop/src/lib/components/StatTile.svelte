@@ -39,7 +39,7 @@
   a.stat:hover { background: var(--c-surface-raised); border-color: var(--c-border-strong); box-shadow: var(--shadow-2); transform: translateY(-1px); }
   a.stat:active { transform: translateY(0) scale(0.995); box-shadow: var(--shadow-1); }
   .label { font-weight: var(--fw-medium); font-size: var(--fs-sm); color: var(--c-text-muted); }
-  .value { margin-block-start: var(--space-1); font-size: var(--fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); font-variant-numeric: var(--num); }
+  .value { font-family: var(--font-display); margin-block-start: var(--space-1); font-size: var(--fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); letter-spacing: var(--ls-tight); font-variant-numeric: var(--num); }
   .ok .value { color: var(--c-ok); }
   .warn .value { color: var(--c-warn); }
   .danger .value { color: var(--c-danger); }

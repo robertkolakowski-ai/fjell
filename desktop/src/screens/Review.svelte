@@ -7,7 +7,7 @@
   import { groupCards } from "../bridge/groups";
   import { GROUPED_KINDS, KIND_CODES, type BridgeError, type KindSummary, type Card, type KindCode } from "../bridge/types";
   import { useBridge } from "../context";
-  import { Badge, BottomBar, Banner, Button, Card as UiCard, CloudWarning, LiveRegion, PageHeader, PhotoTile, SegmentedControl, ThumbMosaic } from "../lib";
+  import { Badge, BottomBar, Banner, Button, CategoryTabs, Card as UiCard, CloudWarning, LiveRegion, PageHeader, PhotoTile, SegmentedControl, ThumbMosaic } from "../lib";
   import Thumb from "../lib/components/Thumb.svelte";
   import { fmt, tr, type TFunction } from "../lib/i18n";
   import { formatHash } from "../router";
@@ -169,6 +169,7 @@
 
 <section class="review">
   <PageHeader title={$tr("review.title")} sub={kind ? $tr(catKey[kind]) : undefined} back={{ href: formatHash({ name: "home" }), label: $tr("review.back") }} />
+  {#if kind}<CategoryTabs current={kind} stats={perKind} />{/if}
   {#if cloud}<CloudWarning provider={cloud} />{/if}
 
   {#if !kind}
@@ -318,7 +319,7 @@
   .cat :global(.mosaic), .nostack { margin-block-end: var(--space-3); min-block-size: 3.75rem; }
   .nostack { display: block; border-radius: var(--radius-sm); background: var(--c-well); }
   .name { font-weight: var(--fw-medium); }
-  .amount { font-size: var(--fs-2xl); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); font-variant-numeric: var(--num); line-height: var(--lh-tight); }
+  .amount { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); font-variant-numeric: var(--num); line-height: var(--lh-tight); }
   .count { font-size: var(--fs-sm); }
   .tools { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-end: var(--space-3); }
   .eyebrow { font-size: var(--fs-2xs); font-weight: var(--fw-semibold); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-text-muted); }

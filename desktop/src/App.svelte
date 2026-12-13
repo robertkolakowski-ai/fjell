@@ -180,7 +180,7 @@
   @media (forced-colors: active) { .install { border: 3px solid ButtonText; background: ButtonFace; color: ButtonText; } }
   .ver { color: var(--c-text-muted); font-size: var(--fs-xs); font-variant-numeric: var(--num); padding-inline: var(--space-3); }
   .bare-head { padding: var(--space-3) var(--gutter); }
-  .brand { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 1.0625rem; font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); line-height: 1; }
+  .brand { font-family: var(--font-display); display: inline-flex; align-items: center; gap: var(--space-2); font-size: 1.0625rem; font-weight: 700; letter-spacing: var(--ls-tight); line-height: 1; }
   .logo { display: inline-flex; color: var(--c-accent); }
   @media (forced-colors: active) { .logo { color: CanvasText; } }
   .skip { border-radius: var(--radius-sm); box-shadow: var(--shadow-2); }

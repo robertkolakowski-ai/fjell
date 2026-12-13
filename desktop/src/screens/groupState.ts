@@ -96,6 +96,27 @@ export function detailFacts(d: AssetDetail | undefined): DetailFacts {
   };
 }
 
+/** Kort som flyttes når brukeren har merket noen som «behold» (kort-id). Aldri beskyttede, aldri keeper. */
+export const movableExcept = (g: Group, kept: ReadonlySet<number>): Card[] => movableCards(g).filter((c) => !kept.has(c.id));
+
+/** Kort brukeren har merket «behold» og som finnes i gruppen (ukjente id-er og beskyttede ignoreres: de beholdes uansett). */
+export const keptMarked = (g: Group, kept: ReadonlySet<number>): Card[] => g.cards.filter((c) => c.protectFlags === 0 && kept.has(c.id));
+
+/** Plass i rekkefølgen «Gruppe n av total» og hvor mange som er igjen etter denne. null når gruppen ikke står i listen. */
+export function groupProgress(all: readonly Group[], id: number): { n: number; total: number; left: number } | null {
+  const i = all.findIndex((g) => g.id === id);
+  return i < 0 ? null : { n: i + 1, total: all.length, left: all.length - i - 1 };
+}
+
+/** Neste gruppe etter `id` i listen (null når det ikke finnes flere). Brukes av «Hopp over» og «Neste gruppe». */
+export function nextGroupId(all: readonly Group[], id: number): number | null {
+  const i = all.findIndex((g) => g.id === id);
+  return i >= 0 && i + 1 < all.length ? all[i + 1].id : null;
+}
+
+/** Sum av størrelsen til kortene som flyttes. */
+export const movedBytes = (cards: readonly Card[]): number => cards.reduce((sum, c) => sum + c.bytes, 0);
+
 /** Tastenummer -> asset som skal bli ny keeper, eller null (utenfor område, eller allerede beste). */
 export function keeperForKey(g: Group, key: string): number | null {
   if (!/^[1-9]$/.test(key)) return null;

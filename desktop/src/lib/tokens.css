@@ -2,13 +2,15 @@
  * Design tokens for Fjell (desktop), V2 «Blåtime» (docs/design/V2.md). ENESTE kilde for farge, radius, skygge, font-size og spacing.
  * Komponenter bruker bare var(--...). Ingen heksverdier utenfor denne filen.
  * Kontrast sjekkes av `npm run contrast` (scripts/contrast.mjs) som leser blokkene merket «theme:<navn>».
- * Skrift: Inter Variable bundlet lokalt (src/assets/fonts), med systemfonter som reserve. Ingen eksterne fonter.
+ * Skrift: Inter Variable (brødtekst) og Schibsted Grotesk Variable (overskrifter, ordmerke, store tall) bundlet lokalt (src/assets/fonts), med systemfonter som reserve. Ingen eksterne fonter.
+ * Lys tema: varm papirpalett «Rydd» (docs/design/RYDD.md). Mørkt tema er uendret fra V2.
  * Størrelser i rem slik at Windows-skalering (opptil 200 %) og nettleserens skriftstørrelse slår igjennom.
  */
 
 /* ---------- Tema-uavhengige tokens ---------- */
 :root {
   --font-sans: "Inter Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Schibsted Grotesk Variable", "Inter Variable", "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif; /* overskrifter, ordmerke, store tall */
   --font-mono: ui-monospace, "Cascadia Mono", Consolas, "Courier New", monospace;
   --font-features: "cv11", "ss03", "calt"; /* Inter: enkel a, runde anførselstegn; ligaturer */
 
@@ -95,42 +97,42 @@
 :root,
 :root[data-theme="light"] {
   color-scheme: light;
-  --c-bg: #f2f4f4;
-  --c-nav-bg: #e8ebeb;
-  --c-surface: #fcfdfd;
+  --c-bg: #f6f5f1;
+  --c-nav-bg: #edebe4;
+  --c-surface: #ffffff;
   --c-surface-raised: #ffffff;
-  --c-surface-sunken: #e5e9e9;
-  --c-surface-hover: #edf0f0;
+  --c-surface-sunken: #edebe4;
+  --c-surface-hover: #e4e1d8;
   --c-nav-active-bg: #ffffff;
-  --c-text: #161b1d;
-  --c-text-muted: #465055;
-  --c-border-subtle: #dbe0e1;
-  --c-border: #c0c8ca;
-  --c-border-strong: #667277;
-  --c-accent: #0e5f6e;
-  --c-accent-hover: #0a4a57;
+  --c-text: #16211f;
+  --c-text-muted: #46524f;
+  --c-border-subtle: #e0ddd3;
+  --c-border: #cfcbbf;
+  --c-border-strong: #6b6758;
+  --c-accent: #0e5a60;
+  --c-accent-hover: #0a4549;
   --c-on-accent: #ffffff;
-  --c-accent-subtle: #dff0f2;
-  --c-focus: #0e5f6e;
-  --c-selected: #0e5f6e;
-  --c-ring-track: #7d8c91;
-  --c-ring-fill: #0e5f6e;
-  --c-seg-1: #0e5f6e;
-  --c-seg-2: #2f7a88;
-  --c-seg-3: #52909c;
-  --c-seg-4: #667277;
+  --c-accent-subtle: #e2efee;
+  --c-focus: #0e5a60;
+  --c-selected: #0e5a60;
+  --c-ring-track: #8a8576;
+  --c-ring-fill: #0e5a60;
+  --c-seg-1: #0e5a60;
+  --c-seg-2: #2f7a80;
+  --c-seg-3: #4d9096;
+  --c-seg-4: #6b6758;
   --c-ok: #2f6327;
   --c-ok-bg: #e6f1df;
   --c-warn: #4d3300;
   --c-warn-bg: #f8e8c4;
-  --c-danger: #a3301f;
-  --c-danger-bg: #fbebe7;
-  --c-info-bg: #dff0f2;
-  --c-badge-bg: #e3e8e9;
-  --c-badge-text: #1b2326;
+  --c-danger: #a8431f;
+  --c-danger-bg: #fbece6;
+  --c-info-bg: #e2efee;
+  --c-badge-bg: #e9e6dd;
+  --c-badge-text: #1b2322;
   --c-badge-warn-bg: var(--c-warn-bg);
   --c-badge-warn-text: var(--c-warn);
-  --c-well: #e9e9e9;
+  --c-well: #e8e6df;
   --c-stage: #101112;
   --c-stage-text: #f2f2f2;
   --c-stage-muted: #b4b4b4;
@@ -138,16 +140,16 @@
   --c-stage-focus: #8dd3de;
   --c-stage-ok: #8fce7e;
   --c-stage-danger: #ff9d8c;
-  --c-inverse-bg: #1b2022;
-  --c-inverse-text: #f2f4f4;
+  --c-inverse-bg: #1b2321;
+  --c-inverse-text: #f6f5f1;
   --c-inverse-action: #8dd3de;
-  --c-scrim: rgb(22 27 29 / 0.5);
+  --c-scrim: rgb(22 33 31 / 0.5);
   --c-photo-outline: rgb(0 0 0 / 0.08);
   --photo-outline: inset 0 0 0 1px var(--c-photo-outline);
-  --shadow-1: 0 1px 2px rgb(22 27 29 / 0.07), 0 0 1px rgb(22 27 29 / 0.08);
-  --shadow-2: 0 6px 18px rgb(22 27 29 / 0.14), 0 1px 3px rgb(22 27 29 / 0.1);
-  --shadow-3: 0 20px 48px rgb(22 27 29 / 0.26), 0 2px 8px rgb(22 27 29 / 0.12);
-  --shadow-lg: 0 -6px 20px rgb(22 27 29 / 0.14);
+  --shadow-1: 0 1px 2px rgb(22 33 31 / 0.07), 0 0 1px rgb(22 33 31 / 0.08);
+  --shadow-2: 0 6px 18px rgb(22 33 31 / 0.14), 0 1px 3px rgb(22 33 31 / 0.1);
+  --shadow-3: 0 20px 48px rgb(22 33 31 / 0.26), 0 2px 8px rgb(22 33 31 / 0.12);
+  --shadow-lg: 0 -6px 20px rgb(22 33 31 / 0.14);
   /* Alias (fjernes etter bølge 2) */
   --shadow-card: var(--shadow-1);
   --shadow-sm: var(--shadow-1);

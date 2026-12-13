@@ -56,7 +56,7 @@
     min-inline-size: 0;
   }
   .value { font-size: var(--fs-lg); font-weight: var(--fw-semibold); letter-spacing: var(--ls-snug); line-height: var(--lh-tight); font-variant-numeric: var(--num); overflow-wrap: normal; }
-  .lg .value { font-size: var(--fs-2xl); letter-spacing: var(--ls-tight); }
+  .lg .value { font-family: var(--font-display); font-size: var(--fs-2xl); letter-spacing: var(--ls-tight); }
   .caption { font-size: var(--fs-xs); color: var(--c-text-muted); }
   @media (forced-colors: active) {
     .track { stroke: GrayText; opacity: 1; }
