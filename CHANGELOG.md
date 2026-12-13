@@ -10,6 +10,8 @@ Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er m�
 
 ### Endret
 - **Nytt navn i appen: Rydd.** Alle synlige tekster sier «Rydd» i stedet for «Fjell». Installasjonsprogram, produktnavn i skallet og karantenemappen heter fortsatt Fjell; se `docs/design/RYDD.md`.
+- **Oppdateringssjekk ved oppstart er på som standard.** Appen sier fra på Hjem når det finnes en nyere versjon; den installerer aldri av seg selv. Et valg du allerede har lagret beholdes, og du kan slå det av i Innstillinger. Se `docs/PERSONVERN.md`.
+- **Knappen «Installer på PC» på nettsiden.** Vises bare i nettleseren og laster ned siste Windows-installasjon (`Rydd-setup.exe`).
 - **Enklere navigasjon.** Menyen har fem valg (Hjem, Gjennomgang, Søk, Papirkurv, Innstillinger). Personer og Regler åpnes fra Innstillinger, som nå har en hoppmeny og fem seksjoner. Gamle lenker virker fortsatt.
 
 ### Lagt til

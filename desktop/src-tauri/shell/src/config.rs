@@ -17,9 +17,10 @@ struct Config {
     /// Onboarding er vist (første gang). Settes når første skann startes; vises aldri på nytt.
     #[serde(default)]
     onboarded: bool,
-    /// «Sjekk automatisk ved oppstart» (beta-kanalen). Standard av; gamle filer uten feltet leses som av.
-    #[serde(default)]
-    auto_update: bool,
+    /// «Sjekk automatisk ved oppstart» (beta-kanalen). Standard på (eierbeslutning 2026-12-13); `None` = aldri valgt.
+    /// Et valg som allerede er lagret (`true` eller `false`) står fast, så ingen får slått på noe de selv har slått av.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    auto_update: Option<bool>,
     /// Valgfri skyanalyse til søk med vanlig språk (docs/v1/SMARTSOK.md). Standard av; settes bare etter samtykkedialogen.
     #[serde(default)]
     smart: bool,
@@ -142,12 +143,12 @@ pub fn save_library(data_dir: &Path, library: &Path) -> std::io::Result<()> {
 }
 
 pub fn auto_update(data_dir: &Path) -> bool {
-    read(data_dir).auto_update
+    read(data_dir).auto_update.unwrap_or(true)
 }
 
 pub fn set_auto_update(data_dir: &Path, on: bool) -> std::io::Result<()> {
     let mut c = read(data_dir);
-    c.auto_update = on;
+    c.auto_update = Some(on);
     write(data_dir, &c)
 }
 

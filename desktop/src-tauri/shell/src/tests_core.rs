@@ -401,9 +401,11 @@ fn update_download_url_points_at_same_release_as_updater_endpoint() {
 }
 
 #[test]
-fn auto_update_is_off_by_default_persists_and_keeps_other_config() {
+fn auto_update_is_on_by_default_persists_and_keeps_other_config() {
     let e = env("autoupd");
-    assert!(!e.sh.auto_update(), "standard er av");
+    assert!(e.sh.auto_update(), "standard er på");
+    assert!(!e.sh.set_auto_update(false).unwrap());
+    assert!(e.sh.set_auto_update(true).unwrap());
     e.sh.set_library(e.lib.to_str().unwrap()).unwrap();
     e.sh.complete_onboarding().unwrap();
     assert!(e.sh.set_auto_update(true).unwrap());
@@ -422,7 +424,7 @@ fn auto_update_is_off_by_default_persists_and_keeps_other_config() {
 }
 
 #[test]
-fn old_shell_json_without_auto_update_reads_unchanged() {
+fn old_shell_json_without_auto_update_reads_as_default_on() {
     let e = env("autoold");
     fs::write(
         e.data.join("shell.json"),
@@ -430,8 +432,20 @@ fn old_shell_json_without_auto_update_reads_unchanged() {
     )
     .unwrap();
     let sh = Shell::with_data_dir(&e.data, e.bin.clone() as Arc<dyn RecycleBin>);
-    assert!(!sh.auto_update());
+    assert!(sh.auto_update(), "uten lagret valg gjelder standarden (på)");
     assert!(!sh.first_run(), "onboarded leses uendret");
+}
+
+#[test]
+fn saved_auto_update_choice_is_kept_whatever_the_default() {
+    let e = env("autokeep");
+    fs::write(
+        e.data.join("shell.json"),
+        br#"{ "library": null, "onboarded": true, "auto_update": false }"#,
+    )
+    .unwrap();
+    let sh = Shell::with_data_dir(&e.data, e.bin.clone() as Arc<dyn RecycleBin>);
+    assert!(!sh.auto_update(), "et lagret «av» står fast");
 }
 
 #[test]

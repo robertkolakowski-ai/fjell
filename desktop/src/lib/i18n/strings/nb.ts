@@ -329,7 +329,7 @@ export const nb: Readonly<Record<MessageKey, string>> = {
   "update.manual.failed": "Kunne ikke kopiere lenken. Den er merket: trykk Ctrl+C for å kopiere.",
   "update.blocked": "Du kan ikke installere mens en skanning pågår. Appen starter på nytt under installasjonen, og det ville avbrutt skanningen. Pause eller avbryt skanningen på Hjem, eller vent til den er ferdig.",
   "update.auto.label": "Sjekk automatisk ved oppstart",
-  "update.auto.note": "Av som standard: appen sjekker bare når du trykker «Se etter oppdatering». Forespørselen sender kun appversjon og operativsystem, aldri bilder, stier eller filnavn. Ingenting installeres uten at du trykker «Installer og start på nytt».",
+  "update.auto.note": "På som standard: appen sjekker ved oppstart om det finnes en nyere versjon og sier fra på Hjem. Forespørselen sender kun appversjon og operativsystem, aldri bilder, stier eller filnavn. Slå av hvis du bare vil sjekke selv med «Se etter oppdatering». Ingenting installeres uten at du trykker «Installer og start på nytt».",
   "update.auto.error": "Kunne ikke lagre valget. Innstillingen er uendret.",
   "home.update.banner": "Ny versjon {version} er tilgjengelig.",
   "cloud.title": "Mappen synkroniseres med {provider, select, icloud {iCloud} onedrive {OneDrive} dropbox {Dropbox} other {en skytjeneste}}",
@@ -874,4 +874,6 @@ export const nb: Readonly<Record<MessageKey, string>> = {
   "settings.rules.body": "La Rydd behandle bestemte bilder likt hver gang. Du bestemmer, og alt kan angres.",
   "settings.people.open": "Åpne Personer",
   "settings.rules.open": "Åpne Regler",
+  "install.button": "Installer på PC",
+  "install.note": "For Windows 10 og 11",
 };

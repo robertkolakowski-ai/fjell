@@ -326,7 +326,7 @@
   "update.manual.failed": {"t": "Kunne ikke kopiere lenken. Den er merket: trykk Ctrl+C for å kopiere.", "ctx": "Feilmelding etter «Kopier lenke». Lenken er da merket i feltet"},
   "update.blocked": {"t": "Du kan ikke installere mens en skanning pågår. Appen starter på nytt under installasjonen, og det ville avbrutt skanningen. Pause eller avbryt skanningen på Hjem, eller vent til den er ferdig.", "ctx": "Forklaring når «Installer og start på nytt» er deaktivert"},
   "update.auto.label": {"t": "Sjekk automatisk ved oppstart", "ctx": "Bryter. Av som standard", "len": "short"},
-  "update.auto.note": {"t": "Av som standard: appen sjekker bare når du trykker «Se etter oppdatering». Forespørselen sender kun appversjon og operativsystem, aldri bilder, stier eller filnavn. Ingenting installeres uten at du trykker «Installer og start på nytt».", "ctx": "Forklaring under bryteren. Skal si hva som sendes"},
+  "update.auto.note": {"t": "På som standard: appen sjekker ved oppstart om det finnes en nyere versjon og sier fra på Hjem. Forespørselen sender kun appversjon og operativsystem, aldri bilder, stier eller filnavn. Slå av hvis du bare vil sjekke selv med «Se etter oppdatering». Ingenting installeres uten at du trykker «Installer og start på nytt».", "ctx": "Forklaring under bryteren. Skal si hva som sendes"},
   "update.auto.error": {"t": "Kunne ikke lagre valget. Innstillingen er uendret.", "ctx": "Feilmelding for bryteren"},
   "home.update.banner": {"t": "Ny versjon {version} er tilgjengelig.", "ctx": "Banner på Hjem. Lenke til Innstillinger følger. {version} = ny versjon"},
   "cloud.title": {"t": "Mappen synkroniseres med {provider, select, icloud {iCloud} onedrive {OneDrive} dropbox {Dropbox} other {en skytjeneste}}", "ctx": "Tittel på skyadvarsel. {provider} = icloud, onedrive eller dropbox"},
@@ -870,5 +870,7 @@
   "settings.people.body": {"t": "Se personene Rydd har funnet, gi dem navn og beskytt dem. Av til du slår det på.", "ctx": "Kort forklaring under Personer i Innstillinger"},
   "settings.rules.body": {"t": "La Rydd behandle bestemte bilder likt hver gang. Du bestemmer, og alt kan angres.", "ctx": "Kort forklaring under Regler i Innstillinger"},
   "settings.people.open": {"t": "Åpne Personer", "ctx": "Lenke til Personer fra Innstillinger", "len": "short"},
-  "settings.rules.open": {"t": "Åpne Regler", "ctx": "Lenke til Regler fra Innstillinger", "len": "short"}
+  "settings.rules.open": {"t": "Åpne Regler", "ctx": "Lenke til Regler fra Innstillinger", "len": "short"},
+  "install.button": {"t": "Installer på PC", "ctx": "Knapp i menyen, bare på nettsiden (ikke i selve appen). Laster ned installasjonsfilen", "len": "short"},
+  "install.note": {"t": "For Windows 10 og 11", "ctx": "Liten tekst under installasjonsknappen", "len": "short"}
 }

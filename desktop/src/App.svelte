@@ -3,6 +3,7 @@
   import { onMount, tick } from "svelte";
   import type { CoreBridge } from "./bridge/core-bridge";
   import { bridge as defaultBridge } from "./bridge/bridge";
+  import { isDesktopApp } from "./bridge/runtime";
   import { provideBridge } from "./context";
   import { tr } from "./lib/i18n";
   import { Button, Icon, Logo, NavItem, Sidebar } from "./lib";
@@ -119,6 +120,10 @@
       </NavItem>
     {/each}
     {#snippet footer()}
+      {#if !isDesktopApp()}
+        <!-- Bare på nettsiden: relativ lenke (Vercel sender videre til siste installasjonsfil). Ingen nettverkskall fra appen. -->
+        <a class="install" href="/download"><span class="install-main">{$tr("install.button")}</span><span class="install-note">{$tr("install.note")}</span></a>
+      {/if}
       {#if $route.name !== "cards"}
         <Button variant="quiet" ariaKeyshortcuts="F1" onclick={() => (helpOpen = true)}><span class="kb"><Icon name="keyboard" />{$tr("common.shortcuts")}</span></Button>
       {/if}
@@ -164,6 +169,15 @@
   main { min-inline-size: 0; padding: var(--space-5) var(--gutter) var(--space-6); }
   main:focus { outline: none; }
   .kb { display: inline-flex; align-items: center; gap: var(--space-2); }
+  .install {
+    display: flex; flex-direction: column; gap: 0.125rem; justify-content: center; min-block-size: var(--target-min);
+    padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); border: var(--border-width) solid var(--c-accent);
+    background: var(--c-accent); color: var(--c-on-accent); text-decoration: none; text-align: center;
+  }
+  .install:hover { background: var(--c-accent-hover); border-color: var(--c-accent-hover); }
+  .install-main { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
+  .install-note { font-size: var(--fs-xs); }
+  @media (forced-colors: active) { .install { border: 3px solid ButtonText; background: ButtonFace; color: ButtonText; } }
   .ver { color: var(--c-text-muted); font-size: var(--fs-xs); font-variant-numeric: var(--num); padding-inline: var(--space-3); }
   .bare-head { padding: var(--space-3) var(--gutter); }
   .brand { display: inline-flex; align-items: center; gap: var(--space-2); font-size: 1.0625rem; font-weight: var(--fw-semibold); letter-spacing: var(--ls-tight); line-height: 1; }

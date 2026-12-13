@@ -1,4 +1,7 @@
 {
   "buildCommand": "npm --prefix desktop install --no-audit --no-fund && npm --prefix desktop run build",
-  "outputDirectory": "desktop/dist"
+  "outputDirectory": "desktop/dist",
+  "redirects": [
+    { "source": "/download", "destination": "https://github.com/robertkolakowski-ai/fjell/releases/download/beta/Rydd-setup.exe", "permanent": false }
+  ]
 }
