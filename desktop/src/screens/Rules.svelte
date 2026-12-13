@@ -76,7 +76,7 @@
 </script>
 
 <section class="rules" bind:this={host}>
-  <PageHeader title={$tr("rules.title.label")} description={$tr("rules.note.suggest")}>
+  <PageHeader title={$tr("rules.title.label")} back={{ href: "#/settings", label: $tr("settings.back") }} description={$tr("rules.note.suggest")}>
     {#snippet actions()}
       {#if view.phase === "ready"}
         <Button variant="primary" onclick={(e) => openEditor(null, e.currentTarget as HTMLElement)}>{$tr("rules.add.button")}</Button>

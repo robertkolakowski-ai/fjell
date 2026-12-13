@@ -39,8 +39,8 @@ test("Lagre rapport bekrefter, og ingenting sendes", async ({ page }) => {
   });
   await open(page, "#/settings");
   await page.getByRole("button", { name: "Lagre rapport i diagnosemappen" }).click();
-  await expect(page.locator("p").filter({ hasText: "Rapporten er lagret i Fjells diagnosemappe" })).toBeVisible();
-  await expect(page.getByText("Fjell sender ingenting og åpner ikke e-post", { exact: false })).toBeVisible();
+  await expect(page.locator("p").filter({ hasText: "Rapporten er lagret i Rydds diagnosemappe" })).toBeVisible();
+  await expect(page.getByText("Rydd sender ingenting og åpner ikke e-post", { exact: false })).toBeVisible();
   expect(requests).toEqual([]);
 });
 

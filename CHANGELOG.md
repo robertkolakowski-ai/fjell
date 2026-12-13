@@ -8,6 +8,10 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
+### Endret
+- **Nytt navn i appen: Rydd.** Alle synlige tekster sier «Rydd» i stedet for «Fjell». Installasjonsprogram, produktnavn i skallet og karantenemappen heter fortsatt Fjell; se `docs/design/RYDD.md`.
+- **Enklere navigasjon.** Menyen har fem valg (Hjem, Gjennomgang, Søk, Papirkurv, Innstillinger). Personer og Regler åpnes fra Innstillinger, som nå har en hoppmeny og fem seksjoner. Gamle lenker virker fortsatt.
+
 ### Lagt til
 - **Gratis og ikke-kommersiell linje (M0/Phase 0).** MIT-lisens, ingen betalingsvegger eller annonser, og dokumentasjon som reflecterer dette (README, VEIKART, RELEASE, CHANGELOG).
 - **Agentgraf og gjennomføringsplan.** `docs/FULLVERDIG-PLAN.md` (hvem gør hva, $0-budsjett, akseptkriterier) og `docs/agent-graph/AGENT-GRAF.md` (autonom agent-organisasjon med beslutningsprotokoll: alle valg tas iht planen, uten stopp). Status og beslutningslogg følger i `docs/agent-graph/`.

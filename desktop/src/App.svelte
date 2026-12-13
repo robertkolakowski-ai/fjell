@@ -10,7 +10,7 @@
   import { fmt } from "./lib/i18n";
   import type { AppState } from "./bridge/types";
   import type { IntegrityCode } from "./bridge/types-robust";
-  import { NAV_ROUTES, navFor, navHash, navigate, route, type NavRoute } from "./router";
+  import { NAV_ROUTES, navFor, navHash, navigate, route, type NavRoute, type Route } from "./router";
   import Cards from "./screens/Cards.svelte";
   import Group from "./screens/Group.svelte";
   import Help from "./screens/Help.svelte";
@@ -39,16 +39,10 @@
   let helpOpen = $state(false);
   let counts = $state<AppState | null>(null);
   let version = $state("");
-  let people = $state(0);
-  let rulesActive = $state(0);
 
   // Tellere og versjon i sidemenyen. Hentes ved start, ved rutebytte og hvert 3. sekund mens vinduet er synlig (billig lesing).
   async function refreshCounts(): Promise<void> {
     try { counts = await bridge.getState(); } catch { /* tellere vises bare når de er kjent */ }
-  }
-  // Personer og aktive regler hentes ved start og rutebytte (ikke i 3-sekundersløkken; oversikten er dyrere enn getState).
-  async function refreshV1Counts(): Promise<void> {
-    try { const d = await bridge.getDashboard(); people = d.peopleCount; rulesActive = d.rulesActive; } catch { /* ingen teller */ }
   }
   onMount(() => {
     void refreshCounts();
@@ -65,12 +59,12 @@
   onMount(() => void checkIntegrity());
   const pending = $derived(counts ? counts.perKind.reduce((n, k) => n + k.count, 0) : 0);
   const countOf = (n: NavRoute): { count: string | null; label?: string } => {
-    const v = n === "review" ? pending : n === "trash" ? (counts?.trashCount ?? 0) : n === "people" ? people : n === "rules" ? rulesActive : 0;
-    const label = n === "people" ? $tr("common.count.people", { count: v }) : n === "rules" ? $tr("common.count.rules", { count: v }) : $tr("common.count.photos", { count: v });
+    const v = n === "review" ? pending : n === "trash" ? (counts?.trashCount ?? 0) : 0;
+    const label = $tr("common.count.photos", { count: v });
     return v > 0 ? { count: fmt.number(v), label } : { count: null };
   };
   const iconOf = {
-    home: "home", review: "review", search: "search", people: "people", rules: "rules", trash: "trash", settings: "settings",
+    home: "home", review: "review", search: "search", trash: "trash", settings: "settings",
   } as const satisfies Record<NavRoute, IconName>;
 
   // Første gang: gå til onboarding fra Hjem. Senere starter (og avbrutt skann) går rett til Hjem.
@@ -83,9 +77,12 @@
   function windowKey(e: KeyboardEvent): void {
     if (isHelpKey(e, $route)) { e.preventDefault(); helpOpen = !helpOpen; }
   }
-  const label: Record<NavRoute, "nav.home" | "nav.review" | "nav.search" | "nav.people" | "nav.rules" | "nav.trash" | "nav.settings"> = {
-    home: "nav.home", review: "nav.review", search: "nav.search", people: "nav.people", rules: "nav.rules", trash: "nav.trash", settings: "nav.settings",
+  const label: Record<NavRoute, "nav.home" | "nav.review" | "nav.search" | "nav.trash" | "nav.settings"> = {
+    home: "nav.home", review: "nav.review", search: "nav.search", trash: "nav.trash", settings: "nav.settings",
   };
+  // Tittelen følger selve skjermen: Personer og Regler er undersider under Innstillinger i menyen, men har egen tittel.
+  const titleKey = (r: Route): "nav.people" | "nav.rules" | (typeof label)[NavRoute] =>
+    r.name === "people" ? "nav.people" : r.name === "rules" ? "nav.rules" : label[navFor(r) ?? "home"];
 
   // Fokus til skjermtittel ved rutebytte (skjermleser annonserer ny skjerm); ikke ved første visning.
   let first = true;
@@ -97,10 +94,9 @@
   $effect(() => {
     void $route;
     void refreshCounts();
-    void refreshV1Counts();
   });
   $effect(() => {
-    document.title = `${$tr(label[navFor($route) ?? "home"])} · ${$tr("app.name")}`;
+    document.title = `${$tr(titleKey($route))} · ${$tr("app.name")}`;
   });
 </script>
 

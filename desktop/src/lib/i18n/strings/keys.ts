@@ -862,6 +862,17 @@ export interface MessageParams {
   "smart.consent.off.title": Record<never, never>;
   "smart.consent.off.body": Record<never, never>;
   "smart.consent.confirm": Record<never, never>;
+  "settings.back": Record<never, never>;
+  "settings.sections.label": Record<never, never>;
+  "settings.section.general": Record<never, never>;
+  "settings.section.suggest": Record<never, never>;
+  "settings.section.people": Record<never, never>;
+  "settings.section.data": Record<never, never>;
+  "settings.section.updates": Record<never, never>;
+  "settings.people.body": Record<never, never>;
+  "settings.rules.body": Record<never, never>;
+  "settings.people.open": Record<never, never>;
+  "settings.rules.open": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;
@@ -1125,4 +1136,12 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "smart.consent.stores.title",
   "smart.consent.cost.title",
   "smart.consent.off.title",
+  "settings.back",
+  "settings.section.general",
+  "settings.section.suggest",
+  "settings.section.people",
+  "settings.section.data",
+  "settings.section.updates",
+  "settings.people.open",
+  "settings.rules.open",
 ]);

@@ -37,7 +37,7 @@ test("sidemeny: symbol og ordmerke uten boks; menykolonnen når hele dokumenthø
   await open(page, "#/settings", "nb");
   const brand = page.locator("header .brand");
   await expect(brand.locator("svg.logo")).toBeVisible();
-  await expect(brand.locator(".name")).toHaveText("Fjell");
+  await expect(brand.locator(".name")).toHaveText("Rydd");
   expect(await brand.locator("span.logo").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
   expect(await page.locator(".app").evaluate((e) => getComputedStyle(e).backgroundImage)).toContain("linear-gradient");
   // Aktiv navigasjon: fylt ikon + aria-current

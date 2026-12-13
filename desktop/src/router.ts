@@ -16,8 +16,9 @@ export type Route =
   | { name: "series"; id: number };
 
 export type RouteName = Route["name"];
-/** Toppnivå-valg i navigasjonen. Group/Series/Cards/Onboarding er undersider (Gruppe og Serie hører til Gjennomgang). */
-export const NAV_ROUTES = ["home", "review", "search", "people", "rules", "trash", "settings"] as const satisfies readonly RouteName[];
+/** Toppnivå-valg i navigasjonen (V3 «Rydd»: fem valg). Group/Series/Cards/Onboarding er undersider (Gruppe og Serie hører til
+ *  Gjennomgang), og Personer og Regler hører til Innstillinger. Rutene `#/people` og `#/rules` finnes fortsatt, så gamle lenker virker. */
+export const NAV_ROUTES = ["home", "review", "search", "trash", "settings"] as const satisfies readonly RouteName[];
 export type NavRoute = (typeof NAV_ROUTES)[number];
 
 export const HOME: Route = { name: "home" };
@@ -68,9 +69,9 @@ export function navFor(r: Route): NavRoute | null {
     case "cards": return "review";
     case "search": return "search";
     case "trash": return "trash";
-    case "settings": return "settings";
-    case "people": return "people";
-    case "rules": return "rules";
+    case "settings":
+    case "people":
+    case "rules": return "settings";
     case "onboarding": return null;
   }
 }

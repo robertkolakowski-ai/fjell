@@ -106,12 +106,12 @@ test("installasjon feiler: reserveveien viser lenke til manuell nedlasting, «Ko
   await expect(section(page).getByRole("heading", { name: "Installer manuelt" })).toHaveCount(0);
   await check(page).click();
   // Før installasjonen: brukeren får vite at appen lukkes.
-  await expect(section(page).getByText("Fjell lukkes mens den nye versjonen installeres")).toBeVisible();
+  await expect(section(page).getByText("Rydd lukkes mens den nye versjonen installeres")).toBeVisible();
   await expect(section(page).getByRole("heading", { name: "Installer manuelt" })).toHaveCount(0);
   await install(page).click();
   await expect(status(page)).toContainText("Kunne ikke installere oppdateringen");
   await expect(section(page).getByRole("heading", { name: "Installer manuelt" })).toBeVisible();
-  await expect(section(page).getByText("Lukk Fjell før du kjører filen")).toBeVisible();
+  await expect(section(page).getByText("Lukk Rydd før du kjører filen")).toBeVisible();
   const url = section(page).locator(".manual .url");
   await expect(url).toHaveText(/\/releases\/tag\/beta$/);
   await section(page).getByRole("button", { name: "Kopier lenke" }).click();

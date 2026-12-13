@@ -20,12 +20,16 @@ describe("router", () => {
   it("ugyldig serie-id gir Hjem", () => {
     for (const h of ["#/series", "#/series/abc", "#/series/0", "#/series/-3"]) expect(parseHash(h)).toEqual({ name: "home" });
   });
-  it("Søk, Personer og Regler er toppnivå; Serie hører til Gjennomgang", () => {
-    expect(NAV_ROUTES).toEqual(["home", "review", "search", "people", "rules", "trash", "settings"]);
-    expect(navFor({ name: "people" })).toBe("people");
-    expect(navFor({ name: "rules" })).toBe("rules");
+  it("navigasjonen har fem valg; Personer og Regler hører til Innstillinger, Serie til Gjennomgang", () => {
+    expect(NAV_ROUTES).toEqual(["home", "review", "search", "trash", "settings"]);
+    expect(navFor({ name: "people" })).toBe("settings");
+    expect(navFor({ name: "rules" })).toBe("settings");
     expect(navFor({ name: "series", id: 3 })).toBe("review");
-    expect(navHash("people")).toBe("#/people");
+    expect(navHash("settings")).toBe("#/settings");
+  });
+  it("gamle lenker til Personer og Regler virker fortsatt", () => {
+    expect(parseHash("#/people")).toEqual({ name: "people" });
+    expect(parseHash("#/rules")).toEqual({ name: "rules" });
   });
   it("Gruppe og Kort hører til Gjennomgang i navigasjonen", () => {
     expect(navFor({ name: "group", id: 1 })).toBe("review");
