@@ -244,7 +244,7 @@ Test først; aldri svekke eller hoppe over tester for å få grønt.
 - **V2-1** kan starte når V2-0 er merget. Den trenger ingen F-avgjørelser utover denne planen (tabellform, egen angrelogg), ingen ny avhengighet og ingen modell.
 - **V2-2** krever avgjort spørsmål 1 og 2. **V2-3** krever spørsmål 4, 5 og 16. **V2-5** krever spørsmål 9, og XMP-delen i tillegg spørsmål 18.
 - **V2-W** krever at V1 er Windows-verifisert (`v1/WINDOWS-V1.md`).
-- Produkteier har bekreftet at V2-omfanget er riktig (Pro: «AI-culling, serier, regler, RAW, Lightroom-eksport», jf. forretningsmodell i `VEIKART.md`).
+- Produkteier har bekreftet at V2-omfanget er riktig. Merk: `VEIKART.md` (forretningsmodell) sier at Fjell er gratis og uten betalingsvegger, så det finnes ingen «Pro»-pakke å levere mot; første utgave av planen viste til en slik. «AI-culling» i snever forstand (lukkede øyne, skarphet i ansikt) krever øyemodell og er ikke med i V2 slik planen står (3.3, R9).
 
 ## 13. Revisjon 2026-12-13: hva er endret og hvorfor
 
