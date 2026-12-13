@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Rettet: samtykkedialogen for søk med vanlig språk kunne avbrytes av seg selv.** Åpnet du «På» rett etter «Avbryt», kunne den forsinkede lukkehendelsen fra den forrige dialogen avbryte den nye. Det ga også en tilfeldig feil i `e2e/smartsok.spec.ts` i CI.
 - **Nytt navn i appen: Rydd.** Alle synlige tekster sier «Rydd» i stedet for «Fjell». Installasjonsprogram, produktnavn i skallet og karantenemappen heter fortsatt Fjell; se `docs/design/RYDD.md`.
 - **Oppdateringssjekk ved oppstart er på som standard.** Appen sier fra på Hjem når det finnes en nyere versjon; den installerer aldri av seg selv. Et valg du allerede har lagret beholdes, og du kan slå det av i Innstillinger. Se `docs/PERSONVERN.md`.
 - **Knappen «Installer på PC» på nettsiden.** Vises bare i nettleseren og laster ned siste Windows-installasjon (`Rydd-setup.exe`).

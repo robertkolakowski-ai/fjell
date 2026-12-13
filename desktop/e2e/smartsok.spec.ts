@@ -75,6 +75,28 @@ test("av som standard; nøkkel, samtykke, beskrivelser og søk med vanlig språk
   await expect(page.getByText("Ingen treff").first()).toBeVisible();
 });
 
+// Regresjon: «lukk»-hendelsen fra en programmatisk lukket dialog kommer som egen oppgave. Kom den etter at «På» var valgt på nytt,
+// avbrøt den det nye samtykket og tilbakestilte radioknappen (flaky i CI).
+test("samtykke åpnet på nytt rett etter avbryt blir stående åpent", async ({ page }) => {
+  await open(page, "#/settings");
+  const c = card(page);
+  await c.getByLabel("API-nøkkel fra Anthropic").fill(KEY);
+  await c.getByRole("button", { name: "Lagre nøkkel" }).click();
+  await expect(c.getByText("En nøkkel er lagret. Den vises ikke.")).toBeVisible();
+  await c.getByRole("radio", { name: "På" }).check({ force: true });
+  await expect(page.getByRole("dialog", { name: "Slå på skyanalyse?" })).toBeVisible();
+  await page.evaluate(async () => {
+    const tick = () => new Promise<void>((r) => queueMicrotask(r));
+    const dlg = document.querySelector<HTMLDialogElement>("dialog[aria-labelledby=sc-t]")!;
+    [...dlg.querySelectorAll("button")].find((x) => (x.textContent ?? "").includes("Avbryt"))!.click();
+    for (let i = 0; i < 20; i++) await tick(); // la effektene kjøre, men ikke «lukk»-oppgaven
+    [...document.querySelectorAll<HTMLInputElement>('input[name="smart-enabled"]')].find((i) => i.value === "on")!.click();
+    await new Promise((r) => setTimeout(r, 100));
+  });
+  await expect(page.getByRole("dialog", { name: "Slå på skyanalyse?" })).toBeVisible();
+  await expect(c.getByRole("radio", { name: "På" })).toBeChecked();
+});
+
 test("feil fra tjenesten vises som forklaring, ikke som rå tekst", async ({ page }) => {
   await open(page, "#/settings");
   const c = card(page);
