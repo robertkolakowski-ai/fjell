@@ -19,7 +19,8 @@
   import { cardReason } from "./reason";
   import { zoomKey } from "./seriesState";
   import {
-    clampPan, findGroup, groupItems, listGroups, initialGroup, keeperForKey, movableCards, panBy, panKey, reduceGroup, sizeReport, stackAssets, stepZoom,
+    clampPan, findGroup, groupItems, groupProgress, initialGroup, keeperForKey, keptMarked, listGroups, movableExcept, movedBytes, nextGroupId, panBy, panKey,
+    reduceGroup, sizeReport, stackAssets, stepZoom,
     type GroupEvent, type GroupItem, type GroupState,
   } from "./groupState";
 
@@ -38,7 +39,20 @@
   let protDialog: HTMLDialogElement | undefined = $state();
 
   const items = $derived(view.group ? groupItems(view.group) : []);
-  const movable = $derived(view.group ? movableCards(view.group) : []);
+  /** Kort brukeren har merket «behold» (lokalt; ingenting er bestemt før «Behold dette, flytt N» trykkes). Standard: bare beste beholdes. */
+  let kept: ReadonlySet<number> = $state(new Set());
+  let keepRecorded = false;
+  const movable = $derived(view.group ? movableExcept(view.group, kept) : []);
+  const moveBytes = $derived(movedBytes(movable));
+  const isKept = (it: GroupItem): boolean => it.best || it.protected || (it.cardId !== null && kept.has(it.cardId));
+  function toggleKeep(it: GroupItem): void {
+    if (it.cardId === null || it.best || it.protected) return;
+    const next = new Set(kept);
+    if (next.has(it.cardId)) next.delete(it.cardId); else next.add(it.cardId);
+    kept = next;
+    say($tx(next.has(it.cardId) ? "group.mark.keep" : "group.mark.move") + ", " + $tx("group.item.name", { n: it.n, total: items.length }));
+  }
+  const resetMarks = (): void => { kept = new Set(); say($tx("group.reset")); };
   const busy = $derived(view.phase === "working");
   const best = $derived(items.find((i) => i.best) ?? null);
   const sizes = $derived(sizeReport(items));
@@ -62,7 +76,7 @@
   }
   const panTo = (d: "left" | "right" | "up" | "down"): void => { if (zoom > 1) pan = panBy(pan, d); };
   // Ny gruppe: tilbake til tilpasset visning.
-  $effect(() => { void id; untrack(() => { zoom = 1; pan = { x: 0.5, y: 0.5 }; }); });
+  $effect(() => { void id; untrack(() => { zoom = 1; pan = { x: 0.5, y: 0.5 }; kept = new Set(); keepRecorded = false; }); });
   /** Ctrl + musehjul zoomer alle bildene (knappene gjør det samme). Må være ikke-passiv for å stoppe nettleserzoom. */
   function ctrlWheel(node: HTMLElement): { destroy(): void } {
     const h = (e: WheelEvent): void => {
@@ -108,6 +122,11 @@
   }
   /** Alle grupper til listen ved siden av (leser samme kort som findGroup; vises først når den er lastet). */
   let all: Grp[] = $state([]);
+  const progress = $derived(groupProgress(all, id));
+  const nextId = $derived(nextGroupId(all, id));
+  function skip(): void {
+    navigate(nextId !== null ? { name: "group", id: nextId } : { name: "review", kind: null });
+  }
   async function loadAll(): Promise<void> {
     try {
       const gs = await listGroups(b);
@@ -144,6 +163,9 @@
     if (view.phase !== "ready" || movable.length === 0 || cloud) return;
     send({ type: "start" });
     try {
+      // Bilder merket «behold» avgjøres først (ufarlig), så papirkurven sist, slik at «Angre» tar tilbake flyttingen.
+      const marked = view.group ? keptMarked(view.group, kept) : [];
+      if (marked.length > 0 && !keepRecorded) { await b.decide(marked.map((c) => c.id), "keep"); keepRecorded = true; }
       send({ type: "committed", batch: await b.decide(movable.map((c) => c.id), "trash", confirmed), moved: movable.length });
     } catch (e) {
       if (isProtectedAck(e as BridgeError)) { send({ type: "askProtected" }); return; }
@@ -196,10 +218,20 @@
   {:else if view.phase === "committed"}
     <Banner tone="ok" role="status">
       <p>{$tx("group.committed", { count: view.moved })}</p>
-      {#snippet actions()}<Button onclick={undo}>{$tx("common.undo")}</Button>{/snippet}
+      {#snippet actions()}
+        <Button onclick={undo}>{$tx("common.undo")}</Button>
+        {#if nextId !== null}<Button variant="primary" onclick={skip}>{$tx("group.next")}</Button>{/if}
+      {/snippet}
     </Banner>
   {:else if view.group}
     {#if view.error}<Banner tone="danger" role="alert"><p>{$tx(cloudFromError(view.error) ? "cloud.error.blocked" : "group.error.body")}</p></Banner>{/if}
+
+    {#if progress}
+      <div class="prog">
+        <div class="ptxt"><span class="pn">{$tx("group.progress", { n: progress.n, total: progress.total })}</span><span class="muted">{$tx("group.left", { count: progress.left })}</span></div>
+        <progress class="bar" value={progress.n} max={progress.total} aria-label={$tx("group.progress", { n: progress.n, total: progress.total })}></progress>
+      </div>
+    {/if}
 
     <div class="cq"><div class="layout">
       {#if all.length > 1}
@@ -241,7 +273,7 @@
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
           <ul class="items" aria-label={$tx("group.title")} onkeydown={keydown} use:ctrlWheel style:--cols={Math.min(items.length, 4)}>
             {#each items as it (it.asset)}
-              <li class="item" class:best={it.best}>
+              <li class="item" class:best={it.best} class:keep={isKept(it)} class:move={!isKept(it)}>
                 <div class="media">
                   <!-- svelte-ignore a11y_no_static_element_interactions -->
                   <div class="img" class:pannable={zoom > 1} style:--z={zoom} style:--px={pan.x} style:--py={pan.y}
@@ -250,9 +282,13 @@
                   </div>
                   <span class="num" aria-hidden="true">{it.n}</span>
                   {#if it.best}<span class="flag"><Icon name="check" />{$tx("group.best")}</span>{/if}
+                  <span class="mark" class:mv={!isKept(it)}><Icon name={isKept(it) ? "check" : "trash"} />{$tx(isKept(it) ? "group.mark.keep" : "group.mark.move")}</span>
                 </div>
                 <p class="name">{$tx("group.item.name", { n: it.n, total: items.length })}</p>
                 {#if it.protected}<div class="meta"><Badge tone="warn" label={$tx("group.protected")} /></div>{/if}
+                {#if !it.best && !it.protected}
+                  <Button size="sm" variant="quiet" onStage disabled={busy} onclick={() => toggleKeep(it)}>{$tx(isKept(it) ? "group.toggle.move" : "group.toggle.keep")}</Button>
+                {/if}
                 {#if !it.best}
                   <Button size="sm" variant="quiet" onStage disabled={busy} ariaKeyshortcuts={it.n <= 9 ? String(it.n) : undefined} onclick={() => makeBest(it.asset)}>{$tx("group.make.best")}</Button>
                 {/if}
@@ -260,6 +296,10 @@
             {/each}
           </ul>
           <p class="hint">{$tx("scene.group.pan.hint")}</p>
+        </div>
+        <div class="statusrow">
+          <p class="status">{movable.length > 0 ? $tx("group.status", { count: movable.length, size: fmt.bytes(moveBytes) }) : $tx("group.status.none")}</p>
+          {#if kept.size > 0}<Button size="sm" variant="quiet" disabled={busy} onclick={resetMarks}>{$tx("group.reset")}</Button>{/if}
         </div>
       </div>
 
@@ -306,6 +346,7 @@
     <BottomBar ariaLabel={$tx("group.title")} announce="" label={$tx("group.keep.primary", { count: movable.length })}
       disabled={busy || (!cloud && movable.length === 0)} blocked={!!cloud} describedby="cloud-why" onclick={() => keepPrimary()}>
       {#snippet secondary()}
+        <Button disabled={busy} onclick={skip}>{$tx("group.skip")}</Button>
         <Button disabled={busy} onclick={keepAll}>{$tx("group.keep.all")}</Button>
       {/snippet}
     </BottomBar>
@@ -326,6 +367,15 @@
   /* Egen beholder (ikke .group): container-type gir inneslutning som ville gjort den til forelder for den faste bunnlinjen. */
   .cq { container-type: inline-size; }
   .muted { color: var(--c-text-muted); }
+  .prog { display: grid; gap: var(--space-2); max-inline-size: 24rem; margin-block-end: var(--space-3); }
+  .ptxt { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-2); font-size: var(--fs-sm); font-variant-numeric: var(--num); }
+  .pn { font-weight: var(--fw-semibold); }
+  .bar { inline-size: 100%; block-size: 0.5rem; appearance: none; border: 0; border-radius: var(--radius-pill); background: var(--c-surface-sunken); overflow: hidden; accent-color: var(--c-accent); }
+  .bar::-webkit-progress-bar { background: var(--c-surface-sunken); }
+  .bar::-webkit-progress-value { background: var(--c-accent); border-radius: var(--radius-pill); }
+  .bar::-moz-progress-bar { background: var(--c-accent); }
+  .statusrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); margin-block-start: var(--space-3); }
+  .status { margin: 0; font-weight: var(--fw-semibold); font-variant-numeric: var(--num); }
   .lead { margin: 0 0 var(--space-3); font-size: var(--fs-sm); max-inline-size: 62ch; }
   :global(.group .banner p) { margin: 0; }
   ul { list-style: none; margin: 0; padding: 0; }
@@ -368,6 +418,12 @@
   /* Moseskilt i hjørnet (ikon + tekst); aldri farget bakgrunn bak bildet. */
   .flag { position: absolute; inset-block-end: var(--space-2); inset-inline-start: var(--space-2); display: inline-flex; align-items: center; gap: var(--space-1); max-inline-size: calc(100% - var(--space-4)); padding: 0 var(--space-2); border-radius: var(--radius-xs); background: var(--c-stage-ok); color: var(--c-stage); font-size: var(--fs-sm); font-weight: var(--fw-semibold); pointer-events: none; }
   .flag :global(.icon) { inline-size: 1rem; block-size: 1rem; flex: none; }
+  /* Merke øverst til høyre: Beholdes (grønt) eller Flyttes til papirkurv (rødt); alltid ikon + tekst. */
+  .mark { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); display: inline-flex; align-items: center; gap: var(--space-1); max-inline-size: calc(100% - 3.5rem); padding: 0 var(--space-2); border-radius: var(--radius-xs); background: var(--c-stage-ok); color: var(--c-stage); font-size: var(--fs-sm); font-weight: var(--fw-semibold); pointer-events: none; }
+  .mark.mv { background: var(--c-stage-danger); }
+  .mark :global(.icon) { inline-size: 1rem; block-size: 1rem; flex: none; }
+  .item.move .img { outline: 2px solid var(--c-stage-danger); outline-offset: 2px; }
+  .item.keep .img { outline: 2px solid var(--c-stage-ok); outline-offset: 2px; }
   .name { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
   .meta { display: flex; flex-wrap: wrap; gap: var(--space-1); }
   .item :global(.btn) { margin-block-start: auto; justify-content: center; }
@@ -419,7 +475,8 @@
   .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-3); }
   @media (forced-colors: active) {
     .item.best .img { outline-color: Highlight; }
-    .flag { background: Highlight; color: HighlightText; }
+    .flag, .mark, .mark.mv { background: Highlight; color: HighlightText; }
+    .item.move .img { outline-style: dashed; outline-color: CanvasText; }
     .gl.cur { border-color: Highlight; }
     .num, .scene { border: var(--border-width) solid CanvasText; }
   }

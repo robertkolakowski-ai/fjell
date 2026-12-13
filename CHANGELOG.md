@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Gjennomgang har kategorivalg og viser én gruppe om gangen med tydelige merker.** Øverst i Gjennomgang velger du kategori (med antall). I en gruppe ser du «Gruppe n av N», fremdrift og et merke på hvert bilde: «Beholdes» eller «Flyttes til papirkurv». Du kan bytte per bilde, bruke anbefalingen på nytt, hoppe over gruppen eller gå videre til neste. Ingenting flyttes før du bekrefter, og alt kan angres. Se `docs/design/RYDD.md`.
 - **Nytt navn i appen: Rydd.** Alle synlige tekster sier «Rydd» i stedet for «Fjell». Installasjonsprogram, produktnavn i skallet og karantenemappen heter fortsatt Fjell; se `docs/design/RYDD.md`.
 - **Oppdateringssjekk ved oppstart er på som standard.** Appen sier fra på Hjem når det finnes en nyere versjon; den installerer aldri av seg selv. Et valg du allerede har lagret beholdes, og du kan slå det av i Innstillinger. Se `docs/PERSONVERN.md`.
 - **Knappen «Installer på PC» på nettsiden.** Vises bare i nettleseren og laster ned siste Windows-installasjon (`Rydd-setup.exe`).

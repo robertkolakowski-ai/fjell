@@ -875,6 +875,17 @@ export interface MessageParams {
   "settings.rules.open": Record<never, never>;
   "install.button": Record<never, never>;
   "install.note": Record<never, never>;
+  "review.tabs.label": Record<never, never>;
+  "group.progress": { n: string | number; total: string | number };
+  "group.left": { count: number };
+  "group.mark.keep": Record<never, never>;
+  "group.mark.move": Record<never, never>;
+  "group.toggle.keep": Record<never, never>;
+  "group.toggle.move": Record<never, never>;
+  "group.skip": Record<never, never>;
+  "group.reset": Record<never, never>;
+  "group.status": { count: number; size: string | number };
+  "group.status.none": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;
@@ -1148,4 +1159,14 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "settings.rules.open",
   "install.button",
   "install.note",
+  "review.tabs.label",
+  "group.progress",
+  "group.left",
+  "group.mark.keep",
+  "group.mark.move",
+  "group.toggle.keep",
+  "group.toggle.move",
+  "group.skip",
+  "group.reset",
+  "group.status.none",
 ]);

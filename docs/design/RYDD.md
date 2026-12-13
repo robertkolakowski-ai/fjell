@@ -15,10 +15,18 @@ Status: fase 1 av designforslaget «Rydd» (se artefakten «Rydd – nytt design
 - Innstillinger er delt i fem seksjoner med overskrift: Generelt, Forslag, Personer og regler, Data og personvern, Oppdateringer. En hoppmeny øverst (knapper, ikke ankerlenker, fordi hash-ruteren ellers ville tolket dem som rutebytte) flytter fokus og rulling til seksjonen; rulling er av ved redusert bevegelse.
 - Nye kort i «Personer og regler» med forklaring, teller og lenke. Tellerne hentes fra `getDashboard` når Innstillinger åpnes og vises bare når de er over 0. Menyen henter dem ikke lenger.
 
+## Fase B: Gjennomgang
+
+- `CategoryTabs.svelte`: kategorivalg øverst i Gjennomgang (Eksakte duplikater, Like bilder, Uskarpe, Skjermbilder, Serier, Regelforslag) med ikon, navn og antall fra `getState().perKind`. Hver kategori er en egen rute, så komponenten er `nav` med `aria-current="page"`, ikke ARIA-faner. Antallet vises bare når tallet er kjent.
+- Gruppevisningen (`Group.svelte`) viser «Gruppe n av N» og «m igjen» med fremdriftslinje (`<progress>`), og hvert bilde har et merke med ikon og tekst: «Beholdes» eller «Flyttes til papirkurv». Farge alene bærer aldri betydningen.
+- Standard er uendret: beste bilde beholdes, resten flyttes. Under hvert bilde kan brukeren bytte mellom «Behold dette» og «Flytt dette». Valget er lokalt i skjermen og endrer ingenting før «Behold dette, flytt N til papirkurv» trykkes. «Bruk anbefaling» tilbakestiller merkene.
+- Ved bekreftelse avgjøres bilder merket «behold» først (`decide(..., "keep")`), deretter flyttes resten til papirkurven (`decide(..., "trash")`). Da tar én «Angre» tilbake flyttingen. Keeperen er alltid blant de beholdte, så minst ett bilde blir igjen, og beskyttede bilder flyttes aldri. Reglene i `CLAUDE.md` om trygg sletting er uendret: ingen ny slettesti, ingen svekkede tester.
+- «Hopp over» går til neste gruppe uten å bestemme noe; etter en ferdig gruppe finnes «Neste gruppe».
+- Rene hjelpefunksjoner (`groupProgress`, `nextGroupId`, `movableExcept`, `keptMarked`, `movedBytes`) ligger i `groupState.ts` og er enhetstestet.
+
 ## Ikke i denne fasen
 
 - Varm papir-palett, Schibsted Grotesk og nytt merke (to fjelltopper). V2-merket beholdes.
-- Kategorifaner i Gjennomgang og «én gruppe om gangen» med Beholdes/Flyttes-merker utover det V2 har.
 - Detaljpanel med filnavn, mappe, dato og oppløsning: kjernen leverer ikke disse feltene til kortene (V2 del 11), så det krever en egen kjernefase.
 - Tall i prototypen (934 MB, 305 bilder) var illustrative.
 
