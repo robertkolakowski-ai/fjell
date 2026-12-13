@@ -29,16 +29,20 @@ test("Hopp til hovedinnhold er første stopp og flytter fokus til innholdet", as
   expect(await fokusI(page, "main")).toBe(true);
 });
 
-test("navigasjonen kan brukes med tastatur til Personer og Regler, og fokus havner på h1", async ({ page }) => {
+test("Personer og Regler nås med tastatur fra Innstillinger, og fokus havner på h1", async ({ page }) => {
   await scanned(page, "#/");
   const nav = page.getByRole("navigation", { name: "Hovednavigasjon" });
   await tilToppen(page);
-  await tabTil(page, "Personer");
+  await tabTil(page, "Innstillinger");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { level: 1, name: "Innstillinger" })).toBeFocused();
+  await tabTil(page, "Åpne Personer");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Personer" })).toBeFocused();
-  await expect(nav.getByRole("link", { name: /Personer/ })).toHaveAttribute("aria-current", "page");
-  await tilToppen(page);
-  await tabTil(page, "Regler");
+  await expect(nav.getByRole("link", { name: /Innstillinger/ })).toHaveAttribute("aria-current", "page");
+  await tabTil(page, "Tilbake til Innstillinger");
+  await page.keyboard.press("Enter");
+  await tabTil(page, "Åpne Regler");
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1, name: "Regler" })).toBeFocused();
   await expect(page).toHaveTitle(/Regler/);

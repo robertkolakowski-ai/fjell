@@ -25,14 +25,16 @@ async function scanned(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Rask opprydding" }).waitFor();
 }
 
-test("navigasjon: Personer og Regler er toppnivå, Serie hører til Gjennomgang", async ({ page }) => {
+test("navigasjon: fem valg, Personer og Regler ligger under Innstillinger, Serie hører til Gjennomgang", async ({ page }) => {
   await open(page, "#/");
   const nav = page.getByRole("navigation", { name: "Hovednavigasjon" });
-  await expect(nav.getByRole("link")).toHaveText([/Hjem/, /Gjennomgang/, /Søk/, /Personer/, /Regler/, /Papirkurv/, /Innstillinger/]);
-  await nav.getByRole("link", { name: /Personer/ }).click();
+  await expect(nav.getByRole("link")).toHaveText([/Hjem/, /Gjennomgang/, /Søk/, /Papirkurv/, /Innstillinger/]);
+  await nav.getByRole("link", { name: /Innstillinger/ }).click();
+  await page.getByRole("link", { name: "Åpne Personer" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Personer" })).toBeFocused();
-  await expect(nav.getByRole("link", { name: /Personer/ })).toHaveAttribute("aria-current", "page");
-  await nav.getByRole("link", { name: /Regler/ }).click();
+  await expect(nav.getByRole("link", { name: /Innstillinger/ })).toHaveAttribute("aria-current", "page");
+  await page.getByRole("link", { name: "Tilbake til Innstillinger" }).click();
+  await page.getByRole("link", { name: "Åpne Regler" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Regler" })).toBeVisible();
   await go(page, "#/series/41");
   await expect(page.getByRole("heading", { level: 1, name: "Sammenlign bildene i serien" })).toBeVisible();

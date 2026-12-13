@@ -98,7 +98,7 @@
 </script>
 
 <section class="people" bind:this={root}>
-  <PageHeader title={$tr("people.title.label")} description={view.faceIndex ? $tr("people.description") : undefined} />
+  <PageHeader title={$tr("people.title.label")} back={{ href: "#/settings", label: $tr("settings.back") }} description={view.faceIndex ? $tr("people.description") : undefined} />
   <LiveRegion message={announce} />
 
   {#if view.phase === "loading"}

@@ -134,7 +134,7 @@ Regelvilkåret `in_album` tar et albumnummer, og brukeren har ingen måte å fin
 
 ## 10. Status etter integrasjon
 
-Alle skjermene i del 1 er bygget; `placeholder.todo` er fjernet. Navigasjonen viser teller for Gjennomgang (alle seks typer), Personer (når ansiktsindeksen er på), Regler (aktive) og Papirkurv; tellerne for Personer og Regler hentes fra `getDashboard` ved start og rutebytte. Hjem viser oversikten (`DashboardPanel`) med små tellere som lenker til serier, personer og regler.
+Alle skjermene i del 1 er bygget; `placeholder.todo` er fjernet. Navigasjonen viser teller for Gjennomgang (alle seks typer) og Papirkurv. Fra «Rydd»-fasen (`docs/design/RYDD.md`) ligger Personer og Regler under Innstillinger; tellerne for dem hentes fra `getDashboard` når Innstillinger åpnes, og rutene `#/people` og `#/rules` virker som før. Hjem viser oversikten (`DashboardPanel`) med små tellere som lenker til serier, personer og regler.
 
 | Område | Dekning |
 |---|---|

@@ -24,7 +24,7 @@ test("Innstillinger har sikkerhetskopi, indeksering og diagnose med personvernno
   await expect(page.getByRole("group", { name: "Sikkerhetskopi av indeksen" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Indeksering" })).toBeVisible();
   await expect(page.getByRole("group", { name: "Diagnose" })).toBeVisible();
-  await expect(page.getByText("Fjell sender ingenting noe sted", { exact: false })).toBeVisible();
+  await expect(page.getByText("Rydd sender ingenting noe sted", { exact: false })).toBeVisible();
   await expect(page.getByRole("list", { name: "Kopier av indeksen" }).getByRole("listitem")).toHaveCount(2);
   // Rapporten har bare koder og tall.
   const text = await page.getByLabel("Slik ser rapporten ut").inputValue();
