@@ -329,7 +329,7 @@ export const en: Readonly<Record<MessageKey, string>> = {
   "update.manual.failed": "Could not copy the link. It is selected: press Ctrl+C to copy.",
   "update.blocked": "You cannot install while a scan is running. The app restarts during installation, which would interrupt the scan. Pause or cancel the scan on Home, or wait until it finishes.",
   "update.auto.label": "Check automatically at startup",
-  "update.auto.note": "Off by default: the app only checks when you press “Check for update”. The request sends only the app version and operating system, never photos, paths or file names. Nothing is installed unless you press “Install and restart”.",
+  "update.auto.note": "On by default: the app checks at startup whether a newer version exists and tells you on Home. The request sends only the app version and operating system, never photos, paths or file names. Turn it off if you would rather check yourself with “Check for update”. Nothing is installed until you press “Install and restart”.",
   "update.auto.error": "Could not save the choice. The setting is unchanged.",
   "home.update.banner": "Version {version} is available.",
   "cloud.title": "This folder syncs with {provider, select, icloud {iCloud} onedrive {OneDrive} dropbox {Dropbox} other {a cloud service}}",
@@ -874,4 +874,6 @@ export const en: Readonly<Record<MessageKey, string>> = {
   "settings.rules.body": "Let Rydd treat certain photos the same way every time. You decide, and everything can be undone.",
   "settings.people.open": "Open People",
   "settings.rules.open": "Open Rules",
+  "install.button": "Install on PC",
+  "install.note": "For Windows 10 and 11",
 };

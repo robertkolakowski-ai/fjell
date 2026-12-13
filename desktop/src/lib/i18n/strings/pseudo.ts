@@ -329,7 +329,7 @@ export const pseudo: Readonly<Record<MessageKey, string>> = {
   "update.manual.failed": "[Künnæ ikkæ køpiæræ lænkæn. Dæn ær mærkæt: trykk Ctrl+C før å køpiæræ.·····················]",
   "update.blocked": "[Dü kån ikkæ instållæræ mæns æn skånning pågår. Åppæn stårtær på nytt ündær instållåsjønæn, øg dæt villæ åvbrütt skånningæn. Påüsæ ællær åvbryt skånningæn på Hjæm, ællær vænt til dæn ær færdig.··························································]",
   "update.auto.label": "[Sjækk åütømåtisk væd øppstårt·········]",
-  "update.auto.note": "[Åv søm ståndård: åppæn sjækkær båræ når dü trykkær «Sæ ættær øppdåtæring». Føræspørsælæn sændær kün åppværsjøn øg øpæråtivsystæm, åldri bildær, stiær ællær filnåvn. Ingænting instållæræs ütæn åt dü trykkær «Instållær øg stårt på nytt».·······································································]",
+  "update.auto.note": "[På søm ståndård: åppæn sjækkær væd øppstårt øm dæt finnæs æn nyæræ værsjøn øg siær frå på Hjæm. Føræspørsælæn sændær kün åppværsjøn øg øpæråtivsystæm, åldri bildær, stiær ællær filnåvn. Slå åv hvis dü båræ vil sjækkæ sælv mæd «Sæ ættær øppdåtæring». Ingænting instållæræs ütæn åt dü trykkær «Instållær øg stårt på nytt».································································································]",
   "update.auto.error": "[Künnæ ikkæ lågræ vålgæt. Innstillingæn ær üændræt.···············]",
   "home.update.banner": "[Ny værsjøn {version} ær tilgjængælig.·········]",
   "cloud.title": "[Måppæn synkrønisæræs mæd {provider, select, icloud {iCløüd} onedrive {ØnæDrivæ} dropbox {Drøpbøx} other {æn skytjænæstæ}}············]",
@@ -874,4 +874,6 @@ export const pseudo: Readonly<Record<MessageKey, string>> = {
   "settings.rules.body": "[Lå Rydd bæhåndlæ bæstæmtæ bildær likt hvær gång. Dü bæstæmmær, øg ålt kån ångræs.·························]",
   "settings.people.open": "[Åpnæ Pærsønær····]",
   "settings.rules.open": "[Åpnæ Ræglær····]",
+  "install.button": "[Instållær på PC·····]",
+  "install.note": "[Før Windøws 10 øg 11······]",
 };

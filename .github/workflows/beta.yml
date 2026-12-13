@@ -140,7 +140,7 @@ jobs:
             "- Commit: $sha",
             "- SHA-256 ($($setup.Name)): $sha256",
             "",
-            "Appen oppdaterer seg selv fra latest.json. Første installasjon gjøres manuelt, se docs/OPPDATERING.md.",
+            "Appen oppdaterer seg selv fra latest.json. Første installasjon: last ned Rydd-setup.exe (samme fil som pakken over), se docs/OPPDATERING.md.",
             "",
             "Endringer:",
             $notes
@@ -172,10 +172,15 @@ jobs:
           }
           gh release upload beta "$dir/$($env:SETUP)" "$dir/$($env:SETUP).sig" --clobber
           if ($LASTEXITCODE -ne 0) { throw "opplasting av pakke og signatur feilet" }
+          # Fast filnavn til «Installer på PC» på nettsiden (rydd.kolakowski.no/download peker hit). Samme fil som versjonspakken;
+          # oppdateringen i appen bruker fortsatt den versjonerte pakken i latest.json.
+          Copy-Item "$dir/$($env:SETUP)" "$dir/Rydd-setup.exe" -Force
+          gh release upload beta "$dir/Rydd-setup.exe" --clobber
+          if ($LASTEXITCODE -ne 0) { throw "opplasting av Rydd-setup.exe feilet" }
           gh release upload beta "$dir/latest.json" --clobber
           if ($LASTEXITCODE -ne 0) { throw "opplasting av latest.json feilet" }
           # Rydd bort eldre pakker (filnavnet inneholder versjonen) etter at ny manifest er på plass.
-          $keep = @($env:SETUP, "$($env:SETUP).sig", "latest.json")
+          $keep = @($env:SETUP, "$($env:SETUP).sig", "latest.json", "Rydd-setup.exe")
           foreach ($name in (gh release view beta --json assets --jq '.assets[].name')) {
             if ($keep -notcontains $name) { gh release delete-asset beta $name --yes }
           }

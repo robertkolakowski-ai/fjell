@@ -17,7 +17,7 @@ Lokale og dev-bygg har versjon `0.0.0`, så de ser alltid en nyere beta. CI-bygg
 
 ### Hva brukeren ser og kan styre
 
-- Oppdateringssjekk skjer bare når du trykker «Se etter oppdatering», eller ved oppstart hvis du har slått på «Sjekk automatisk ved oppstart». Standard er **av**.
+- Oppdateringssjekk skjer ved oppstart («Sjekk automatisk ved oppstart», **på som standard**, kan slås av i Innstillinger) og når du trykker «Se etter oppdatering». Funnet oppdatering vises som banner på Hjem. Et valg som allerede er lagret (av eller på) endres ikke av standarden.
 - Forespørselen sender kun appversjon og operativsystem (HTTP GET), aldri bilder, stier eller filnavn. Se [PERSONVERN.md](PERSONVERN.md).
 - Fjell installerer aldri av seg selv: du må trykke «Installer og start på nytt».
 - Før du trykker, sier appen fra om at Fjell lukkes mens den nye versjonen installeres, og starter igjen etterpå.
@@ -75,6 +75,8 @@ Den private nøkkelen er laget av Claude og skal ikke ligge i repoet eller i noe
 Uten secreten bygger workflowen en usignert pakke, publiserer ingenting og avslutter grønt med en tydelig advarsel i kjøringsloggen.
 
 ### Første gang
+
+På nettsiden (rydd.kolakowski.no) finnes knappen «Installer på PC» i menyen. Den peker på `/download`, som Vercel (`vercel.json`, `redirects`) sender videre til `https://github.com/robertkolakowski-ai/fjell/releases/download/beta/Rydd-setup.exe`. Beta-workflowen laster opp denne filen med fast navn ved siden av den versjonerte pakken. Knappen vises ikke i selve appen.
 
 Appen kan ikke oppdatere seg før den første versjonen med oppdaterer er installert.
 

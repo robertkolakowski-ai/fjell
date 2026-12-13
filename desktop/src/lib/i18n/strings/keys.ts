@@ -873,6 +873,8 @@ export interface MessageParams {
   "settings.rules.body": Record<never, never>;
   "settings.people.open": Record<never, never>;
   "settings.rules.open": Record<never, never>;
+  "install.button": Record<never, never>;
+  "install.note": Record<never, never>;
 }
 
 export type MessageKey = keyof MessageParams;
@@ -1144,4 +1146,6 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "settings.section.updates",
   "settings.people.open",
   "settings.rules.open",
+  "install.button",
+  "install.note",
 ]);

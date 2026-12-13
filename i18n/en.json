@@ -326,7 +326,7 @@
   "update.manual.failed": {"t": "Could not copy the link. It is selected: press Ctrl+C to copy.", "ctx": "Feilmelding etter «Kopier lenke». Lenken er da merket i feltet"},
   "update.blocked": {"t": "You cannot install while a scan is running. The app restarts during installation, which would interrupt the scan. Pause or cancel the scan on Home, or wait until it finishes.", "ctx": "Forklaring når «Installer og start på nytt» er deaktivert"},
   "update.auto.label": {"t": "Check automatically at startup", "ctx": "Bryter. Av som standard", "len": "short"},
-  "update.auto.note": {"t": "Off by default: the app only checks when you press “Check for update”. The request sends only the app version and operating system, never photos, paths or file names. Nothing is installed unless you press “Install and restart”.", "ctx": "Forklaring under bryteren. Skal si hva som sendes"},
+  "update.auto.note": {"t": "On by default: the app checks at startup whether a newer version exists and tells you on Home. The request sends only the app version and operating system, never photos, paths or file names. Turn it off if you would rather check yourself with “Check for update”. Nothing is installed until you press “Install and restart”.", "ctx": "Forklaring under bryteren. Skal si hva som sendes"},
   "update.auto.error": {"t": "Could not save the choice. The setting is unchanged.", "ctx": "Feilmelding for bryteren"},
   "home.update.banner": {"t": "Version {version} is available.", "ctx": "Banner på Hjem. Lenke til Innstillinger følger. {version} = ny versjon"},
   "cloud.title": {"t": "This folder syncs with {provider, select, icloud {iCloud} onedrive {OneDrive} dropbox {Dropbox} other {a cloud service}}", "ctx": "Tittel på skyadvarsel. {provider} = icloud, onedrive eller dropbox"},
@@ -870,5 +870,7 @@
   "settings.people.body": {"t": "See the people Rydd has found, name them and protect them. Off until you turn it on.", "ctx": "Kort forklaring under Personer i Innstillinger"},
   "settings.rules.body": {"t": "Let Rydd treat certain photos the same way every time. You decide, and everything can be undone.", "ctx": "Kort forklaring under Regler i Innstillinger"},
   "settings.people.open": {"t": "Open People", "ctx": "Lenke til Personer fra Innstillinger", "len": "short"},
-  "settings.rules.open": {"t": "Open Rules", "ctx": "Lenke til Regler fra Innstillinger", "len": "short"}
+  "settings.rules.open": {"t": "Open Rules", "ctx": "Lenke til Regler fra Innstillinger", "len": "short"},
+  "install.button": {"t": "Install on PC", "ctx": "Knapp i menyen, bare på nettsiden (ikke i selve appen). Laster ned installasjonsfilen", "len": "short"},
+  "install.note": {"t": "For Windows 10 and 11", "ctx": "Liten tekst under installasjonsknappen", "len": "short"}
 }
