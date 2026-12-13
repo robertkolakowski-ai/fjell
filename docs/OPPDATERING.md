@@ -80,9 +80,9 @@ På nettsiden (rydd.kolakowski.no) finnes knappen «Installer på PC» i menyen.
 
 Appen kan ikke oppdatere seg før den første versjonen med oppdaterer er installert.
 
-1. Start `beta`-workflowen manuelt fra `main` (Actions → beta → Run workflow) og vent til jobben er grønn. Windows-jobber kjører bare på forespørsel (eiers beslutning 2026-12-12), så en sammenslåing til `main` bygger ingenting av seg selv. Inntil første kjøring er grønn, gir knappen «Installer på PC» 404.
+1. Slå sammen til `main` (eller start `beta`-workflowen manuelt fra Actions → beta → Run workflow) og vent til jobben er grønn. Beta bygges automatisk når en sammenslåing rører `desktop/`, `core/`, `i18n/` eller `tools/` (eiers beslutning 2026-12-13). Inntil første kjøring er grønn, gir knappen «Installer på PC» 404.
 2. Last ned `Fjell_0.1.<N>_x64-setup.exe` fra Releases → `beta` **én gang** og installer den.
-3. Slå sammen en ny endring til `main`, start `beta` på nytt og vent på grønn kjøring, åpne appen og trykk «Se etter oppdatering». Den skal tilby `0.1.<N+1>`. Dette er den første ekte kontrollen av hele kjeden og er ikke gjort ennå.
+3. Slå sammen en ny endring til `main`, vent på ny grønn kjøring, åpne appen og trykk «Se etter oppdatering». Den skal tilby `0.1.<N+1>`. Dette er den første ekte kontrollen av hele kjeden og er ikke gjort ennå.
 
 Deretter oppdaterer appen seg selv.
 
