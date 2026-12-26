@@ -6,8 +6,9 @@ Fjell er en ikke-kommersiell, gratis app som opererer direkte på biblioteket di
 - **Sletting går alltid via papirkurv** (30 dager, konfigurerbart). Ingenting slettes permanent uten
   eksplisitt bekreftelse, og alt kan angres.
 - **Originalfiler endres aldri.** De flyttes til en karantene som bare forlates ved «Tøm» med bekreftelse.
-- **Ingen nettverk i analysen.** Bilder, stier og metadata forlater aldri maskinen. Den eneste nettverkskallen
-  er oppdateringssjekken, som kjører ved oppstart (på som standard, kan slås av).
+- **Ingen nettverk i analysen i standardmodus.** Bilder, stier og metadata forlater da aldri maskinen. Det eneste nettverkskallet
+  er oppdateringssjekken, som kjører ved oppstart (på som standard, kan slås av). Unntaket er den valgfrie skyanalysen i Søk:
+  den er av som standard, krever nøkkel og samtykke, og sender nedskalerte kopier til en skytjeneste.
 
 ## Sjekkliste for bidragsytere
 
