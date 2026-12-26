@@ -14,7 +14,7 @@
 | 2 | **Ikke kommersielt** | Ingen betalingsvegger, betalingsautomasjon, telemetri for inntekt, oppgraderingskjøp eller annonser i produktet. Appen distribueres fritt. |
 | 3 | **Ikke-kommersiell lisens for kode** | Gjenværende programmeringskode under en OSI-godkjent, ikke-kommersiell vennlig lisens (forslag: **MIT**, alternativ Apache-2.0). Innerhalb MIT er det ingen kopibegrensninger; SignPath Foundation krever en OSI-lisens uten kommersiell dobbellisens (se §10). |
 | 4 | **Modeller med permissive lisenser** | Kun MIT / Apache-2.0 / BSD / 0BSD / CC0 for vekter, og treningsdatavilkår som eieren kan ta i voksen alder (jf. `docs/v1/MODELLER.md` avsnitt 7). Ingen modeller som krever betaling eller ikke-kommersiell-begrensede vekter. |
-| 5 | **On-device** (CLAUDE.md, ufravikelig) | Ingen bilder, stier, filnavn eller embeddings forlater maskinen i standardmodus. Ingen telemetri. Ingen eksterne CDN-er eller fonter. Den eneste nettverkskall er oppdateringssjekken (brukerstyrt, av som standard). |
+| 5 | **On-device** (CLAUDE.md, ufravikelig) | Ingen bilder, stier, filnavn eller embeddings forlater maskinen i standardmodus. Ingen telemetri. Ingen eksterne CDN-er eller fonter. Den eneste nettverkskall er oppdateringssjekken (brukerstyrt; sjekken ved oppstart er på som standard og kan slås av). |
 | 6 | **Trygg sletting** (CLAUDE.md, ufravikelig) | Ingen hard sletting uten eksplisitt varsel og bekreftelse. Alt kan angres. Originalfiler endres aldri (innhold). Bare `Confirmed`/`PurgeTicket`/`PermanentAck`-veier. Ingen test svekkes uten begrunnelse. |
 | 7 | **Verifisert på Windows** | En «ferdig» app er ikke ferdig før M9-punktene (Windows-kjøring, Papirkurv, skjermleser, ytelse, installasjon) er kryss av med ekte data. Linux-måling alene er ikke nok. |
 
