@@ -104,7 +104,7 @@ Fjell deler ikke data med noen. Det finnes ingen server å dele med. Du kan selv
 ## Nettverk
 
 - Fjell har ingen egen nettverkskode og ingen innebygd nettleser mot eksterne sider; unntakene er oppdateringsprogramtillegget til Tauri (beta-kanalen, se «Oppdateringssjekk») og den valgfrie skyanalysen for søk med vanlig språk (av som standard, se «Søk med vanlig språk (valgfri skyanalyse)»; egen crate `fjell-smartnet`). Innholdsregelen (CSP) i appvinduet tillater kun intern kommunikasjon mellom grensesnitt og Fjells egen kjerne (`ipc:`), ingen internettadresser, ingen eksterne fonter eller skript.
-- **Oppdateringssjekk (beta):** se [Oppdateringssjekk](#oppdateringssjekk-beta-kanalen). Dette er et unntak fra at Fjell ellers ikke kontakter noen; det skjer bare på ditt initiativ eller hvis du har slått det på.
+- **Oppdateringssjekk (beta):** se [Oppdateringssjekk](#oppdateringssjekk-beta-kanalen). Dette er et unntak fra at Fjell ellers ikke kontakter noen; det skjer ved oppstart (på som standard, kan slås av) og når du trykker «Se etter oppdatering».
 - **Installasjon:** installasjonsprogrammet kan hente Microsofts WebView2 hvis det mangler på maskinen. Det er installasjonsprogrammet (ikke Fjell) og kontakter bare Microsoft.
 - **WebView2** (Microsofts nettleserkomponent) oppdateres av Windows/Microsoft på egen hånd og er ikke en del av Fjell. Fjell sender ikke noe gjennom den.
 - **Nettverksstasjoner** (UNC): Fjell leser filer fra stasjonen du selv har valgt, via Windows. Det er ikke et kall til en tjeneste.

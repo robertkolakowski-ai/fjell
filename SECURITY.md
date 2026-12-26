@@ -7,7 +7,7 @@ Fjell er en ikke-kommersiell, gratis app som opererer direkte på biblioteket di
   eksplisitt bekreftelse, og alt kan angres.
 - **Originalfiler endres aldri.** De flyttes til en karantene som bare forlates ved «Tøm» med bekreftelse.
 - **Ingen nettverk i analysen.** Bilder, stier og metadata forlater aldri maskinen. Den eneste nettverkskallen
-  er oppdateringssjekken, som er brukerstyrt og av som standard.
+  er oppdateringssjekken, som kjører ved oppstart (på som standard, kan slås av).
 
 ## Sjekkliste for bidragsytere
 
