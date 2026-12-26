@@ -16,7 +16,7 @@ Fjell er en bildeoppryddingsapp for Windows-PC (Tauri 2 + Rust-kjerne). Den finn
 - On-device først: ingen bilder, stier eller filnavn forlater enheten i standardmodus. Ingen telemetri.
 - Ingen eksterne CDN-er eller fonter. Alt bundles.
 - Frontend har ingen filsystem-, shell- eller nettverkstilgang (CSP og Tauri-capabilities). Filoperasjoner skjer i Rust bak kommandoer.
-- Det finnes bare to nettverkskall. Det ene er oppdateringssjekken (brukerstyrt, automatisk sjekk ved oppstart er på som standard og kan slås av i Innstillinger, eiers beslutning 2026-12-13; `docs/OPPDATERING.md`). Det andre er den valgfrie skyanalysen i Søk (`fjell-smartnet`, eiers beslutning 2026-12-12): den er av som standard, krever nøkkel og samtykke, og er det eneste som sender bilder ut av maskinen (`docs/PERSONVERN.md`). Nye nettverkskall krever beslutning fra eier. Voktes av `desktop/src/lib/nonet.test.ts` og `desktop/e2e/nonet.spec.ts`.
+- Det finnes bare to nettverkskall. Det ene er oppdateringssjekken (brukerstyrt, automatisk sjekk ved oppstart er på som standard og kan slås av i Innstillinger, eiers beslutning 2026-12-13; `docs/OPPDATERING.md`). Det andre er den valgfrie skyanalysen i Søk (`fjell-smartnet`, eiers beslutning 2026-12-12): den er av som standard, krever nøkkel og samtykke, og er det eneste som sender bilder (nedskalerte kopier) ut av maskinen (`docs/PERSONVERN.md`). Nye nettverkskall krever beslutning fra eier. Voktes av `desktop/src/lib/nonet.test.ts` og `desktop/e2e/nonet.spec.ts`.
 
 ## Kvalitetskrav
 

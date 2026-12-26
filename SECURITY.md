@@ -8,7 +8,7 @@ Fjell er en ikke-kommersiell, gratis app som opererer direkte på biblioteket di
 - **Originalfiler endres aldri.** De flyttes til en karantene som bare forlates ved «Tøm» med bekreftelse.
 - **Ingen nettverk i analysen i standardmodus.** Bilder, stier og metadata forlater da aldri maskinen. Det eneste nettverkskallet
   er oppdateringssjekken, som kjører ved oppstart (på som standard, kan slås av). Unntaket er den valgfrie skyanalysen i Søk:
-  den er av som standard, krever nøkkel og samtykke, og sender bilder til en skytjeneste.
+  den er av som standard, krever nøkkel og samtykke, og sender nedskalerte kopier til en skytjeneste.
 
 ## Sjekkliste for bidragsytere
 
