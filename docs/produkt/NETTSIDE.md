@@ -26,7 +26,7 @@ Ansiktsgjenkjenning · iCloud-/OneDrive-opprydding (skymapper skannes, men flytt
 
 ## 4. Personvern
 - nb: Ingen nettverkskall, bortsett fra en valgfri oppdateringssjekk i beta (ved oppstart som standard, kan slås av, og når du trykker). Den sender appversjon og operativsystem, aldri bilder, stier eller filnavn. Se personvernerklæringen og testene som feiler hvis nettverkskall legges inn.
-- en: No network calls except an optional update check in the beta (default: only when you press it). It sends app version and OS, never photos, paths or file names. See the privacy statement and the tests that fail if network calls are added.
+- en: No network calls except an optional update check in the beta (at startup by default, can be turned off, and when you press it). It sends app version and OS, never photos, paths or file names. See the privacy statement and the tests that fail if network calls are added.
 - Lenk til `PERSONVERN.md` (publisert versjon) og kildekoden (hvis repoet gjøres offentlig; ikke avklart).
 
 ## 5. Last ned
