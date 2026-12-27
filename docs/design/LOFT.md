@@ -40,7 +40,7 @@ Uendret: `Badge`, `PhotoTile`, `Toast`, `LiveRegion`. Skjermagenter skal bare by
 ## 3. Typografi
 - Systemfont (`Segoe UI Variable`, `Segoe UI`, system-ui). Ingen eksterne fonter.
 - Skala (rem): xs 0.8125, sm 0.875, md 0.9375 (brødtekst), lg 1.125, xl 1.5 (sideoverskrift), stat 1.625 (tall), display 2.25. Vekter: 400, 500 (nav, segment), 600 (overskrift, etikett, tall).
-- Tall som står i kolonner, tellere, størrelser og summer bruker `font-variant-numeric: var(--num)` (tabulære).
+- Tall som står i kolonner, tellere, størrelser og summer bruker `font-variant-numeric: var(--num)` (tabulære). Unntak: store frittstående tall i overskriftsskriften bruker `var(--num-display)` (proporsjonale), fordi Schibsted Grotesk ellers gir kommaet full sifferbredde («5 , 7 MB»).
 - Forklaringstekst `--fs-sm` i `--c-text-muted`. Aldri under `--fs-xs`.
 
 ## 4. Farge og dybde
