@@ -88,3 +88,30 @@ test("galleri V2: pseudo-lokale og høykontrast (forced-colors) beholder kontur 
   // Scenens knapper: kant synlig
   expect(parseFloat(await page.locator(".v2 .stage .btn").first().evaluate((e) => getComputedStyle(e).borderTopWidth))).toBeGreaterThan(0);
 });
+
+for (const lang of ["nb", "en"] as const) {
+  test(`smal topp (390 px, ${lang}): valgene på én rad, lav topp, navn og trykkflater beholdt`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await open(page, "#/", lang);
+    const m = await page.evaluate(() => {
+      const box = (e: Element) => e.getBoundingClientRect();
+      const links = [...document.querySelectorAll("header.side nav a")].map(box);
+      const all = [...document.querySelectorAll("header.side a, header.side button")].map(box);
+      return {
+        height: box(document.querySelector("header.side")!).height,
+        rows: new Set(links.map((b) => Math.round(b.top))).size,
+        links: links.length,
+        minTarget: Math.min(...all.map((b) => b.height)),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      };
+    });
+    expect(m.links).toBe(5);
+    expect(m.rows).toBe(1);
+    expect(m.height).toBeLessThanOrEqual(110);
+    expect(m.minTarget).toBeGreaterThanOrEqual(40);
+    expect(m.overflow).toBeLessThanOrEqual(0);
+    // Teksten på hurtigtastknappen er skjult, men knappen virker og har fortsatt navn.
+    await page.getByRole("button", { name: lang === "nb" ? "Hurtigtaster" : "Shortcuts" }).click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+  });
+}

@@ -43,6 +43,12 @@ Eiers beslutning 2026-12-13 om å ta de delene som først ble utsatt. Dette erst
 - Skarphet vises ikke: kjernen har ingen skarphetsverdi brukeren kan forstå (se `docs/mvp/ARKITEKTUR.md` om uskarphet), og et tall uten forklaring ville vært verre enn ingenting.
 - Ikke speilet i `fjell-ffi` (`NOT_MIRRORED_API`) før mobilskjermen bygges.
 
+## Smal topp
+
+- Under 640 CSS-px (40 rem) er toppmenyen to rader: merke, «Installer på PC» (bare på nettsiden) og hurtigtastknappen øverst, de fem valgene med ikon over etikett under. I 390 px er toppen ca. 95 px høy (før ca. 205 px). Får ikke valgene plass, som i 320 px, brytes de til en rad til; siden ruller aldri sidelengs.
+- Hurtigtastknappen viser bare ikonet der, men beholder navnet «Hurtigtaster» for skjermlesere. Notatet «For Windows 10 og 11» vises bare i sidemenyen (≥ 900 px).
+- DOM-rekkefølgen er uendret, så tabulatorrekkefølgen er merke, valg, knapper: i smal bredde kommer knappene øverst til høyre etter valgene.
+
 ## Ikke i denne fasen
 
 - Tall i prototypen (934 MB, 305 bilder) var illustrative.

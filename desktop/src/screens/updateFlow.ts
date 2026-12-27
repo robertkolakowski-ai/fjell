@@ -112,7 +112,7 @@ export class UpdateSession {
 }
 
 /**
- * Stille sjekk ved oppstart, bare når brukeren har slått på «Sjekk automatisk ved oppstart» (standard av).
+ * Stille sjekk ved oppstart, bare når «Sjekk automatisk ved oppstart» er på (standard på i appen).
  * Feil er stille (ingen banner, ingen melding). Installerer aldri. Returnerer funnet oppdatering eller null.
  */
 export async function runStartupCheck(b: CoreBridge): Promise<UpdateCheck | null> {
