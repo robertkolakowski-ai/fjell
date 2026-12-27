@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Rettet: luft rundt kommaet i store tall.** Størrelser på Hjem og i Gjennomgang vises nå som «5,7 MB», ikke «5 , 7 MB». Tall i lister og kolonner er uendret.
 - **Lavere topp i smale vinduer.** Merket og knappene står på én rad og de fem menyvalgene på raden under, med ikon over teksten. Toppen blir omtrent halvparten så høy på mobil, i små vinduer og ved høy skalering. Sidemenyen i brede vinduer er uendret. Se `docs/design/RYDD.md`.
 - **Dokumentasjonen om oppdateringssjekken er rettet.** Prosjektreglene, README, sikkerhets- og personverndokumentene sa at sjekken ved oppstart er av som standard. Den har vært på som standard siden 13. desember 2026, og du kan slå den av i Innstillinger. Dokumentasjonen nevner nå også den valgfrie skyanalysen i Søk, som er av som standard, sammen med oppdateringssjekken. Appen er ikke endret.
 - **Detaljpanelet i gruppevisningen viser filnavn, mappe, dato og oppløsning.** Opplysningene hentes fra indeksen på maskinen din og vises bare i appen; ingenting sendes noe sted. Se `docs/design/RYDD.md`.

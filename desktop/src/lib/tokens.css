@@ -35,6 +35,7 @@
   --ls-snug: -0.01em; /* xl */
   --ls-caps: 0.06em; /* versaletikett (2xs, 600) */
   --num: tabular-nums; /* font-variant-numeric for alle tall som står i kolonner eller endres */
+  --num-display: proportional-nums; /* store frittstående tall i --font-display: Schibsted Grotesk gir også kommaet full sifferbredde med tabular-nums («5 , 7 MB») */
 
   --space-0: 0.125rem;
   --space-1: 0.25rem;

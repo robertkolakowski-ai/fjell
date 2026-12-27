@@ -1,7 +1,7 @@
 // V2-skall og felles komponenter: lokal skrift, merke, sidemeny, bevegelse, tomme tilstander/skjelett i galleriet (axe, høykontrast, pseudo).
 import { createRequire } from "node:module";
 import { expect, test, type Page } from "@playwright/test";
-import { open } from "./helpers";
+import { go, open, seedScan } from "./helpers";
 
 const axeSrc = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
@@ -115,3 +115,23 @@ for (const lang of ["nb", "en"] as const) {
     await expect(page.getByRole("dialog")).toBeVisible();
   });
 }
+
+test("store tall: kommaet i overskriftsskriften er smalt, ikke like bredt som et siffer", async ({ page }) => {
+  await open(page, "#/", "nb");
+  await seedScan(page);
+  await go(page, "#/");
+  await page.evaluate(() => document.fonts.ready);
+  const widths = await page.evaluate(() => {
+    const out: { comma: number; digit: number }[] = [];
+    const walk = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+    for (let n = walk.nextNode(); n; n = walk.nextNode()) {
+      const at = n.textContent!.search(/\d,\d/);
+      if (at < 0 || !getComputedStyle(n.parentElement!).fontFamily.startsWith('"Schibsted')) continue;
+      const w = (i: number) => { const r = document.createRange(); r.setStart(n!, i); r.setEnd(n!, i + 1); return r.getBoundingClientRect().width; };
+      out.push({ comma: w(at + 1), digit: w(at) });
+    }
+    return out;
+  });
+  expect(widths.length).toBeGreaterThan(0);
+  for (const w of widths) expect(w.comma).toBeLessThan(w.digit * 0.7);
+});
