@@ -52,4 +52,12 @@
     .foot { flex-direction: column; align-items: stretch; padding-inline: var(--space-1); }
     .foot :global(.ver) { display: block; }
   }
+  /* Smalest (mobil, lite vindu, høy skalering): merke og knapper på første rad, de fem valgene på én rad under. DOM-rekkefølgen er uendret. */
+  @media (max-width: 39.9375rem) {
+    .side { gap: var(--space-1) var(--space-3); padding-block: var(--space-1) 0; }
+    .brand { flex: 1 1 auto; }
+    nav { order: 1; flex: 1 0 100%; }
+    ul { justify-content: space-between; gap: 0; }
+    .foot { flex-wrap: nowrap; gap: var(--space-1); }
+  }
 </style>

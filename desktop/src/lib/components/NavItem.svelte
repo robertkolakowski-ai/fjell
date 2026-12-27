@@ -65,4 +65,11 @@
     .item { gap: 0; }
     a { flex: 0 1 auto; }
   }
+  /* Smalest: ikon over etikett, så alle valgene får plass på én rad. Telleren ligger ved ikonet. */
+  @media (max-width: 39.9375rem) {
+    .item { flex: 1 0 auto; }
+    a { flex: 1 1 auto; flex-direction: column; justify-content: center; gap: var(--space-0); padding: var(--space-1); font-size: var(--fs-xs); line-height: var(--lh-heading); }
+    .ico { display: inline-flex; }
+    .cnt { position: absolute; inset-block-start: 0; inset-inline: 50% auto; margin-inline-start: var(--space-2); padding-inline: var(--space-1); line-height: 1.125rem; }
+  }
 </style>

@@ -1,5 +1,5 @@
 <!-- Oppdateringer (M9): versjon, «Se etter oppdatering», status i live region, «Installer og start på nytt» med fremdrift,
-     bryter «Sjekk automatisk ved oppstart» (standard av). Sjekk skjer bare på knappetrykk eller når auto er på (App.svelte).
+     bryter «Sjekk automatisk ved oppstart» (standard på i appen). Sjekk skjer bare på knappetrykk eller når auto er på (App.svelte).
      Aldri automatisk installasjon, og ingen installasjon mens skanning pågår (aria-disabled + forklaring, knappen beholder fokus).
      Reservevei: feiler installasjonen (eller ble en tidligere installasjon aldri fullført), vises adressen til siste utgivelse med
      «Kopier lenke». Appen åpner aldri adressen selv (ingen opener-/shell-plugin).

@@ -72,7 +72,7 @@
   onMount(() => {
     void shouldShowOnboarding(bridge, $route).then((yes) => { if (yes) navigate({ name: "onboarding" }); });
   });
-  // Stille oppdateringssjekk ved oppstart, bare når brukeren har slått på «Sjekk automatisk ved oppstart» (standard av). Installerer aldri.
+  // Stille oppdateringssjekk ved oppstart, bare når «Sjekk automatisk ved oppstart» er på (standard på i appen). Installerer aldri.
   onMount(() => void runStartupCheck(bridge));
   // F1: hurtigtaster for gjeldende skjerm (kortmodus har egen dialog). Esc lukker via <dialog>.
   function windowKey(e: KeyboardEvent): void {
@@ -125,7 +125,7 @@
         <a class="install" href="/download"><span class="install-main">{$tr("install.button")}</span><span class="install-note">{$tr("install.note")}</span></a>
       {/if}
       {#if $route.name !== "cards"}
-        <Button variant="quiet" ariaKeyshortcuts="F1" onclick={() => (helpOpen = true)}><span class="kb"><Icon name="keyboard" />{$tr("common.shortcuts")}</span></Button>
+        <Button variant="quiet" ariaLabel={$tr("common.shortcuts")} ariaKeyshortcuts="F1" onclick={() => (helpOpen = true)}><span class="kb"><Icon name="keyboard" /><span class="kb-text">{$tr("common.shortcuts")}</span></span></Button>
       {/if}
       {#if version}<span class="ver">{$tr("update.version", { version })}</span>{/if}
     {/snippet}
@@ -177,6 +177,14 @@
   .install:hover { background: var(--c-accent-hover); border-color: var(--c-accent-hover); }
   .install-main { font-weight: var(--fw-semibold); font-size: var(--fs-md); }
   .install-note { font-size: var(--fs-xs); }
+  /* Toppmeny: bare knappeteksten, notatet står i sidemenyen. */
+  @media (max-width: 56.1875rem) { .install-note { display: none; } }
+  /* Smalest: knappene i toppen er korte. Hurtigtastknappen viser bare ikonet og har navnet i aria-label. */
+  @media (max-width: 39.9375rem) {
+    .install { padding: var(--space-1) var(--space-3); }
+    .install-main { font-size: var(--fs-sm); }
+    .kb-text { display: none; }
+  }
   @media (forced-colors: active) { .install { border: 3px solid ButtonText; background: ButtonFace; color: ButtonText; } }
   .ver { color: var(--c-text-muted); font-size: var(--fs-xs); font-variant-numeric: var(--num); padding-inline: var(--space-3); }
   .bare-head { padding: var(--space-3) var(--gutter); }
