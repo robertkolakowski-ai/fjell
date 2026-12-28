@@ -874,6 +874,8 @@ export const en: Readonly<Record<MessageKey, string>> = {
   "settings.rules.body": "Let Rydd treat certain photos the same way every time. You decide, and everything can be undone.",
   "settings.people.open": "Open People",
   "settings.rules.open": "Open Rules",
+  "demo.tag": "Demo",
+  "demo.note": "This is a demo with sample photos. Install the app on your PC to clean up your own photos.",
   "install.button": "Install on PC",
   "install.note": "For Windows 10 and 11",
   "group.detail.folder": "Folder: {folder}",

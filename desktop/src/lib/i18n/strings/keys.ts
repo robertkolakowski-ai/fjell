@@ -873,6 +873,8 @@ export interface MessageParams {
   "settings.rules.body": Record<never, never>;
   "settings.people.open": Record<never, never>;
   "settings.rules.open": Record<never, never>;
+  "demo.tag": Record<never, never>;
+  "demo.note": Record<never, never>;
   "install.button": Record<never, never>;
   "install.note": Record<never, never>;
   "group.detail.folder": { folder: string | number };
@@ -1160,6 +1162,7 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "settings.section.updates",
   "settings.people.open",
   "settings.rules.open",
+  "demo.tag",
   "install.button",
   "install.note",
   "group.detail.folder",

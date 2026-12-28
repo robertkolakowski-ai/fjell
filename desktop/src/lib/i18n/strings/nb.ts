@@ -874,6 +874,8 @@ export const nb: Readonly<Record<MessageKey, string>> = {
   "settings.rules.body": "La Rydd behandle bestemte bilder likt hver gang. Du bestemmer, og alt kan angres.",
   "settings.people.open": "Åpne Personer",
   "settings.rules.open": "Åpne Regler",
+  "demo.tag": "Demo",
+  "demo.note": "Dette er en demo med eksempelbilder. Installer appen på PC-en for å rydde i dine egne bilder.",
   "install.button": "Installer på PC",
   "install.note": "For Windows 10 og 11",
   "group.detail.folder": "Mappe: {folder}",

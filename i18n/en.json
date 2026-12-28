@@ -871,6 +871,8 @@
   "settings.rules.body": {"t": "Let Rydd treat certain photos the same way every time. You decide, and everything can be undone.", "ctx": "Kort forklaring under Regler i Innstillinger"},
   "settings.people.open": {"t": "Open People", "ctx": "Lenke til Personer fra Innstillinger", "len": "short"},
   "settings.rules.open": {"t": "Open Rules", "ctx": "Lenke til Regler fra Innstillinger", "len": "short"},
+  "demo.tag": {"t": "Demo", "ctx": "Lite merke ved siden av produktnavnet, bare på nettsiden (ikke i selve appen)", "len": "short"},
+  "demo.note": {"t": "This is a demo with sample photos. Install the app on your PC to clean up your own photos.", "ctx": "Kort melding øverst på Hjem og ved oppstart, bare på nettsiden"},
   "install.button": {"t": "Install on PC", "ctx": "Knapp i menyen, bare på nettsiden (ikke i selve appen). Laster ned installasjonsfilen", "len": "short"},
   "install.note": {"t": "For Windows 10 and 11", "ctx": "Liten tekst under installasjonsknappen", "len": "short"},
   "group.detail.folder": {"t": "Folder: {folder}", "ctx": "Details panel in the group view. {folder} = the photo's folder (shown on this computer only)", "len": "short"},
