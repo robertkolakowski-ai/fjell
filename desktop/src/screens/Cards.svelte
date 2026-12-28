@@ -301,7 +301,12 @@
   /* Bildet ligger rett på scenen: ingen ramme, ingen avrunding, ingen kontur (V2 2.4). */
   .ph { display: block; position: relative; overflow: hidden; block-size: clamp(14rem, 56vh, 36rem); background: var(--c-stage); --c-well: var(--c-stage); --photo-outline: none; --c-text-muted: var(--c-stage-muted); }
   .ph :global(.thumb) { border-radius: 0; }
-  .deck.zoom .ph { block-size: min(70vh, 52rem); }
+  /* Smal: skallets topp står over scenen. Har kortet en forklaring, blir bildet lavere, så forklaring og knapper får plass i samme vindu. */
+  @media (max-width: 56.1875rem) {
+    .ph { block-size: clamp(10rem, min(56vh, 100svh - 22rem), 36rem); }
+    .work:has(.explainwrap) .ph { block-size: clamp(10rem, 100svh - 29rem, 36rem); }
+  }
+  .work .deck.zoom .ph { block-size: min(70vh, 52rem); }
   .ghost { position: absolute; inset: 0; z-index: 1; pointer-events: none; animation-duration: var(--dur-3); animation-timing-function: var(--ease-in); animation-fill-mode: both; }
   .ghost[data-dir="keep"] { animation-name: out-left; }
   .ghost[data-dir="trash"] { animation-name: out-up; }
@@ -319,7 +324,13 @@
   .size { color: var(--c-stage-muted); font-size: var(--fs-sm); font-variant-numeric: var(--num); }
   .explainwrap { inline-size: 100%; max-inline-size: 40rem; --c-text: var(--c-stage-text); --c-text-muted: var(--c-stage-muted); color: var(--c-stage-text); }
 
-  .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); inline-size: 100%; max-inline-size: 40rem; }
+  /* Beslutningsknappene blir stående ved nedre vinduskant når kortet er høyere enn vinduet, så de alltid kan nås uten å rulle. */
+  .actions {
+    position: sticky; inset-block-end: 0; z-index: 2; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3);
+    inline-size: 100%; max-inline-size: 40rem; padding-block: var(--space-2); background: var(--c-stage);
+  }
+  /* Fokus i forklaringen skal ikke havne bak knapperaden (WCAG 2.4.11). */
+  .explainwrap :global(:is(button, a, summary, img)) { scroll-margin-block-end: 8rem; }
   .actions :global(.btn) { min-block-size: 3.5rem; font-size: var(--fs-lg); }
   .big, .small { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--space-1) var(--space-2); }
   .big :global(.icon) { inline-size: 1.375rem; block-size: 1.375rem; }
@@ -327,7 +338,7 @@
   .cards .big kbd { font: inherit; font-size: var(--fs-xs); font-weight: var(--fw-regular); padding: 0 var(--space-1); border: var(--border-width) solid currentColor; border-radius: var(--radius-xs); color: var(--c-stage-muted); }
   .quiet { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-2); }
   .hint { margin: 0; color: var(--c-stage-muted); font-size: var(--fs-sm); text-align: center; }
-  @container (max-width: 30rem) { .big kbd { display: none; } .hint { display: none; } }
+  @container (max-width: 30rem) { .big kbd { display: none; } .hint { display: none; } .actions { gap: var(--space-2); } .actions :global(.btn) { padding-inline: var(--space-2); font-size: var(--fs-md); } }
   @media (forced-colors: active) {
     .fill { background: Highlight; }
     .progress { background: GrayText; }
