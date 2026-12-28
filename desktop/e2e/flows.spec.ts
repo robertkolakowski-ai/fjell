@@ -1,6 +1,6 @@
 // Flyttester (M7): onboarding, gruppe, kortmodus (kun tastatur), papirkurv. MockBridge uten ventetid.
 import { expect, test } from "@playwright/test";
-import { go, open } from "./helpers";
+import { go, open, seedScan } from "./helpers";
 
 test("onboarding: første funn, ryd, angre", async ({ page }) => {
   await open(page, "#/onboarding");
@@ -120,3 +120,22 @@ test("papirkurv: angre (gjenopprett) og tøm med bekreftelse", async ({ page }) 
   await expect(page.getByRole("status").filter({ hasText: /er permanent slettet/ }).first()).toBeAttached();
   await expect(page.getByRole("heading", { name: "Papirkurven er tom" })).toBeVisible();
 });
+
+for (const [w, h] of [[390, 844], [390, 664], [320, 568], [480, 520], [1280, 800]] as const) {
+  test(`Rask opprydding ${w}x${h}: beslutningsknappene er synlige uten rulling, og bildet er synlig over dem`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await open(page, "#/", "nb");
+    await seedScan(page);
+    for (const kind of ["exact_dup", "blurry", "series", "rule"]) {
+      await go(page, `#/cards/${kind}`);
+      const actions = page.locator(".work .actions");
+      await actions.waitFor();
+      for (const name of ["Behold", "Papirkurv", "Hopp over"]) await expect(actions.getByRole("button", { name }), `${kind}: ${name}`).toBeInViewport({ ratio: 1 });
+      const [photo, bar] = [await page.locator(".front .ph").boundingBox(), await actions.boundingBox()];
+      expect(photo!.y + photo!.height, `${kind}: bildet ligger over knappene`).toBeLessThanOrEqual(bar!.y);
+      // offsetHeight: inngangsanimasjonen skalerer kortet, så boundingBox kan være litt for liten.
+      expect(await page.locator(".front .ph").evaluate((e) => (e as HTMLElement).offsetHeight)).toBeGreaterThanOrEqual(160);
+      expect(await page.evaluate(() => window.scrollY)).toBe(0);
+    }
+  });
+}
