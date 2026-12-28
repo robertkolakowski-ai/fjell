@@ -49,6 +49,11 @@ Eiers beslutning 2026-12-13 om å ta de delene som først ble utsatt. Dette erst
 - Hurtigtastknappen viser bare ikonet der, men beholder navnet «Hurtigtaster» for skjermlesere. Notatet «For Windows 10 og 11» vises bare i sidemenyen (≥ 900 px).
 - DOM-rekkefølgen er uendret, så tabulatorrekkefølgen er merke, valg, knapper: i smal bredde kommer knappene øverst til høyre etter valgene.
 
+## Demo-merking på nettsiden
+
+- Nettsiden viser oppdiktede data (`MockBridge`). `App.svelte` viser derfor «Demo» ved navnet og meldingen `demo.note` på Hjem og i oppstarten når `isDesktopApp()` er usann. Appen på PC-en viser ingen av delene.
+- Under 360 CSS-px skjules merket av plasshensyn; meldingen står fortsatt.
+
 ## Rask opprydding i smale vinduer
 
 - Knapperaden (`.actions` i `Cards.svelte`) er `position: sticky` mot nedre vinduskant. Er kortet høyere enn vinduet, ligger den over innholdet med scenens bakgrunn, og resten nås ved å rulle. Fokuserbare elementer i forklaringen har `scroll-margin`, så de ikke havner bak raden.

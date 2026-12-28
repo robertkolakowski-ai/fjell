@@ -7,6 +7,8 @@
   interface Props {
     /** Produktnavn ved logoen. */
     brand: string;
+    /** Lite merke etter navnet, f.eks. «Demo» på nettsiden. */
+    tag?: string;
     /** Navn på navigasjonslandemerket (aria-label). */
     navLabel: string;
     /** NavItem-elementer (<li>). */
@@ -14,11 +16,11 @@
     /** Nederst (sidemeny) / til høyre (toppmeny): f.eks. Hurtigtaster-knapp og versjon. */
     footer?: Snippet;
   }
-  let { brand, navLabel, children, footer }: Props = $props();
+  let { brand, tag, navLabel, children, footer }: Props = $props();
 </script>
 
 <header class="side">
-  <span class="brand"><span class="logo"><Logo size={24} /></span><span class="name">{brand}</span></span>
+  <span class="brand"><span class="logo"><Logo size={24} /></span><span class="name">{brand}</span>{#if tag}<span class="tag">{tag}</span>{/if}</span>
   <nav aria-label={navLabel}><ul>{@render children()}</ul></nav>
   {#if footer}<div class="foot">{@render footer()}</div>{/if}
 </header>
@@ -32,6 +34,7 @@
   /* Ordmerke (V2 2.8): symbol 24 px i aksent + «Fjell» i Inter 600, sporing -0.02em, 17 px. Ingen boks rundt. */
   .brand { font-family: var(--font-display); display: inline-flex; align-items: center; gap: var(--space-2); font-size: 1.0625rem; font-weight: 700; letter-spacing: var(--ls-tight); line-height: 1; }
   .logo { display: inline-flex; color: var(--c-accent); }
+  .tag { padding: var(--space-0) var(--space-2); border: var(--border-width) solid var(--c-border-strong); border-radius: var(--radius-pill); color: var(--c-text-muted); font-family: var(--font-sans); font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: normal; line-height: var(--lh-heading); }
   nav { flex: 1 1 auto; min-inline-size: 0; }
   ul { display: flex; flex-wrap: wrap; gap: var(--space-1); list-style: none; margin: 0; padding: 0; }
   .foot { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
@@ -60,4 +63,6 @@
     ul { justify-content: space-between; gap: 0; }
     .foot { flex-wrap: nowrap; gap: var(--space-1); }
   }
+  /* 320 px: merket får ikke plass ved siden av knappene; meldingen på Hjem sier det samme. */
+  @media (max-width: 22.4375rem) { .tag { display: none; } }
 </style>

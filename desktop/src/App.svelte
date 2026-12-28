@@ -107,12 +107,17 @@
 
 <Help open={helpOpen} screen={helpScreenOf($route)} onClose={() => (helpOpen = false)} />
 
+{#snippet demoNote()}
+  <!-- Bare på nettsiden: den viser oppdiktede eksempeldata (MockBridge). -->
+  {#if !isDesktopApp()}<p class="demo"><Icon name="info" /><span>{$tr("demo.note")}</span></p>{/if}
+{/snippet}
+
 <div class="app" class:bare={$route.name === "onboarding"}>
   {#if $route.name === "onboarding"}
     <!-- Onboarding i fullskjerm: ingen sidemeny, bare merket øverst (banner-landemerke). -->
-    <header class="bare-head"><span class="brand"><span class="logo"><Logo size={24} /></span>{$tr("app.name")}</span></header>
+    <header class="bare-head"><span class="brand"><span class="logo"><Logo size={24} /></span>{$tr("app.name")}</span>{@render demoNote()}</header>
   {:else}
-  <Sidebar brand={$tr("app.name")} navLabel={$tr("nav.label")}>
+  <Sidebar brand={$tr("app.name")} tag={isDesktopApp() ? undefined : $tr("demo.tag")} navLabel={$tr("nav.label")}>
     {#each NAV_ROUTES as n (n)}
       {@const c = countOf(n)}
       <NavItem href={navHash(n)} label={$tr(label[n])} current={navFor($route) === n} count={c.count} countLabel={c.label}>
@@ -138,6 +143,7 @@
     {:else if $route.name === "onboarding"}
       <Onboarding />
     {:else if $route.name === "home"}
+      {@render demoNote()}
       <Home />
     {:else if $route.name === "review"}
       <Review kind={$route.kind} />
@@ -187,7 +193,10 @@
   }
   @media (forced-colors: active) { .install { border: 3px solid ButtonText; background: ButtonFace; color: ButtonText; } }
   .ver { color: var(--c-text-muted); font-size: var(--fs-xs); font-variant-numeric: var(--num); padding-inline: var(--space-3); }
-  .bare-head { padding: var(--space-3) var(--gutter); }
+  .bare-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-5); padding: var(--space-3) var(--gutter); }
+  .demo { display: flex; align-items: flex-start; gap: var(--space-2); margin: 0; color: var(--c-text-muted); font-size: var(--fs-sm); }
+  .demo :global(.icon) { flex: none; margin-block-start: 0.125rem; }
+  main > .demo { margin-block-end: var(--space-3); }
   .brand { font-family: var(--font-display); display: inline-flex; align-items: center; gap: var(--space-2); font-size: 1.0625rem; font-weight: 700; letter-spacing: var(--ls-tight); line-height: 1; }
   .logo { display: inline-flex; color: var(--c-accent); }
   @media (forced-colors: active) { .logo { color: CanvasText; } }

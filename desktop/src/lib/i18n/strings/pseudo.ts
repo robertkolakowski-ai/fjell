@@ -874,6 +874,8 @@ export const pseudo: Readonly<Record<MessageKey, string>> = {
   "settings.rules.body": "[Lå Rydd bæhåndlæ bæstæmtæ bildær likt hvær gång. Dü bæstæmmær, øg ålt kån ångræs.·························]",
   "settings.people.open": "[Åpnæ Pærsønær····]",
   "settings.rules.open": "[Åpnæ Ræglær····]",
+  "demo.tag": "[Dæmø··]",
+  "demo.note": "[Dættæ ær æn dæmø mæd æksæmpælbildær. Instållær åppæn på PC-æn før å ryddæ i dinæ ægnæ bildær.····························]",
   "install.button": "[Instållær på PC·····]",
   "install.note": "[Før Windøws 10 øg 11······]",
   "group.detail.folder": "[Måppæ: {folder}···]",

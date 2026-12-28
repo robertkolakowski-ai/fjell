@@ -179,10 +179,10 @@ pub struct PairStats {
 
 impl PairStats {
     pub fn precision(&self) -> Option<f64> {
-        (self.found_pairs > 0).then(|| self.true_pairs as f64 / self.found_pairs as f64)
+        (self.found_pairs > 0).then_some(self.true_pairs as f64 / self.found_pairs as f64)
     }
     pub fn recall(&self) -> Option<f64> {
-        (self.truth_pairs > 0).then(|| self.true_pairs as f64 / self.truth_pairs as f64)
+        (self.truth_pairs > 0).then_some(self.true_pairs as f64 / self.truth_pairs as f64)
     }
 }
 
