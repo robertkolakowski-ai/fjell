@@ -2,7 +2,7 @@
 // axe (lys/mørk × bred/smal, 0 brudd) og pseudo-språk uten avkutting.
 import { createRequire } from "node:module";
 import { expect, test, type Page } from "@playwright/test";
-import { open } from "./helpers";
+import { go, open } from "./helpers";
 
 const axeSrc = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"];
@@ -80,6 +80,21 @@ for (const [scheme, width, lang] of [["light", 1280, "nb"], ["dark", 1280, "nb"]
     await expect(page.locator("dialog[open] .actions button").last()).toBeInViewport({ ratio: 1 });
   });
 }
+
+test("fra treff til Gjennomgang: gruppe for duplikater, kategori for uskarpe", async ({ page }) => {
+  await open(page, "#/search");
+  for (const [kind, url] of [["duplicate", /#\/group\/\d+$/], ["blurry", /#\/review\/blurry$/], ["series", /#\/series\/\d+$/]] as const) {
+    await go(page, "#/search");
+    await page.getByLabel("Type", { exact: true }).selectOption(kind);
+    await expect(page.locator(".hit .kinds").first()).toBeVisible();
+    await page.waitForTimeout(250); // søket er forsinket og kan bytte listen
+    await page.getByRole("list", { name: "Treff" }).getByRole("button").first().click();
+    await page.getByRole("dialog").getByRole("button", { name: "Se i Gjennomgang" }).click();
+    await expect(page).toHaveURL(url);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused();
+  }
+});
 
 test("ingen sletteknapper på Søk og ingen ny hurtigtast", async ({ page }) => {
   await open(page, "#/search");
