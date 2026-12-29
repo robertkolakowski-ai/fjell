@@ -388,7 +388,7 @@
 </section>
 
 <style>
-  .group { max-inline-size: var(--w-wide); }
+  .group { max-inline-size: var(--w-stage); --bar-w: var(--w-stage); --bar-margin: 0; }
   /* Egen beholder (ikke .group): container-type gir inneslutning som ville gjort den til forelder for den faste bunnlinjen. */
   .cq { container-type: inline-size; }
   .muted { color: var(--c-text-muted); }
@@ -477,7 +477,7 @@
   /* Containerspørringer (rem følger rot-skriftstørrelsen, media-spørringer gjør ikke det): holder ved 200 % og stor skrift. */
   @container (min-width: 40rem) { .items { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); } }
   @container (min-width: 56.25rem) {
-    /* Detaljene ligger under scenen, så bildene får hele bredden; de flytter til siden først når det er plass til begge (84rem). */
+    /* Detaljene ligger under scenen, så bildene får hele bredden; de flytter til siden først når bildene fortsatt er store med begge (96rem). */
     .layout { grid-template-columns: var(--rail-w) minmax(0, 1fr); gap: var(--space-3); }
     .main, .panel { grid-column: 2; }
     .rail { grid-row: 1 / span 2; flex-direction: column; flex-wrap: nowrap; position: sticky; inset-block-start: var(--space-4); }
@@ -499,7 +499,7 @@
     .stack { inline-size: 3.75rem; }
     .txt { display: flex; }
   }
-  @container (min-width: 84rem) {
+  @container (min-width: 96rem) {
     .layout { grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--panel-w); }
     .rail, .panel { grid-row: 1; }
     .panel { grid-column: 3; position: sticky; inset-block-start: var(--space-4); }
