@@ -45,6 +45,42 @@ test("søk på filnavn, mappe, type og kamera, og nullstill", async ({ page }) =
   await expect(page.getByRole("button", { name: "Nullstill" })).toBeDisabled();
 });
 
+test("åpne et treff stort, bla og lukk: fokus følger bildet", async ({ page }) => {
+  await open(page, "#/search");
+  const tiles = page.getByRole("list", { name: "Treff" }).getByRole("button");
+  await expect(tiles.first()).toBeVisible();
+  const total = await tiles.count();
+  await tiles.first().focus();
+  await page.keyboard.press("Enter");
+  const dlg = page.getByRole("dialog");
+  await expect(dlg).toBeVisible();
+  const first = await dlg.getByRole("heading").textContent();
+  await expect(dlg.getByRole("img", { name: first! })).toBeVisible();
+  await expect(dlg.getByText(`1 av ${total}`, { exact: true })).toBeVisible();
+  await expect(dlg.getByText(/^Mappe: /)).toBeVisible();
+  await expect(dlg.getByRole("button", { name: "Forrige" })).toHaveAttribute("aria-disabled", "true");
+  await dlg.getByRole("button", { name: "Neste" }).click();
+  await expect(dlg.getByRole("heading")).not.toHaveText(first!);
+  await expect(dlg.getByText(`2 av ${total}`, { exact: true })).toBeVisible();
+  await expect(dlg.getByRole("button", { name: /slett|papirkurv/i })).toHaveCount(0); // bare visning
+  await page.keyboard.press("Escape");
+  await expect(dlg).toHaveCount(0);
+  await expect(tiles.nth(1)).toBeFocused();
+});
+
+for (const [scheme, width, lang] of [["light", 1280, "nb"], ["dark", 1280, "nb"], ["light", 360, "nb"], ["dark", 360, "nb"], ["light", 360, "pseudo"]] as const) {
+  test(`stor visning: axe og ingen avkutting ${scheme} ${width} ${lang}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 740 });
+    await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
+    await open(page, "#/search", lang);
+    await page.locator("main .grid button").first().click();
+    await expect(page.locator("dialog[open] img")).toBeVisible();
+    await axe(page, "stor visning");
+    expect(await page.locator("dialog[open]").evaluate((d) => d.scrollWidth - d.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(page.locator("dialog[open] .actions button").last()).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test("ingen sletteknapper på Søk og ingen ny hurtigtast", async ({ page }) => {
   await open(page, "#/search");
   await expect(page.getByRole("list", { name: "Treff" })).toBeVisible();

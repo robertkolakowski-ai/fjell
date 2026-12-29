@@ -759,6 +759,10 @@ export interface MessageParams {
   "search.error.body": Record<never, never>;
   "search.nolib.body": Record<never, never>;
   "search.results.label": Record<never, never>;
+  "search.view.open": { name: string | number };
+  "search.view.position": { n: string | number; total: string | number };
+  "search.view.prev": Record<never, never>;
+  "search.view.next": Record<never, never>;
   "scene.cards.progress": { n: string | number; total: string | number };
   "scene.group.row.title": { n: string | number };
   "scene.group.row.meta": { count: number; size: string | number };
@@ -1119,6 +1123,9 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "search.reset",
   "search.more",
   "search.results.label",
+  "search.view.position",
+  "search.view.prev",
+  "search.view.next",
   "scene.cards.progress",
   "scene.group.pan.label",
   "scene.group.pan.left",
