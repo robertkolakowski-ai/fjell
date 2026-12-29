@@ -135,3 +135,20 @@ test("store tall: kommaet i overskriftsskriften er smalt, ikke like bredt som et
   expect(widths.length).toBeGreaterThan(0);
   for (const w of widths) expect(w.comma).toBeLessThan(w.digit * 0.7);
 });
+
+test("tilbakelenkene har like høy trykkflate som en knapp, på PC og mobil", async ({ page }) => {
+  await open(page);
+  for (const [w, h] of [[1280, 800], [390, 844]] as const) {
+    await page.setViewportSize({ width: w, height: h });
+    for (const hash of ["#/review", "#/group/1", "#/people", "#/rules", "#/cards"]) {
+      await go(page, hash);
+      const back = page.locator("a.back");
+      await expect(back).toBeVisible();
+      const l = (await back.boundingBox())!;
+      const t = (await page.locator("h1").boundingBox())!;
+      expect(l.height, `${hash} ${w}`).toBeGreaterThanOrEqual(39.5);
+      // Trykkflaten ligger ikke oppå tittelen under (i Rask opprydding står de ved siden av hverandre).
+      expect(l.y + l.height <= t.y + 1 || l.x + l.width <= t.x, `${hash} ${w}`).toBe(true);
+    }
+  }
+});

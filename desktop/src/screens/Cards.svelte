@@ -297,7 +297,7 @@
   .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-4); padding-block: var(--space-4) var(--space-2); }
   .head h1 { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-semibold); line-height: var(--lh-heading); }
   .head h1:focus { outline: none; }
-  .back { color: var(--c-stage-muted); font-size: var(--fs-sm); }
+  .back { position: relative; z-index: 1; display: inline-flex; align-items: center; min-block-size: var(--target-min); margin-block: calc(-1 * var(--space-2)); padding-inline-end: var(--space-3); color: var(--c-stage-muted); font-size: var(--fs-sm); }
   .back:hover { color: var(--c-stage-text); }
   .of { margin: 0 0 0 auto; font-size: var(--fs-sm); font-weight: var(--fw-medium); font-variant-numeric: var(--num); }
   .count { margin: 0; font-size: var(--fs-sm); font-variant-numeric: var(--num); }
