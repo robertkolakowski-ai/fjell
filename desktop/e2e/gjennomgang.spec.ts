@@ -16,6 +16,20 @@ test("kategorifaner: navigasjon med antall og aktiv kategori", async ({ page }) 
   await expect(page.getByRole("navigation", { name: "Kategorier" }).getByRole("link", { name: /Uskarpe/ })).toHaveAttribute("aria-current", "page");
 });
 
+for (const [width, rows] of [[320, 2], [390, 2], [1280, 1]] as const) {
+  test(`kategorifaner: ${rows} rad(er) i ${width} px, og alle valgene er synlige`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await open(page, "#/");
+    await seedScan(page);
+    await go(page, "#/review/rule");
+    const links = page.getByRole("navigation", { name: "Kategorier" }).getByRole("link");
+    await expect(links).toHaveCount(6);
+    const tops = await links.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+    expect(new Set(tops).size).toBe(rows);
+    for (const l of await links.all()) await expect(l).toBeInViewport({ ratio: 1 });
+  });
+}
+
 test("kategorifaner viser antall etter skanning", async ({ page }) => {
   await open(page, "#/");
   await seedScan(page);
