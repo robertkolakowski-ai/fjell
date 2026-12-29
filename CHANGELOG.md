@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Internt: raskere tester av skallet.** Bildedekoding og kjernen optimaliseres nå også i testbygg, så testene ikke lenger går ut på tid på GitHub. Appen er uendret.
 - **Større bilder i gruppevisningen på PC.** Bildene bruker hele bredden, og detaljene står under dem i vanlige vindusbredder. Stående bilder får høyere flate. På 1280 punkters bredde er liggende bilder omtrent dobbelt så store som før. I svært brede vinduer står detaljene fortsatt ved siden av. Se `docs/design/V2.md`.
 - **Nettsiden sier at den er en demo.** Et lite «Demo»-merke ved navnet og en melding på Hjem og ved oppstart forteller at bildene og tallene er eksempler. Selve appen på PC-en er uendret.
 - **Rask opprydding uten rulling på mobil og i små vinduer.** «Behold», «Papirkurv» og «Hopp over» er alltid synlige nederst i vinduet. Bildet blir litt lavere når kortet også har en forklaring, så alt får plass. Se `docs/design/RYDD.md`.

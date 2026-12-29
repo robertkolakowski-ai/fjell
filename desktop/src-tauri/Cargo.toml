@@ -40,3 +40,12 @@ serde_json = "1"
 # Oppdatering (beta-kanalen) er bare for skrivebord; mobil kommer etter MVP.
 [target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
 tauri-plugin-updater = "2"
+
+# Bare utviklings- og testbygg: uoptimalisert bildedekoding gjorde at skannetestene i fjell-shell lå rett under
+# tidsgrensen på 30 s og av og til gikk over i CI. Release-profilen er uendret.
+[profile.dev.package]
+image = { opt-level = 2 }
+zune-core = { opt-level = 2 }
+zune-jpeg = { opt-level = 2 }
+fjell-core = { opt-level = 2 }
+fjell-fs = { opt-level = 2 }
