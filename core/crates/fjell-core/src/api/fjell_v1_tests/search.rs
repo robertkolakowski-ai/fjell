@@ -3,7 +3,9 @@
 //! Kjernen er sannheten: avviker mocken, rettes mocken.
 
 use super::conformance::{J, P};
-use crate::model::{AssetMeta, Kind, ProtectFlags, SearchKind, SearchPage, SearchSpec, SourceId};
+use crate::model::{
+    AssetMeta, Kind, ProtectFlags, SearchKind, SearchPage, SearchSort, SearchSpec, SourceId,
+};
 use crate::store::Store;
 
 const FIXTURE: &str = include_str!("conformance_search.json");
@@ -16,12 +18,15 @@ fn spec_of(q: &J) -> SearchSpec {
         from: opt("from").map(J::n),
         to: opt("to").map(J::n),
         camera: opt("camera").map(J::b),
+        sort: opt("sort")
+            .map(|v| SearchSort::from_code(v.s()).expect("ukjent rekkefølge"))
+            .unwrap_or_default(),
         limit: opt("limit").map(|v| v.n() as u32).unwrap_or(0),
         offset: opt("offset").map(|v| v.n() as u32).unwrap_or(0),
     }
 }
 
-fn meta(path: &str, taken: i64, camera: Option<bool>) -> AssetMeta {
+fn meta(path: &str, taken: i64, camera: Option<bool>, bytes: u64) -> AssetMeta {
     AssetMeta {
         source_id: SourceId(path.into()),
         kind: Kind::Photo,
@@ -29,7 +34,7 @@ fn meta(path: &str, taken: i64, camera: Option<bool>) -> AssetMeta {
         mod_token: "m".into(),
         width: 4000,
         height: 3000,
-        bytes: 1000,
+        bytes,
         mime: "image/jpeg".into(),
         platform_screenshot_hint: false,
         has_camera_exif: camera,
@@ -50,7 +55,12 @@ fn library(fx: &J) -> Store {
                 J::Null => None,
                 v => Some(v.b()),
             };
-            meta(a.field("path").s(), a.field("taken").n(), camera)
+            meta(
+                a.field("path").s(),
+                a.field("taken").n(),
+                camera,
+                a.field("bytes").n() as u64,
+            )
         })
         .collect();
     s.upsert_assets(&metas).unwrap();

@@ -8,7 +8,8 @@
    "camera": true,
    "kinds": [
     "duplicate"
-   ]
+   ],
+   "bytes": 3000
   },
   {
    "path": "C:\\Bilder\\Ferie Hellas\\IMG_002.jpg",
@@ -17,13 +18,15 @@
    "kinds": [
     "duplicate",
     "blurry"
-   ]
+   ],
+   "bytes": 3000
   },
   {
    "path": "C:\\Bilder\\Jul\\Ørret.jpg",
    "taken": 1703376000,
    "camera": true,
-   "kinds": []
+   "kinds": [],
+   "bytes": 9000
   },
   {
    "path": "C:\\Bilder\\Skjermbilder\\Screen 1.png",
@@ -32,7 +35,8 @@
    "kinds": [
     "screenshot",
     "series"
-   ]
+   ],
+   "bytes": 500
   },
   {
    "path": "C:\\Bilder\\Skjermbilder\\Screen 2.png",
@@ -40,13 +44,15 @@
    "camera": false,
    "kinds": [
     "screenshot"
-   ]
+   ],
+   "bytes": 700
   },
   {
    "path": "C:\\Bilder\\Ukjent\\x.jpg",
    "taken": 1719792002,
    "camera": null,
-   "kinds": []
+   "kinds": [],
+   "bytes": 1000
   },
   {
    "path": "D:\\Gamle\\50%_rabatt.jpg",
@@ -54,7 +60,8 @@
    "camera": true,
    "kinds": [
     "series"
-   ]
+   ],
+   "bytes": 4000
   }
  ],
  "cases": [
@@ -283,6 +290,135 @@
    },
    "names": [],
    "total": 0
+  },
+  {
+   "name": "nyest først, valgt",
+   "query": {
+    "sort": "newest"
+   },
+   "names": [
+    "IMG_002.jpg",
+    "IMG_001.jpg",
+    "x.jpg",
+    "Screen 2.png",
+    "Screen 1.png",
+    "Ørret.jpg",
+    "50%_rabatt.jpg"
+   ],
+   "total": 7
+  },
+  {
+   "name": "eldst først (like tidspunkt: lavest id først)",
+   "query": {
+    "sort": "oldest"
+   },
+   "names": [
+    "50%_rabatt.jpg",
+    "Ørret.jpg",
+    "Screen 1.png",
+    "Screen 2.png",
+    "x.jpg",
+    "IMG_001.jpg",
+    "IMG_002.jpg"
+   ],
+   "total": 7
+  },
+  {
+   "name": "størst først (lik størrelse: høyest id først)",
+   "query": {
+    "sort": "largest"
+   },
+   "names": [
+    "Ørret.jpg",
+    "50%_rabatt.jpg",
+    "IMG_002.jpg",
+    "IMG_001.jpg",
+    "x.jpg",
+    "Screen 2.png",
+    "Screen 1.png"
+   ],
+   "total": 7
+  },
+  {
+   "name": "eldst først med tekst",
+   "query": {
+    "sort": "oldest",
+    "text": "bilder"
+   },
+   "names": [
+    "Ørret.jpg",
+    "Screen 1.png",
+    "Screen 2.png",
+    "x.jpg",
+    "IMG_001.jpg",
+    "IMG_002.jpg"
+   ],
+   "total": 6
+  },
+  {
+   "name": "eldst først med norsk bokstav",
+   "query": {
+    "sort": "oldest",
+    "text": "ø"
+   },
+   "names": [
+    "Ørret.jpg"
+   ],
+   "total": 1
+  },
+  {
+   "name": "størst først med type",
+   "query": {
+    "sort": "largest",
+    "kind": "duplicate"
+   },
+   "names": [
+    "IMG_002.jpg",
+    "IMG_001.jpg"
+   ],
+   "total": 2
+  },
+  {
+   "name": "størst først i en periode",
+   "query": {
+    "sort": "largest",
+    "text": "2024"
+   },
+   "names": [
+    "IMG_002.jpg",
+    "IMG_001.jpg",
+    "x.jpg",
+    "Screen 2.png",
+    "Screen 1.png"
+   ],
+   "total": 5
+  },
+  {
+   "name": "størst først, andre side",
+   "query": {
+    "sort": "largest",
+    "limit": 2,
+    "offset": 2
+   },
+   "names": [
+    "IMG_002.jpg",
+    "IMG_001.jpg"
+   ],
+   "total": 7
+  },
+  {
+   "name": "eldst først med kamera, andre side",
+   "query": {
+    "sort": "oldest",
+    "camera": true,
+    "limit": 2,
+    "offset": 1
+   },
+   "names": [
+    "Ørret.jpg",
+    "IMG_001.jpg"
+   ],
+   "total": 4
   }
  ]
 }

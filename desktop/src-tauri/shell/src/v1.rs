@@ -189,7 +189,7 @@ impl Shell {
     pub fn search(&self, q: &SearchQueryDto) -> Result<SearchPageDto, ErrorDto> {
         let spec = q
             .to_core()
-            .ok_or_else(|| ErrorDto::bad_request("unknown search kind"))?;
+            .ok_or_else(|| ErrorDto::bad_request("unknown search kind or sort"))?;
         Ok(SearchPageDto::from(self.api()?.search(spec)?))
     }
 }

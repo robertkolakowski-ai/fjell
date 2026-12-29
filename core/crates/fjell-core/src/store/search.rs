@@ -2,13 +2,13 @@
 //!
 //! Avhenger av: `model` og `super::Store`. Migrering 6 gir indeksen for standardvisningen. Søket treffer aktive bilder på filnavn og mappe (fra `asset.source_id`),
 //! tatt-tidspunkt, kamera-EXIF (`has_camera_exif`) og type (duplikat- eller seriegruppe, forslagene uskarpt og
-//! skjermbilde). Rekkefølge: nyest først. ASCII-ord søkes i SQL (`instr(lower(..))`); ord med andre tegn (æ, ø, å)
+//! skjermbilde). Rekkefølge: nyest først, eller eldst eller størst når det er valgt (`SearchSort`). ASCII-ord søkes i SQL (`instr(lower(..))`); ord med andre tegn (æ, ø, å)
 //! sammenlignes i Rust med Unicode-små bokstaver. Budsjett: < 10 ms på 50 000 rader (`just bench`).
 
 use super::{Store, StoreError};
 use crate::model::{
-    AssetDetail, AssetId, SearchHit, SearchKind, SearchPage, SearchSpec, ASSET_DETAILS_MAX,
-    SEARCH_MAX_LIMIT, SEARCH_TOTAL_CAP,
+    AssetDetail, AssetId, SearchHit, SearchKind, SearchPage, SearchSort, SearchSpec,
+    ASSET_DETAILS_MAX, SEARCH_MAX_LIMIT, SEARCH_TOTAL_CAP,
 };
 use rusqlite::{params_from_iter, types::Value, Connection};
 use std::cmp::Reverse;
@@ -25,6 +25,8 @@ const SHOT: &str = "EXISTS (SELECT 1 FROM suggestion s WHERE s.asset_id = a.id A
 
 /// Typer med flere enn dette antallet bilder regnes som store (se `search_on`).
 const LARGE_KIND: usize = 3_000;
+/// Samme grense for størst først. Her må hver rad slås opp utenfor indeksen, så typen må være større før det lønner seg.
+const LARGE_KIND_BY_SIZE: usize = 12_000;
 
 fn kind_exists_sql(k: SearchKind) -> &'static str {
     match k {
@@ -117,6 +119,8 @@ struct Plan {
     unicode: Vec<String>,
     /// Minst ett tekstord (ikke periode) som må sjekkes mot stien.
     has_text: bool,
+    /// Avgrenset på tatt-tidspunkt.
+    has_period: bool,
 }
 
 fn plan(spec: &SearchSpec) -> Plan {
@@ -146,6 +150,7 @@ fn plan(spec: &SearchSpec) -> Plan {
             unicode.push(tok.to_lowercase());
         }
     }
+    let has_period = from.is_some() || to.is_some();
     if let Some(f) = from {
         wher.push_str(" AND a.created_at >= ?");
         args.push(Value::Integer(f));
@@ -171,6 +176,16 @@ fn plan(spec: &SearchSpec) -> Plan {
         args,
         unicode,
         has_text,
+        has_period,
+    }
+}
+
+/// Kolonnen det sorteres på, og retningen. Id-en følger samme retning, så begge kan leses rett fra indeksen.
+const fn sort_sql(s: SearchSort) -> (&'static str, &'static str) {
+    match s {
+        SearchSort::Newest => ("a.created_at", "DESC"),
+        SearchSort::Oldest => ("a.created_at", "ASC"),
+        SearchSort::Largest => ("a.bytes", "DESC"),
     }
 }
 
@@ -215,33 +230,45 @@ pub fn search_on(conn: &Connection, spec: &SearchSpec) -> Result<SearchPage, Sto
             kinds,
         })
     };
-    let order = "ORDER BY a.created_at DESC, a.id DESC";
+    let (col, dir) = sort_sql(spec.sort);
+    let order = format!("ORDER BY {col} {dir}, a.id {dir}");
+    // Størst først i en periode: størrelsesindeksen vet ikke noe om tid, så et kort tidsrom kunne lest hele biblioteket
+    // rad for rad. Da er ett vanlig pass raskere.
+    let index_order = !(spec.sort == SearchSort::Largest && p.has_period);
 
     // Indeksskanning i rekkefølge passer når filteret er svakt: ingen tekst/kamera, og enten ingen type eller en stor type
     // (da fylles taket raskt). Små typer drives fra typekilden i stedet (færre rader å lese).
+    let large = match spec.sort {
+        SearchSort::Largest => LARGE_KIND_BY_SIZE,
+        SearchSort::Newest | SearchSort::Oldest => LARGE_KIND,
+    };
     let ordered_kind = match spec.kind {
         None => Some(None),
         Some(k) => {
             let n: i64 = conn.query_row(
                 &format!(
-                    "SELECT COUNT(*) FROM (SELECT 1 FROM ({}) LIMIT {LARGE_KIND})",
+                    "SELECT COUNT(*) FROM (SELECT 1 FROM ({}) LIMIT {large})",
                     kind_source_sql(k)
                 ),
                 [],
                 |r| r.get(0),
             )?;
-            (n as usize >= LARGE_KIND).then_some(Some(k))
+            (n as usize >= large).then_some(Some(k))
         }
     };
     if let (true, Some(kind)) = (
-        p.unicode.is_empty() && spec.camera.is_none() && !p.has_text,
+        index_order && p.unicode.is_empty() && spec.camera.is_none() && !p.has_text,
         ordered_kind,
     ) {
-        // Standardvisning og rene periodesøk: indeksskanning i rekkefølge (`idx_asset_state_created`) som stopper etter
-        // taket, uten å lese hele biblioteket.
+        // Standardvisning og rene periodesøk: indeksskanning i rekkefølge (`idx_asset_state_created`, eller
+        // `idx_asset_bytes` for størst først) som stopper etter taket, uten å lese hele biblioteket.
         let kind_filter = kind.map_or(String::new(), |k| format!(" AND {}", kind_exists_sql(k)));
+        let index = match spec.sort {
+            SearchSort::Largest => "idx_asset_bytes",
+            SearchSort::Newest | SearchSort::Oldest => "idx_asset_state_created",
+        };
         let sql = format!(
-            "SELECT a.id FROM asset a WHERE {}{kind_filter} ORDER BY a.created_at DESC, a.id DESC LIMIT {}",
+            "SELECT a.id FROM asset a INDEXED BY {index} WHERE {}{kind_filter} {order} LIMIT {}",
             p.wher,
             SEARCH_TOTAL_CAP + 1
         );
@@ -263,12 +290,17 @@ pub fn search_on(conn: &Connection, spec: &SearchSpec) -> Result<SearchPage, Sto
     }
 
     if p.unicode.is_empty() {
-        // Ett pass uten sortering i SQL: radene strømmes, antallet telles og de `offset + limit` nyeste
+        // Ett pass uten sortering i SQL: radene strømmes, antallet telles og de `offset + limit` første
         // holdes i en liten haug (ingen indeks eller sorteringsbuffer for hele treffmengden).
         let keep = (offset + limit).min(SEARCH_TOTAL_CAP as usize);
-        let sql = format!("SELECT a.id, a.created_at FROM {} WHERE {}", p.from, p.wher);
+        let sql = format!("SELECT a.id, {col} FROM {} WHERE {}", p.from, p.wher);
         let mut st = conn.prepare_cached(&sql)?;
         let mut rows = st.query(params_from_iter(p.args.iter()))?;
+        // Haugen beholder de største nøklene. Eldst først snur begge tallene (`!` snur rekkefølgen uten overflyt).
+        let flip = |(v, id): (i64, i64)| match spec.sort {
+            SearchSort::Oldest => (!v, !id),
+            SearchSort::Newest | SearchSort::Largest => (v, id),
+        };
         let mut heap: BinaryHeap<Reverse<(i64, i64)>> = BinaryHeap::with_capacity(keep + 1);
         let mut n = 0u64;
         // Et bilde kan stå i flere grupper (eksakt og visuell): typekilden kan gi samme id flere ganger.
@@ -279,7 +311,7 @@ pub fn search_on(conn: &Connection, spec: &SearchSpec) -> Result<SearchPage, Sto
                 continue;
             }
             n += 1;
-            let key = (r.get::<_, i64>(1)?, id);
+            let key = flip((r.get::<_, i64>(1)?, id));
             if heap.len() < keep {
                 heap.push(Reverse(key));
             } else if let Some(Reverse(min)) = heap.peek() {
@@ -293,7 +325,7 @@ pub fn search_on(conn: &Connection, spec: &SearchSpec) -> Result<SearchPage, Sto
         ids.sort_unstable_by(|a, b| b.cmp(a));
         let mut hits = Vec::with_capacity(limit);
         let mut one = conn.prepare_cached(&format!("SELECT {cols} FROM asset a WHERE a.id = ?"))?;
-        for (_, id) in ids.iter().skip(offset).take(limit) {
+        for (_, id) in ids.iter().skip(offset).take(limit).map(|k| flip(*k)) {
             hits.push(one.query_row([id], map)?);
         }
         return Ok(SearchPage {

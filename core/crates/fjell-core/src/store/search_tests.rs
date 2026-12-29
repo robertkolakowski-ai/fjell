@@ -3,8 +3,8 @@
 use super::search::search_on;
 use super::*;
 use crate::model::{
-    AssetId, AssetMeta, Kind, ProtectFlags, SearchKind, SearchPage, SearchSpec, SourceId,
-    SEARCH_MAX_LIMIT,
+    AssetId, AssetMeta, Kind, ProtectFlags, SearchKind, SearchPage, SearchSort, SearchSpec,
+    SourceId, SEARCH_MAX_LIMIT,
 };
 use std::time::Instant;
 
@@ -32,6 +32,10 @@ fn spec(text: &str) -> SearchSpec {
         text: text.into(),
         ..Default::default()
     }
+}
+
+fn sorted(text: &str, sort: SearchSort) -> SearchSpec {
+    SearchSpec { sort, ..spec(text) }
 }
 
 fn names(p: &SearchPage) -> Vec<&str> {
@@ -280,6 +284,14 @@ fn perf_50k_rows_within_budget() {
         // Beskrivelser på alle radene (verste tilfelle for oppslaget per rad).
         spec("strand"),
         spec("hund sommer"),
+        sorted("", SearchSort::Oldest),
+        sorted("", SearchSort::Largest),
+        sorted("img_04", SearchSort::Largest),
+        sorted("2024-07", SearchSort::Largest),
+        SearchSpec {
+            kind: Some(SearchKind::Duplicate),
+            ..sorted("", SearchSort::Largest)
+        },
     ];
     let fac = if cfg!(debug_assertions) { 25.0 } else { 1.0 };
     let mut times = Vec::new();
@@ -340,6 +352,59 @@ fn large_kind_uses_ordered_path_with_same_answers() {
         ..Default::default()
     };
     assert_eq!(s.search(&period).unwrap().total, 9);
+    // Samme vei for de andre rekkefølgene (alle er like store: da avgjør id-en).
+    let by = |sort| {
+        names(
+            &s.search(&SearchSpec {
+                sort,
+                ..series.clone()
+            })
+            .unwrap(),
+        )
+        .join(" ")
+    };
+    assert_eq!(by(SearchSort::Oldest), "00000.jpg 00001.jpg 00002.jpg");
+    assert_eq!(by(SearchSort::Largest), "03498.jpg 03497.jpg 03496.jpg");
+}
+
+/// Sidene henger sammen i alle rekkefølger, både via indeksen og via haugen (tekstsøk): ingen treff mangler eller gjentas.
+#[test]
+fn pages_are_consistent_in_every_order() {
+    let mut s = Store::open_in_memory().unwrap();
+    let ms: Vec<_> = (0..200u64)
+        .map(|i| {
+            let mut m = meta(&format!("s/{i:03}.jpg"), (i * 7 % 13) as i64, None);
+            m.bytes = i * 11 % 17;
+            m
+        })
+        .collect();
+    s.upsert_assets(&ms).unwrap();
+    for sort in SearchSort::ALL {
+        for text in ["", "jpg"] {
+            let page = |offset, limit| {
+                s.search(&SearchSpec {
+                    offset,
+                    limit,
+                    ..sorted(text, sort)
+                })
+                .unwrap()
+                .hits
+            };
+            let all = page(0, 200);
+            let key = |h: &crate::model::SearchHit| match sort {
+                SearchSort::Newest => (-h.taken_at, -(h.id.0 as i64)),
+                SearchSort::Oldest => (h.taken_at, h.id.0 as i64),
+                SearchSort::Largest => (-(h.bytes as i64), -(h.id.0 as i64)),
+            };
+            assert_eq!(all.len(), 200);
+            assert!(
+                all.windows(2).all(|w| key(&w[0]) < key(&w[1])),
+                "{sort:?} {text:?}"
+            );
+            let paged: Vec<_> = (0..200).step_by(30).flat_map(|o| page(o, 30)).collect();
+            assert_eq!(paged, all, "{sort:?} {text:?}");
+        }
+    }
 }
 
 // ---- Beskrivelser til søk med vanlig språk (migrering 7, docs/v1/SMARTSOK.md) ----

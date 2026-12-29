@@ -628,7 +628,7 @@ pub fn run(o: &PerfOptions, out: &mut dyn Write) -> Result<PerfResult, String> {
     }
     // Lokalt søk på metadata (docs/v1/SOK.md): blanding av tekst, periode og type; samme budsjett som kjernekall.
     {
-        use fjell_core::model::{SearchKind, SearchSpec};
+        use fjell_core::model::{SearchKind, SearchSort, SearchSpec};
         let specs = [
             SearchSpec::default(),
             SearchSpec {
@@ -646,6 +646,10 @@ pub fn run(o: &PerfOptions, out: &mut dyn Write) -> Result<PerfResult, String> {
             SearchSpec {
                 kind: Some(SearchKind::Blurry),
                 camera: Some(true),
+                ..Default::default()
+            },
+            SearchSpec {
+                sort: SearchSort::Largest,
                 ..Default::default()
             },
         ];
