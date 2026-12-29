@@ -20,8 +20,10 @@
     generated?: boolean;
     /** Meldes når feilkode settes eller fjernes. */
     onerror?: (code: string | null) => void;
+    /** Meldes med miniatyrens mål når den er klar (visningsretning: rotasjon er allerede brukt). */
+    onsize?: (w: number, h: number) => void;
   }
-  let { id, bridge, alt = "", fit = "cover", size = "lg", generated = false, onerror }: Props = $props();
+  let { id, bridge, alt = "", fit = "cover", size = "lg", generated = false, onerror, onsize }: Props = $props();
   // svelte-ignore state_referenced_locally
   const store = thumbsFor(useBridge(bridge));
 
@@ -57,6 +59,7 @@
     return () => { handle?.cancel(); handle = null; };
   });
 
+  $effect(() => { if (view.k === "ready") onsize?.(view.t.width, view.t.height); });
   $effect(() => { onerror?.(view.k === "error" ? view.code : null); });
 
   const KNOWN = ["unavailable", "cloud_placeholder", "corrupt", "not_found", "no_library"];
