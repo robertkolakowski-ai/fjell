@@ -11,7 +11,10 @@ test("backupseksjonen forklarer hva kopien inneholder og hva som skjer ved flytt
   await expect(group).toContainText("mappestier, personnavn og ansikts-embeddings");
   await expect(group).toContainText("ikke kryptert");
   await expect(group).toContainText("forlater den aldri");
-  await expect(group).toContainText("ny PC");
+  const newPc = group.getByText("kopien husker mappene", { exact: false });
+  await expect(newPc).toBeHidden();
+  await group.getByText("Flytter du til en ny PC?").click();
+  await expect(newPc).toBeVisible();
 });
 
 test("gjenoppretting: Avbryt først, Gjenopprett krever avkrysning, og resultatet kan angres", async ({ page }) => {
@@ -43,6 +46,7 @@ test("Ta kopi nå kan brukes med tastaturet og gir en ny kopi", async ({ page })
 
 test("pseudo-lokalet kutter ikke backupseksjonen", async ({ page }) => {
   await open(page, "#/settings", "pseudo");
+  await page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });

@@ -41,7 +41,7 @@ Teksten på skjermen sier at mappenavn ikke er med. Se «Må kobles av integrat�
 
 ## Skjermen
 
-`SettingsDiagnostics.svelte` (montert i Innstillinger av kontrakten): «Med» og «Ikke med», forhåndsvisning (skrivebeskyttet tekstfelt), «Lagre rapport i diagnosemappen», bekreftelse med sti (hvis skallet oppgir den) og beskjed om at brukeren selv sender filen. Tekst i `diag.*`, `privacy.*`.
+`SettingsDiagnostics.svelte` (montert i Innstillinger av kontrakten): «Med» og «Ikke med» (alltid synlig), «Se og lagre rapporten» som åpner tallene, forhåndsvisning (skrivebeskyttet tekstfelt) og «Lagre rapport i diagnosemappen» samlet, så rapporten alltid er synlig før den kan lagres, bekreftelse med sti (hvis skallet oppgir den) og beskjed om at brukeren selv sender filen. Tekst i `diag.*`, `privacy.*`.
 
 ## Hvorfor ikke «Åpne mappe» eller lagre-dialog
 

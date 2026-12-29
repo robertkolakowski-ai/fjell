@@ -1,5 +1,5 @@
 <!-- Innstillinger: «Hvor mange forslag». Én segmentvelger (lav, normal, høy) per forslagstype der sensitivitet flytter noe
-     (like bilder, uskarpe, serier), med forklaring, og terskelverdiene som skrivebeskyttet info (ingen felt: de justeres ikke her).
+     (like bilder, uskarpe, serier), med forklaring, og terskelverdiene som skrivebeskyttet info som kan åpnes (ingen felt: de justeres ikke her).
      Appen foreslår bare; valget gjelder nye forslag. Tilstand i sensitivityFlow.ts. -->
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
@@ -7,7 +7,7 @@
   import type { KindCode } from "../bridge/types";
   import type { SensitivityCode } from "../bridge/types-v1";
   import { useBridge } from "../context";
-  import { Banner, Button, Card, LiveRegion, SegmentedControl } from "../lib";
+  import { Banner, Button, Card, Disclosure, LiveRegion, SegmentedControl } from "../lib";
   import { fmt, getIntlLocale, tr } from "../lib/i18n";
   import { initialSensitivity, plainNumber, SENSITIVE_KINDS, SENSITIVITY_CODES, SensitivitySession, type SensitivityState } from "./sensitivityFlow";
 
@@ -71,12 +71,11 @@
       <p class="muted">{$tr("settings.sensitivity.none")}</p>
 
       {#if thresholds.length > 0}
-        <section class="th" aria-labelledby="sens-th">
-          <h3 id="sens-th">{$tr("settings.sensitivity.th.heading")}</h3>
-          <ul>
+        <Disclosure label={$tr("settings.sensitivity.th.heading")}>
+          <ul class="th">
             {#each thresholds as x (x.text)}<li>{x.text}</li>{/each}
           </ul>
-        </section>
+        </Disclosure>
       {/if}
     {/if}
   </div>
@@ -90,7 +89,5 @@
   /* Navn og valg på én linje; valget brytes ned først når det ikke er plass. */
   .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); inline-size: 100%; }
   .kname { font-weight: var(--fw-semibold); }
-  .th { padding-block-start: var(--space-3); border-block-start: var(--border-width) solid var(--c-border-subtle); }
-  .th h3 { margin: 0 0 var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
-  .th ul { margin: 0; padding-inline-start: var(--space-5); color: var(--c-text-muted); font-size: var(--fs-sm); font-variant-numeric: var(--num); }
+  .th { margin: 0; padding-inline-start: var(--space-5); color: var(--c-text-muted); font-size: var(--fs-sm); font-variant-numeric: var(--num); }
 </style>

@@ -12,6 +12,7 @@ export { default as Toast } from "./components/Toast.svelte";
 export { default as Banner } from "./components/Banner.svelte";
 export { default as Contours } from "./components/Contours.svelte";
 export { default as CountUp } from "./components/CountUp.svelte";
+export { default as Disclosure } from "./components/Disclosure.svelte";
 export { default as EmptyState } from "./components/EmptyState.svelte";
 export { default as Logo } from "./components/Logo.svelte";
 export { default as CategoryTabs } from "./components/CategoryTabs.svelte";
