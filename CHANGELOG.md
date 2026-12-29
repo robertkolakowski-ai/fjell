@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Fra søketreff til Gjennomgang.** Er et treff merket som duplikat, uskarpt, skjermbilde eller del av en serie, går «Se i Gjennomgang» i stor visning rett til gruppen, serien eller kategorien.
 - **Søketreff kan åpnes i stor visning.** Velg et treff for å se bildet stort med filnavn, mappe, dato, størrelse og oppløsning, og bla til forrige og neste treff. Fra Søk kan du fortsatt bare se på bildene.
 - **Bildene kommer først i gruppevisningen på mobil og i små vinduer.** Listen over de andre gruppene står nå nederst, så du slipper å rulle forbi den. I brede vinduer står den til venstre som før.
 - **Kategorivalgene i Gjennomgang tar mindre plass.** På PC står de på én rad i vanlige vindusbredder. På mobil og i små vinduer står de på to rader i stedet for fire, og alle er synlige samtidig.

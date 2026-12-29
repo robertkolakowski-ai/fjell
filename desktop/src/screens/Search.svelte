@@ -126,7 +126,7 @@
       {/if}
     {/if}
   {/if}
-  <SearchViewer hits={view.hits} index={viewing} {kindLabel} onMove={(i) => (viewing = i)} onClose={closeViewer} />
+  <SearchViewer bridge={b} hits={view.hits} index={viewing} {kindLabel} onMove={(i) => (viewing = i)} onClose={closeViewer} />
 </section>
 
 <style>

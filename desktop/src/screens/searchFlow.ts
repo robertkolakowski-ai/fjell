@@ -1,9 +1,10 @@
 // Lokalt søk (docs/v1/SOK.md): skjemaet, oversettelse til spørring og en liten sesjon som kaller bridge.
 // Søket skjer i kjernen mot indeksen; ingenting sendes ut. Siste svar vinner (gamle svar forkastes).
 import type { CoreBridge } from "../bridge/core-bridge";
-import type { BridgeError } from "../bridge/types";
+import type { BridgeError, KindCode } from "../bridge/types";
 import { SEARCH_KIND_CODES, type SearchHit, type SearchKindCode, type SearchQuery } from "../bridge/types-search";
 import { debounce } from "../lib/debounce";
+import type { Route } from "../router";
 
 export interface SearchForm {
   text: string;
@@ -114,4 +115,27 @@ export class SearchSession {
     this.later.cancel();
     this.seq++;
   }
+}
+
+const CARD_KINDS = { duplicate: ["exact_dup", "visual_dup"], series: ["series"], blurry: ["blurry"], screenshot: ["screenshot"] } as const satisfies Record<SearchKindCode, readonly KindCode[]>;
+
+/** Hvor i Gjennomgang et treff hører hjemme: gruppen eller serien når det finnes en, ellers kategorien. Slår opp i åpne forslag
+ *  (bildet kan også være det som beholdes). null = ingen åpne forslag for bildet, f.eks. fordi det allerede er behandlet. */
+export async function reviewRoute(bridge: CoreBridge, hit: Pick<SearchHit, "asset" | "kinds">): Promise<Route | null> {
+  for (const k of ["duplicate", "series", "blurry", "screenshot"] as const) {
+    if (!hit.kinds.includes(k)) continue;
+    for (const kind of CARD_KINDS[k]) {
+      let cursor: number | null = null;
+      do {
+        const page = await bridge.listCards(kind, 200, cursor);
+        const card = page.cards.find((c) => c.asset === hit.asset || c.keeper === hit.asset);
+        if (card) {
+          if (card.group === null || k === "blurry" || k === "screenshot") return { name: "review", kind };
+          return { name: k === "series" ? "series" : "group", id: card.group };
+        }
+        cursor = page.next;
+      } while (cursor !== null);
+    }
+  }
+  return null;
 }

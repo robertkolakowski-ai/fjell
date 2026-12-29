@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { MockBridge } from "../bridge/mock-bridge";
 import type { CoreBridge } from "../bridge/core-bridge";
-import { dayToSeconds, emptyForm, initialSearch, isEmptyForm, SearchSession, toQuery, type SearchState } from "./searchFlow";
+import { dayToSeconds, emptyForm, initialSearch, isEmptyForm, reviewRoute, SearchSession, toQuery, type SearchState } from "./searchFlow";
 
 describe("searchFlow: skjema til spørring", () => {
   it("tomt skjema gir tom spørring, og felt trimmes og oversettes", () => {
@@ -63,5 +63,35 @@ describe("SearchSession", () => {
     await s2.run();
     await settle();
     expect(st.phase).toBe("error");
+  });
+});
+
+describe("reviewRoute: fra treff til Gjennomgang", () => {
+  const page = (cards: object[], next: number | null = null) => ({ cards, next });
+  const bridge = (by: Record<string, ReturnType<typeof page>[]>) => {
+    const calls: string[] = [];
+    const b = { listCards: async (kind: string, _n: number, cursor: number | null) => { calls.push(kind); return by[kind]?.[cursor ?? 0] ?? page([]); } } as unknown as CoreBridge;
+    return { b, calls };
+  };
+  it("duplikat går til gruppen, også for bildet som beholdes og på side to", async () => {
+    const { b } = bridge({ exact_dup: [page([{ asset: 1, keeper: 9, group: 4 }], 1), page([{ asset: 2, keeper: 8, group: 5 }])] });
+    expect(await reviewRoute(b, { asset: 1, kinds: ["duplicate"] })).toEqual({ name: "group", id: 4 });
+    expect(await reviewRoute(b, { asset: 8, kinds: ["duplicate"] })).toEqual({ name: "group", id: 5 });
+  });
+  it("like bilder, serier, uskarpe og skjermbilder går til riktig sted", async () => {
+    const { b } = bridge({
+      visual_dup: [page([{ asset: 1, keeper: 2, group: 7 }])], series: [page([{ asset: 3, keeper: 4, group: 11 }])],
+      blurry: [page([{ asset: 5, keeper: null, group: null }])], screenshot: [page([{ asset: 6, keeper: null, group: null }])],
+    });
+    expect(await reviewRoute(b, { asset: 1, kinds: ["duplicate"] })).toEqual({ name: "group", id: 7 });
+    expect(await reviewRoute(b, { asset: 3, kinds: ["series"] })).toEqual({ name: "series", id: 11 });
+    expect(await reviewRoute(b, { asset: 5, kinds: ["blurry"] })).toEqual({ name: "review", kind: "blurry" });
+    expect(await reviewRoute(b, { asset: 6, kinds: ["screenshot"] })).toEqual({ name: "review", kind: "screenshot" });
+  });
+  it("behandlet duplikat faller videre til neste type, og uten åpne forslag gir null", async () => {
+    const { b, calls } = bridge({ blurry: [page([{ asset: 1, keeper: null, group: null }])] });
+    expect(await reviewRoute(b, { asset: 1, kinds: ["blurry", "duplicate"] })).toEqual({ name: "review", kind: "blurry" });
+    expect(calls).toEqual(["exact_dup", "visual_dup", "blurry"]);
+    expect(await reviewRoute(b, { asset: 2, kinds: ["duplicate"] })).toBeNull();
   });
 });
