@@ -55,6 +55,23 @@ for (const width of [320, 390, 1280]) {
   });
 }
 
+test("gruppe: bildene kommer før gruppelisten i smale vinduer, både på skjermen og i DOM-en", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "#/group/1");
+  const order = () => page.evaluate(() => {
+    const scene = document.querySelector(".scene")!, rail = document.querySelector(".rail")!;
+    const s = scene.getBoundingClientRect(), r = rail.getBoundingClientRect();
+    return { dom: !!(scene.compareDocumentPosition(rail) & Node.DOCUMENT_POSITION_FOLLOWING), under: r.top >= s.bottom, left: r.right <= s.left };
+  });
+  await expect(page.locator(".rail")).toHaveCount(1);
+  expect(await order()).toEqual({ dom: true, under: true, left: false });
+  await expect(page.getByRole("img", { name: "Bilde 1 av 3" })).toBeInViewport({ ratio: 1 });
+  // Bredt vindu: listen til venstre og først i DOM-en. Den finnes bare ett sted om gangen.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await expect.poll(order).toEqual({ dom: false, under: false, left: true });
+  await expect(page.locator(".rail")).toHaveCount(1);
+});
+
 test("gruppe: fremdrift, merker og veksling mellom Beholdes og Flyttes", async ({ page }) => {
   await open(page, "#/group/1");
   await expect(page.getByText(/^Gruppe 1 av \d+$/).first()).toBeVisible();

@@ -65,6 +65,11 @@
     return items.filter((i) => i.reason !== null && !seen.has(`${i.reason}:${i.detail.kind}`) && !!seen.add(`${i.reason}:${i.detail.kind}`));
   });
 
+  // Gruppelisten står til venstre i brede flater og etter bildene i smale. Den flyttes i DOM-en, ikke bare visuelt, så fokus og
+  // skjermleser følger rekkefølgen på skjermen. Grensen er den samme som i containerspørringen (56.25rem).
+  let cqWidth = $state(0);
+  const wide = $derived(cqWidth >= 56.25 * parseFloat(getComputedStyle(document.documentElement).fontSize));
+
   /** Bredde/høyde per bilde, fra miniatyrene. Flaten følger det smaleste, holdt mellom 3:4 og 4:3 (4:3 til målene er kjent). */
   let ratios: Record<number, number> = $state({});
   const frame = $derived(Math.max(3 / 4, Math.min(4 / 3, ...items.map((i) => ratios[i.asset] ?? 4 / 3))));
@@ -224,6 +229,27 @@
   }
 </script>
 
+{#snippet rail()}
+  {#if all.length > 1}
+    <ul class="rail" aria-label={$tx("review.title")}>
+      {#each all as g, gi (g.id)}
+        <li>
+          <a class="gl" class:cur={g.id === id} href={formatHash({ name: "group", id: g.id })} aria-current={g.id === id ? "true" : undefined}
+            aria-label={$tx("scene.group.row.title", { n: gi + 1 }) + ", " + $tx("scene.group.row.meta", { count: g.cards.length + (g.keeper !== null ? 1 : 0), size: fmt.bytes(g.bytes) })}>
+            <span class="stack" aria-hidden="true">
+              {#each stackAssets(g) as a, i (a)}<span class="st" style:--i={i}><Thumb id={a} size="sm" fit="cover" /></span>{/each}
+            </span>
+            <span class="txt">
+              <span class="ttl">{$tx("scene.group.row.title", { n: gi + 1 })}</span>
+              <span class="muted sz">{$tx("scene.group.row.meta", { count: g.cards.length + (g.keeper !== null ? 1 : 0), size: fmt.bytes(g.bytes) })}</span>
+            </span>
+          </a>
+        </li>
+      {/each}
+    </ul>
+  {/if}
+{/snippet}
+
 <section class="group">
   <PageHeader title={$tx("group.title")} back={{ href: formatHash({ name: "review", kind: null }), label: $tx("group.back") }} />
   {#if cloud}<CloudWarning provider={cloud} />{/if}
@@ -253,25 +279,8 @@
       </div>
     {/if}
 
-    <div class="cq"><div class="layout">
-      {#if all.length > 1}
-        <ul class="rail" aria-label={$tx("review.title")}>
-          {#each all as g, gi (g.id)}
-            <li>
-              <a class="gl" class:cur={g.id === id} href={formatHash({ name: "group", id: g.id })} aria-current={g.id === id ? "true" : undefined}
-                aria-label={$tx("scene.group.row.title", { n: gi + 1 }) + ", " + $tx("scene.group.row.meta", { count: g.cards.length + (g.keeper !== null ? 1 : 0), size: fmt.bytes(g.bytes) })}>
-                <span class="stack" aria-hidden="true">
-                  {#each stackAssets(g) as a, i (a)}<span class="st" style:--i={i}><Thumb id={a} size="sm" fit="cover" /></span>{/each}
-                </span>
-                <span class="txt">
-                  <span class="ttl">{$tx("scene.group.row.title", { n: gi + 1 })}</span>
-                  <span class="muted sz">{$tx("scene.group.row.meta", { count: g.cards.length + (g.keeper !== null ? 1 : 0), size: fmt.bytes(g.bytes) })}</span>
-                </span>
-              </a>
-            </li>
-          {/each}
-        </ul>
-      {/if}
+    <div class="cq" bind:clientWidth={cqWidth}><div class="layout">
+      {#if wide}{@render rail()}{/if}
 
       <div class="main">
         <p class="muted lead">{$tx("group.exact.note")}<br />{$tx("group.keys.hint")}</p>
@@ -366,6 +375,7 @@
             asset={it.asset} peer={view.group?.keeper ?? undefined} />{/if}
         {/each}
       </aside>
+      {#if !wide}{@render rail()}{/if}
     </div></div>
 
     <BottomBar ariaLabel={$tx("group.title")} announce="" label={$tx("group.keep.primary", { count: movable.length })}
