@@ -54,6 +54,32 @@ test("gruppe: detaljpanelet viser filnavn, mappe, dato og oppløsning", async ({
   await expect(panel.getByText(/^4\s?000 × 3\s?000 piksler$/).first()).toBeVisible();
 });
 
+test("gruppe: bildene får hele bredden på 1280 punkter, stående bilder blir høye og knappene synes", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await open(page, "#/");
+  const box = (sel: string) => page.locator(sel).first().evaluate((e) => { const r = e.getBoundingClientRect(); return { w: r.width, h: r.height, top: r.top, bottom: r.bottom }; });
+  await go(page, "#/group/1"); // tre liggende bilder
+  await expect(page.locator(".items img")).toHaveCount(3);
+  const land = await box(".item .img");
+  expect(land.w).toBeGreaterThan(270);
+  expect(land.w / land.h).toBeCloseTo(4 / 3, 1);
+  expect((await box(".panel")).top).toBeGreaterThan((await box(".scene")).bottom);
+  await go(page, "#/group/3"); // to stående og ett liggende
+  await expect.poll(async () => (await box(".item .img")).h).toBeGreaterThan(330);
+  expect((await box(".item .img")).w).toBeGreaterThan(270);
+  await expect(page.getByRole("button", { name: "Gjør dette til beste" }).first()).toBeInViewport({ ratio: 1 });
+  const bar = await page.getByRole("button", { name: "Behold alle" }).evaluate((e) => e.getBoundingClientRect().top);
+  expect((await box(".acts")).bottom).toBeLessThan(bar);
+});
+
+test("gruppe: detaljpanelet står ved siden av scenen når det er plass til begge", async ({ page }) => {
+  await page.setViewportSize({ width: 1920, height: 1080 });
+  await open(page, "#/");
+  await go(page, "#/group/1");
+  const [scene, panel] = await Promise.all([".scene", ".panel"].map((s) => page.locator(s).boundingBox()));
+  expect(panel!.x).toBeGreaterThan(scene!.x + scene!.width);
+});
+
 test("kortmodus kun med tastatur", async ({ page }) => {
   await open(page, "#/cards");
   const left = page.locator('.cards p.muted[aria-hidden="true"]');

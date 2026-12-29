@@ -65,6 +65,10 @@
     return items.filter((i) => i.reason !== null && !seen.has(`${i.reason}:${i.detail.kind}`) && !!seen.add(`${i.reason}:${i.detail.kind}`));
   });
 
+  /** Bredde/høyde per bilde, fra miniatyrene. Flaten følger det smaleste, holdt mellom 3:4 og 4:3 (4:3 til målene er kjent). */
+  let ratios: Record<number, number> = $state({});
+  const frame = $derived(Math.max(3 / 4, Math.min(4 / 3, ...items.map((i) => ratios[i.asset] ?? 4 / 3))));
+
   // Felles zoom og panorering for alle bildene (0–1 per akse, 0,5 = midten).
   let zoom = $state(1);
   let pan = $state({ x: 0.5, y: 0.5 });
@@ -287,14 +291,14 @@
           </div>
 
           <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-          <ul class="items" aria-label={$tx("group.title")} onkeydown={keydown} use:ctrlWheel style:--cols={Math.min(items.length, 4)}>
+          <ul class="items" aria-label={$tx("group.title")} onkeydown={keydown} use:ctrlWheel style:--cols={Math.min(items.length, 4)} style:--ar={frame}>
             {#each items as it (it.asset)}
               <li class="item" class:best={it.best} class:keep={isKept(it)} class:move={!isKept(it)}>
                 <div class="media">
                   <!-- svelte-ignore a11y_no_static_element_interactions -->
                   <div class="img" class:pannable={zoom > 1} style:--z={zoom} style:--px={pan.x} style:--py={pan.y}
                     onpointerdown={pdown} onpointermove={pmove} onpointerup={pup} onpointercancel={pup}>
-                    <div class="zoomer"><Thumb id={it.asset} fit="contain" alt={$tx("group.item.name", { n: it.n, total: items.length })} /></div>
+                    <div class="zoomer"><Thumb id={it.asset} fit="contain" onsize={(w, h) => { ratios[it.asset] = w / h; }} alt={$tx("group.item.name", { n: it.n, total: items.length })} /></div>
                   </div>
                   <span class="num" aria-hidden="true">{it.n}</span>
                   {#if it.best}<span class="flag"><Icon name="check" />{$tx("group.best")}</span>{/if}
@@ -302,12 +306,12 @@
                 </div>
                 <p class="name">{$tx("group.item.name", { n: it.n, total: items.length })}</p>
                 {#if it.protected}<div class="meta"><Badge tone="warn" label={$tx("group.protected")} /></div>{/if}
-                {#if !it.best && !it.protected}
+                {#if !it.best}<div class="acts">
+                {#if !it.protected}
                   <Button size="sm" variant="quiet" onStage disabled={busy} onclick={() => toggleKeep(it)}>{$tx(isKept(it) ? "group.toggle.move" : "group.toggle.keep")}</Button>
                 {/if}
-                {#if !it.best}
                   <Button size="sm" variant="quiet" onStage disabled={busy} ariaKeyshortcuts={it.n <= 9 ? String(it.n) : undefined} onclick={() => makeBest(it.asset)}>{$tx("group.make.best")}</Button>
-                {/if}
+                </div>{/if}
               </li>
             {/each}
           </ul>
@@ -432,6 +436,8 @@
   .item { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); min-inline-size: 0; }
   .media { position: relative; }
   .img { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--c-stage); }
+  /* Knappene ligger rett i kortet i smale flater, og ved siden av hverandre når det er plass (se containerspørringen). */
+  .acts { display: contents; }
   .img.pannable { cursor: grab; touch-action: none; }
   .item.best .img { outline: 2px solid var(--c-stage-ok); outline-offset: 2px; }
   .zoomer { position: absolute; inset: 0; transform-origin: 0 0; transform: translate(calc(var(--px, 0.5) * (var(--z, 1) - 1) * -100%), calc(var(--py, 0.5) * (var(--z, 1) - 1) * -100%)) scale(var(--z, 1)); }
@@ -475,21 +481,33 @@
   /* Containerspørringer (rem følger rot-skriftstørrelsen, media-spørringer gjør ikke det): holder ved 200 % og stor skrift. */
   @container (min-width: 40rem) { .items { grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr)); } }
   @container (min-width: 56.25rem) {
-    .layout { grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--panel-w); gap: var(--space-3); }
-    .rail { flex-direction: column; flex-wrap: nowrap; position: sticky; inset-block-start: var(--space-4); }
+    /* Detaljene ligger under scenen, så bildene får hele bredden; de flytter til siden først når det er plass til begge (84rem). */
+    .layout { grid-template-columns: var(--rail-w) minmax(0, 1fr); gap: var(--space-3); }
+    .main, .panel { grid-column: 2; }
+    .rail { grid-row: 1 / span 2; flex-direction: column; flex-wrap: nowrap; position: sticky; inset-block-start: var(--space-4); }
+    .rail li { flex: none; }
     .gl { flex-direction: column; justify-content: center; padding-inline: var(--space-1); }
     .stack { inline-size: 3.5rem; }
     .st { inline-size: 2.25rem; block-size: 2.25rem; inset-inline-start: calc(var(--i) * 0.625rem); }
     .stack { block-size: 2.25rem; }
     /* Smal filmstripe: bare stabelen; teksten er fortsatt tilgjengelig navn. */
     .txt { display: none; }
-    .panel { position: sticky; inset-block-start: var(--space-4); }
+    /* Bildeflaten følger det smaleste bildet i gruppen, så stående bilder også blir store; taket holder knappene over bunnlinjen. */
+    .img { inline-size: 100%; aspect-ratio: var(--ar, 1.3333); max-block-size: max(12rem, calc(100svh - 28rem)); }
+    .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-1) var(--space-2); margin-block-start: auto; }
+    .cmp th:first-child { inline-size: 9rem; }
   }
   @container (min-width: 64rem) {
     .layout { --rail-w: var(--strip-w); }
     .gl { flex-direction: row; justify-content: flex-start; padding-inline: var(--space-2); }
     .stack { inline-size: 3.75rem; }
     .txt { display: flex; }
+  }
+  @container (min-width: 84rem) {
+    .layout { grid-template-columns: var(--rail-w) minmax(0, 1fr) var(--panel-w); }
+    .rail, .panel { grid-row: 1; }
+    .panel { grid-column: 3; position: sticky; inset-block-start: var(--space-4); }
+    .cmp th:first-child { inline-size: 35%; }
   }
   @media (prefers-reduced-motion: no-preference) { .zoomer { transition: transform var(--dur-2) var(--ease-out); } }
   @media (prefers-reduced-motion: reduce) { .zoomer { transition: none; } }
