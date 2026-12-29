@@ -27,7 +27,7 @@
       <li>
         <a href={formatHash({ name: "review", kind: k })} class:on={k === current} aria-current={k === current ? "page" : undefined}>
           <Icon name={ICON[k]} />
-          <span>{$tr(NAME[k])}</span>
+          <span class="name">{$tr(NAME[k])}</span>
           {#if n !== null}<span class="n">{n}</span>{/if}
         </a>
       </li>
@@ -36,14 +36,21 @@
 </nav>
 
 <style>
-  ul { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-  a { display: inline-flex; align-items: center; gap: var(--space-2); min-block-size: var(--target-min); padding: 0 var(--space-4); border: var(--border-width) solid var(--c-border-subtle); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-text); font-weight: var(--fw-semibold); font-size: var(--fs-md); text-decoration: none; }
+  .tabs { container-type: inline-size; margin-block-end: var(--space-4); }
+  ul { display: flex; flex-wrap: wrap; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+  a { display: inline-flex; align-items: center; gap: 0.375rem; min-block-size: var(--target-min); padding: 0 var(--space-3); white-space: nowrap; border: var(--border-width) solid var(--c-border-subtle); border-radius: var(--radius-pill); background: var(--c-surface); color: var(--c-text); font-weight: var(--fw-semibold); font-size: var(--fs-sm); text-decoration: none; }
   a:hover { background: var(--c-surface-hover); }
   a:focus-visible { outline: var(--focus-width) solid var(--c-focus); outline-offset: var(--focus-offset); }
   a.on { background: var(--c-accent); border-color: var(--c-accent); color: var(--c-on-accent); }
   a :global(.icon) { inline-size: 1.125rem; block-size: 1.125rem; flex: none; }
   .n { padding: 0 var(--space-2); border-radius: var(--radius-pill); background: var(--c-badge-bg); color: var(--c-badge-text); font-size: var(--fs-xs); font-variant-numeric: var(--num); }
   a.on .n { background: rgb(255 255 255 / 0.2); color: var(--c-on-accent); }
+  /* Smale vinduer: tre like brede felt per rad med ikon og antall over navnet, så alle valgene synes uten sidelengs rulling. */
+  @container (max-width: 40rem) {
+    ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.75rem), 1fr)); }
+    a { box-sizing: border-box; inline-size: 100%; block-size: 100%; flex-wrap: wrap; align-content: center; justify-content: center; gap: 0 0.375rem; padding: var(--space-1); border-radius: var(--radius-md); font-size: var(--fs-xs); line-height: 1.25; text-align: center; white-space: normal; }
+    .name { order: 1; flex: 1 0 100%; min-inline-size: 0; overflow-wrap: anywhere; }
+  }
   @media (forced-colors: active) {
     /* Valgt kategori: ramme, innvendig ramme og understreking (ikke fyllfarge), så tilstanden ikke hviler på farge og teksten alltid har Canvas bak seg. */
     a { border-color: ButtonText; background: Canvas; color: ButtonText; }
