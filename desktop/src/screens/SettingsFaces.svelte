@@ -51,10 +51,12 @@
     <p class="muted">{$tr("settings.faces.description")}</p>
 
     <div class="block">
+      <div class="line">
       <p id="fi-l" class="lbl">{$tr("people.index.toggle")}</p>
       <SegmentedControl name="faces-index" {options} value={view.enabled ? "on" : "off"} disabled={view.phase !== "ready" || view.busy}
         ariaLabelledby="fi-l" ariaDescribedby="fi-d"
         onchange={(v) => { if (v === "on") session.requestOn(); else void session.turnOff(); }} />
+      </div>
       <p id="fi-d" class="muted">{view.enabled ? $tr("settings.faces.on.note") : $tr("people.index.note")}</p>
     </div>
 
@@ -95,6 +97,8 @@
   .body p { margin: 0; }
   .block { display: grid; gap: var(--space-2); justify-items: start; }
   .block.wipe { padding-block-start: var(--space-4); border-block-start: var(--border-width) solid var(--c-border-subtle); }
+  /* Navn og valg på én linje; valget brytes ned først når det ikke er plass. */
+  .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); inline-size: 100%; }
   .lbl { font-weight: var(--fw-medium); }
   .muted { color: var(--c-text-muted); font-size: var(--fs-sm); }
 </style>

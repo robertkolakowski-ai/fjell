@@ -160,7 +160,7 @@ Funn: ________________________________________________
 | # | Gjør | Forventet fokusrekkefølge og opplesning | N | NVDA |
 |---|---|---|---|---|
 | 8.1 | Gå til gruppen «Hvor mange forslag». | Teksten sier «Appen foreslår bare. Du bestemmer alltid selv.» Tre radiogrupper med navn: «Like bilder», «Uskarpe», «Serier». Eksakte kopier, skjermbilder og regelforslag har ingen følsomhet (egen merknad). | [ ] | [ ] |
-| 8.2 | Tab til «Like bilder». | Ett tabulatorstopp per gruppe, valgt radio er i fokus: «Normal». Alternativene: «Færre og sikrere forslag», «Normal», «Flere forslag, mindre sikre». | [ ] | [ ] |
+| 8.2 | Tab til «Like bilder». | Ett tabulatorstopp per gruppe, valgt radio er i fokus: «Normal». Alternativene: «Færre», «Normal», «Flere». | [ ] | [ ] |
 | 8.3 | Pil høyre og venstre. | Valget endres og leses. Terskeltallene under («Største forskjell mellom like bilder: <n>») oppdateres og leses som vanlig tekst. | [ ] | [ ] |
 | 8.4 | Les delen «Terskler akkurat nå (kan ikke endres her)». | Det er bare tekst (ingen tekstfelt). | [ ] | [ ] |
 | 8.5 | Bytt til «Flere forslag» og gå til Gjennomgang. | Antall forslag er endret. Allerede avgjorte forslag er uendret. | [ ] | [ ] |

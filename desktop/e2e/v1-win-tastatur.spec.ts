@@ -261,7 +261,7 @@ test("Innstillinger: sensitivitet og beskyttelser nås med piler og Tab; tilstan
   for (let i = 0; i < 20 && !(await like.getByRole("radio", { name: "Normal" }).evaluate((e) => e === document.activeElement)); i++) await page.keyboard.press("Tab");
   await expect(like.getByRole("radio", { name: "Normal" })).toBeFocused();
   await page.keyboard.press("ArrowRight");
-  await expect(like.getByRole("radio", { name: "Flere forslag, mindre sikre" })).toBeChecked();
+  await expect(like.getByRole("radio", { name: "Flere", exact: true })).toBeChecked();
   await page.keyboard.press("ArrowLeft");
   await expect(like.getByRole("radio", { name: "Normal" })).toBeChecked();
   await tabTil(page, "Beskytt en mappe");

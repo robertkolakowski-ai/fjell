@@ -6,7 +6,7 @@
   import type { CoreBridge } from "../bridge/core-bridge";
   import { useBridge } from "../context";
   import { Banner, Button, Card, LiveRegion, PageHeader, SegmentedControl } from "../lib";
-  import { getLanguage, setLanguage, tr } from "../lib/i18n";
+  import { fmt, getLanguage, setLanguage, tr } from "../lib/i18n";
   import { formatHash } from "../router";
   import SettingsBackup from "./SettingsBackup.svelte";
   import SettingsDiagnostics from "./SettingsDiagnostics.svelte";
@@ -54,7 +54,7 @@
   const announce = $derived(view.saved ? $tr("settings.saved") : view.saveFailed ? $tr("settings.error") : "");
 
   const langOptions = $derived(LANGUAGE_CHOICES.map((c) => ({ value: c, label: $tr(langKey[c]) })));
-  const daysOptions = $derived(cur ? trashDayOptions(cur.trashDays).map((d) => ({ value: String(d), label: $tr("setting.trash.days.value", { days: d }) })) : []);
+  const daysOptions = $derived(cur ? trashDayOptions(cur.trashDays).map((d) => ({ value: String(d), label: fmt.number(d) })) : []);
 
   function pick(v: string): void {
     const c = v as LanguageChoice;
