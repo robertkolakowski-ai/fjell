@@ -141,12 +141,12 @@ test("innstillinger: sensitivitet per forslagstype med terskler som info", async
   await expect(card.getByRole("textbox")).toHaveCount(0); // terskler er ikke redigerbare
   const group = card.getByRole("radiogroup", { name: "Like bilder" });
   await expect(group.getByRole("radio", { name: "Normal" })).toBeChecked();
-  await group.getByRole("radio", { name: "Flere forslag, mindre sikre" }).check();
+  await group.getByRole("radio", { name: "Flere", exact: true }).check();
   await expect(card.getByText("Største forskjell mellom like bilder: 8")).toBeVisible();
-  await expect(group.getByRole("radio", { name: "Flere forslag, mindre sikre" })).toBeChecked();
+  await expect(group.getByRole("radio", { name: "Flere", exact: true })).toBeChecked();
   await expect(card.getByRole("radiogroup")).toHaveCount(3);
   // Piltaster gir samme valg som mus.
-  await group.getByRole("radio", { name: "Flere forslag, mindre sikre" }).focus();
+  await group.getByRole("radio", { name: "Flere", exact: true }).focus();
   await page.keyboard.press("ArrowLeft");
   await expect(group.getByRole("radio", { name: "Normal" })).toBeChecked();
   await expect(card.getByText("Største forskjell mellom like bilder: 6")).toBeVisible();

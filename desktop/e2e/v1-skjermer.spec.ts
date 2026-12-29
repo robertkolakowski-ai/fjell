@@ -90,3 +90,16 @@ test("ProtectToggle: aria-pressed, tastatur og navn som ikke endres", async ({ p
   await expect(btn).toHaveAccessibleDescription(/beskyttede bilder krever alltid din egen bekreftelse/);
   await axe(page, "ProtectToggle", ".v2");
 });
+
+for (const width of [1280, 390]) {
+  test(`Innstillinger ${width}: papirkurvfrist og forslagsvalg står på én linje`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await open(page, "#/settings");
+    for (const name of ["days", "sens-visual_dup", "sens-blurry", "sens-series"]) {
+      const radios = page.locator(`input[name="${name}"]`);
+      await expect(radios.first()).toBeAttached();
+      const tops = await radios.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
+      expect(new Set(tops).size, name).toBe(1);
+    }
+  });
+}

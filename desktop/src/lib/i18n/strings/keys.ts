@@ -199,7 +199,6 @@ export interface MessageParams {
   "setting.language.nb": Record<never, never>;
   "setting.language.en": Record<never, never>;
   "setting.trash.days": Record<never, never>;
-  "setting.trash.days.value": { days: number };
   "setting.sound": Record<never, never>;
   "setting.sound.note": Record<never, never>;
   "setting.notify.expired": Record<never, never>;

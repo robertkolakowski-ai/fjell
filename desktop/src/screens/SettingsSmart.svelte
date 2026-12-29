@@ -79,10 +79,12 @@
       {/if}
 
       <div class="block">
+        <div class="line">
         <p id="sm-l" class="lbl">{$tr("settings.smart.toggle")}</p>
         <SegmentedControl name="smart-enabled" {options} value={st.enabled ? "on" : "off"} disabled={view.busy || !st.hasKey}
           ariaLabelledby="sm-l" ariaDescribedby="sm-d"
           onchange={(v) => { if (v === "on") session.requestOn(); else void session.turnOff(); }} />
+        </div>
         <p id="sm-d" class="muted">{st.enabled ? $tr("settings.smart.on.note") : $tr("settings.smart.off.note")}</p>
       </div>
 
@@ -140,6 +142,8 @@
   .body { display: grid; gap: var(--space-3); justify-items: start; }
   .body p { margin: 0; }
   .block { display: grid; gap: var(--space-2); justify-items: start; inline-size: 100%; }
+  /* Navn og valg på én linje; valget brytes ned først når det ikke er plass. */
+  .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); inline-size: 100%; }
   .lbl { font-weight: var(--fw-semibold); }
   .muted { color: var(--c-text-muted); font-size: var(--fs-sm); }
   .row { display: flex; gap: var(--space-2); flex-wrap: wrap; }

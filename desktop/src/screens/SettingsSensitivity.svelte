@@ -59,10 +59,12 @@
       {@const settings = view.settings}
       {#each SENSITIVE_KINDS as kind (kind)}
         <div class="kind">
+          <div class="line">
           <p class="kname" id={`sens-${kind}-l`}>{$tr(kindKey[kind as keyof typeof kindKey])}</p>
           <SegmentedControl name={`sens-${kind}`} options={options} value={settings.sensitivity[kind]} disabled={view.saving}
             ariaLabelledby={`sens-${kind}-l`} ariaDescribedby={`sens-${kind}-h`}
             onchange={(v) => void session.choose(kind, v as SensitivityCode)} />
+          </div>
           <p class="muted" id={`sens-${kind}-h`}>{$tr(helpKey[kind as keyof typeof helpKey])}</p>
         </div>
       {/each}
@@ -85,6 +87,8 @@
   .body p { margin: 0; }
   .muted { color: var(--c-text-muted); font-size: var(--fs-sm); }
   .kind { display: grid; gap: var(--space-1); justify-items: start; padding-block-start: var(--space-3); border-block-start: var(--border-width) solid var(--c-border-subtle); }
+  /* Navn og valg på én linje; valget brytes ned først når det ikke er plass. */
+  .line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-1) var(--space-4); inline-size: 100%; }
   .kname { font-weight: var(--fw-semibold); }
   .th { padding-block-start: var(--space-3); border-block-start: var(--border-width) solid var(--c-border-subtle); }
   .th h3 { margin: 0 0 var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
