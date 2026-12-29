@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Merkene i gruppevisningen dekker ikke lenger bildet.** Nummer, «Beste» og «Beholdes» eller «Flyttes til papirkurv» står nå under hvert bilde.
 - **Internt: raskere tester av skallet.** Bildedekoding og kjernen optimaliseres nå også i testbygg, så testene ikke lenger går ut på tid på GitHub. Appen er uendret.
 - **Større bilder i gruppevisningen på PC.** Bildene bruker hele bredden, og detaljene står under dem i vanlige vindusbredder. Stående bilder får høyere flate. På 1280 punkters bredde er liggende bilder omtrent dobbelt så store som før. I svært brede vinduer står detaljene fortsatt ved siden av. Se `docs/design/V2.md`.
 - **Nettsiden sier at den er en demo.** Et lite «Demo»-merke ved navnet og en melding på Hjem og ved oppstart forteller at bildene og tallene er eksempler. Selve appen på PC-en er uendret.

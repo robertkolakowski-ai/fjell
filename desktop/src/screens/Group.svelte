@@ -294,17 +294,17 @@
           <ul class="items" aria-label={$tx("group.title")} onkeydown={keydown} use:ctrlWheel style:--cols={Math.min(items.length, 4)} style:--ar={frame}>
             {#each items as it (it.asset)}
               <li class="item" class:best={it.best} class:keep={isKept(it)} class:move={!isKept(it)}>
-                <div class="media">
-                  <!-- svelte-ignore a11y_no_static_element_interactions -->
-                  <div class="img" class:pannable={zoom > 1} style:--z={zoom} style:--px={pan.x} style:--py={pan.y}
-                    onpointerdown={pdown} onpointermove={pmove} onpointerup={pup} onpointercancel={pup}>
-                    <div class="zoomer"><Thumb id={it.asset} fit="contain" onsize={(w, h) => { ratios[it.asset] = w / h; }} alt={$tx("group.item.name", { n: it.n, total: items.length })} /></div>
-                  </div>
-                  <span class="num" aria-hidden="true">{it.n}</span>
+                <!-- svelte-ignore a11y_no_static_element_interactions -->
+                <div class="img" class:pannable={zoom > 1} style:--z={zoom} style:--px={pan.x} style:--py={pan.y}
+                  onpointerdown={pdown} onpointermove={pmove} onpointerup={pup} onpointercancel={pup}>
+                  <div class="zoomer"><Thumb id={it.asset} fit="contain" onsize={(w, h) => { ratios[it.asset] = w / h; }} alt={$tx("group.item.name", { n: it.n, total: items.length })} /></div>
+                </div>
+                <!-- Merkene står under bildet, aldri oppå motivet. -->
+                <div class="cap">
+                  <span class="num" aria-hidden="true">{it.n}</span><span class="sr-only">{$tx("group.item.name", { n: it.n, total: items.length })}</span>
                   {#if it.best}<span class="flag"><Icon name="check" />{$tx("group.best")}</span>{/if}
                   <span class="mark" class:mv={!isKept(it)}><Icon name={isKept(it) ? "check" : "trash"} />{$tx(isKept(it) ? "group.mark.keep" : "group.mark.move")}</span>
                 </div>
-                <p class="name">{$tx("group.item.name", { n: it.n, total: items.length })}</p>
                 {#if it.protected}<div class="meta"><Badge tone="warn" label={$tx("group.protected")} /></div>{/if}
                 {#if !it.best}<div class="acts">
                 {#if !it.protected}
@@ -434,24 +434,20 @@
 
   .items { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: var(--space-2); margin: auto 0; }
   .item { display: flex; flex-direction: column; align-items: stretch; gap: var(--space-1); min-inline-size: 0; }
-  .media { position: relative; }
   .img { position: relative; overflow: hidden; aspect-ratio: 4 / 3; background: var(--c-stage); }
   /* Knappene ligger rett i kortet i smale flater, og ved siden av hverandre når det er plass (se containerspørringen). */
   .acts { display: contents; }
   .img.pannable { cursor: grab; touch-action: none; }
   .item.best .img { outline: 2px solid var(--c-stage-ok); outline-offset: 2px; }
   .zoomer { position: absolute; inset: 0; transform-origin: 0 0; transform: translate(calc(var(--px, 0.5) * (var(--z, 1) - 1) * -100%), calc(var(--py, 0.5) * (var(--z, 1) - 1) * -100%)) scale(var(--z, 1)); }
-  .num { position: absolute; inset-block-start: var(--space-2); inset-inline-start: var(--space-2); min-inline-size: 1.5rem; padding: 0 var(--space-2); text-align: center; background: var(--c-stage); color: var(--c-stage-text); border: var(--border-width) solid var(--c-stage-muted); border-radius: var(--radius-pill); font-size: var(--fs-sm); font-weight: var(--fw-semibold); font-variant-numeric: var(--num); pointer-events: none; }
-  /* Moseskilt i hjørnet (ikon + tekst); aldri farget bakgrunn bak bildet. */
-  .flag { position: absolute; inset-block-end: var(--space-2); inset-inline-start: var(--space-2); display: inline-flex; align-items: center; gap: var(--space-1); max-inline-size: calc(100% - var(--space-4)); padding: 0 var(--space-2); border-radius: var(--radius-xs); background: var(--c-stage-ok); color: var(--c-stage); font-size: var(--fs-sm); font-weight: var(--fw-semibold); pointer-events: none; }
-  .flag :global(.icon) { inline-size: 1rem; block-size: 1rem; flex: none; }
-  /* Merke øverst til høyre: Beholdes (grønt) eller Flyttes til papirkurv (rødt); alltid ikon + tekst. */
-  .mark { position: absolute; inset-block-start: var(--space-2); inset-inline-end: var(--space-2); display: inline-flex; align-items: center; gap: var(--space-1); max-inline-size: calc(100% - 3.5rem); padding: 0 var(--space-2); border-radius: var(--radius-xs); background: var(--c-stage-ok); color: var(--c-stage); font-size: var(--fs-sm); font-weight: var(--fw-semibold); pointer-events: none; }
+  .cap { display: flex; align-items: flex-start; flex-wrap: wrap; gap: var(--space-1); margin-block-start: var(--space-1); font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+  .num { flex: none; min-inline-size: 1.5rem; padding: 0 var(--space-2); text-align: center; border: var(--border-width) solid var(--c-stage-muted); border-radius: var(--radius-pill); font-variant-numeric: var(--num); }
+  /* Beste (moseskilt), Beholdes (grønt) og Flyttes til papirkurv (rødt): alltid ikon + tekst. */
+  .flag, .mark { display: inline-flex; align-items: center; gap: var(--space-1); min-inline-size: 0; padding: 0 var(--space-2); border-radius: var(--radius-xs); background: var(--c-stage-ok); color: var(--c-stage); }
   .mark.mv { background: var(--c-stage-danger); }
-  .mark :global(.icon) { inline-size: 1rem; block-size: 1rem; flex: none; }
+  .flag :global(.icon), .mark :global(.icon) { inline-size: 1rem; block-size: 1rem; flex: none; }
   .item.move .img { outline: 2px solid var(--c-stage-danger); outline-offset: 2px; }
   .item.keep .img { outline: 2px solid var(--c-stage-ok); outline-offset: 2px; }
-  .name { margin: 0; font-size: var(--fs-sm); font-weight: var(--fw-medium); }
   .meta { display: flex; flex-wrap: wrap; gap: var(--space-1); }
   .item :global(.btn) { margin-block-start: auto; justify-content: center; }
 

@@ -25,6 +25,22 @@ test("kategorifaner viser antall etter skanning", async ({ page }) => {
   await expect(tab).not.toContainText(/ 0$/);
 });
 
+for (const width of [320, 390, 1280]) {
+  test(`gruppe: merkene ligger utenfor bildene i ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await open(page, "#/group/1");
+    await expect(page.locator(".items .item")).toHaveCount(3); // bildene lastes først når de er i syne
+    const hits = await page.locator(".items .item").evaluateAll((els) => els.flatMap((li) => {
+      const img = li.querySelector(".img")!.getBoundingClientRect();
+      return [...li.querySelectorAll(".num, .flag, .mark")].filter((m) => {
+        const r = m.getBoundingClientRect();
+        return r.width === 0 || (r.top < img.bottom && r.bottom > img.top && r.left < img.right && r.right > img.left);
+      }).map((m) => m.className);
+    }));
+    expect(hits).toEqual([]);
+  });
+}
+
 test("gruppe: fremdrift, merker og veksling mellom Beholdes og Flyttes", async ({ page }) => {
   await open(page, "#/group/1");
   await expect(page.getByText(/^Gruppe 1 av \d+$/).first()).toBeVisible();
