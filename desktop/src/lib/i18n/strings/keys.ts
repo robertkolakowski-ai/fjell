@@ -17,8 +17,6 @@ export interface MessageParams {
   "reason.shot_no_camera_exif": Record<never, never>;
   "reason.shot_png": Record<never, never>;
   "reason.blurry": { pct: string | number };
-  "trash.stat.count": Record<never, never>;
-  "trash.stat.size": Record<never, never>;
   "trash.freed.note": Record<never, never>;
   "app.name": Record<never, never>;
   "common.cancel": Record<never, never>;
@@ -153,6 +151,7 @@ export interface MessageParams {
   "trash.restore.all": Record<never, never>;
   "trash.empty.button": Record<never, never>;
   "trash.empty.title": Record<never, never>;
+  "trash.empty.desc": Record<never, never>;
   "trash.purge.title": Record<never, never>;
   "trash.purge.summary": { count: number; size: string | number };
   "trash.purge.mode.recycle": Record<never, never>;
@@ -915,8 +914,6 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "reason.shot_no_camera_exif",
   "reason.shot_png",
   "reason.blurry",
-  "trash.stat.count",
-  "trash.stat.size",
   "common.cancel",
   "common.continue",
   "common.close",

@@ -149,6 +149,7 @@ test("papirkurv: angre (gjenopprett) og tøm med bekreftelse", async ({ page }) 
   await expect(page.locator(".done").getByText(/er permanent slettet/)).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: /er permanent slettet/ }).first()).toBeAttached();
   await expect(page.getByRole("heading", { name: "Papirkurven er tom" })).toBeVisible();
+  await expect(page.getByText(/De blir liggende til du selv tømmer papirkurven/)).toBeVisible();
 });
 
 for (const [w, h] of [[390, 844], [390, 664], [320, 568], [480, 520], [1280, 800]] as const) {
@@ -169,3 +170,15 @@ for (const [w, h] of [[390, 844], [390, 664], [320, 568], [480, 520], [1280, 800
     }
   });
 }
+
+test("papirkurven viser antall og størrelse én gang", async ({ page }) => {
+  await open(page, "#/");
+  await seedScan(page);
+  await go(page, "#/review/blurry");
+  await page.getByRole("button", { name: "Velg alle" }).click();
+  await page.getByRole("button", { name: /^Flytt \d+/ }).click();
+  await expect(page.getByText(/flyttet/).first()).toBeVisible();
+  await go(page, "#/trash");
+  await expect(page.locator(".trash").getByText(/^\d+ bilder · .+ kan frigjøres$/)).toHaveCount(1);
+  await expect(page.locator(".trash").getByText(/kan frigjøres/i)).toHaveCount(1);
+});
