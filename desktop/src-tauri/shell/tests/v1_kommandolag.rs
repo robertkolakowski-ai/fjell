@@ -848,3 +848,20 @@ fn each_v1_command_answers_within_100_ms_on_a_small_library() {
         s.restore_rule(id).unwrap();
     });
 }
+
+#[test]
+fn search_order_codes_are_accepted_and_unknown_ones_rejected() {
+    let q = |sort: Option<&str>| {
+        SearchQueryDto {
+            sort: sort.map(String::from),
+            ..Default::default()
+        }
+        .to_core()
+        .map(|s| s.sort.code())
+    };
+    assert_eq!(q(None), Some("newest"));
+    for code in ["newest", "oldest", "largest"] {
+        assert_eq!(q(Some(code)), Some(code));
+    }
+    assert_eq!(q(Some("smallest")), None);
+}

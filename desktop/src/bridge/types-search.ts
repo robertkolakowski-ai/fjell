@@ -4,6 +4,10 @@
 export type SearchKindCode = "duplicate" | "blurry" | "screenshot" | "series";
 export const SEARCH_KIND_CODES: readonly SearchKindCode[] = ["duplicate", "blurry", "screenshot", "series"];
 
+/** Rekkefølge på treffene. Standard er nyest først. */
+export type SearchSortCode = "newest" | "oldest" | "largest";
+export const SEARCH_SORT_CODES: readonly SearchSortCode[] = ["newest", "oldest", "largest"];
+
 /** Alle felt er valgfrie og kombineres med OG. Tider i Unix-sekunder (UTC). */
 export interface SearchQuery {
   /** Ord adskilt med mellomrom (filnavn eller mappe). `2024` og `2024-07` leses som periode. */
@@ -13,6 +17,7 @@ export interface SearchQuery {
   to?: number;
   /** `true`: har kamera-EXIF. `false`: har ikke. Ukjent treffer ingen av dem. */
   camera?: boolean;
+  sort?: SearchSortCode;
   limit?: number;
   offset?: number;
 }

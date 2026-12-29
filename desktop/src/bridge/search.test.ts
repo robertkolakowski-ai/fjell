@@ -12,12 +12,12 @@ const FIXTURE = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", 
 
 interface Fixture {
   version: number;
-  assets: { path: string; taken: number; camera: boolean | null; kinds: SearchKindCode[] }[];
+  assets: { path: string; taken: number; bytes: number; camera: boolean | null; kinds: SearchKindCode[] }[];
   cases: { name: string; query: Record<string, unknown>; names: string[]; total: number }[];
 }
 const fx = JSON.parse(readFileSync(FIXTURE, "utf8")) as Fixture;
 const library: SearchAsset[] = fx.assets.map((a, i) => ({
-  asset: i + 1, path: a.path, takenAt: a.taken, width: 4000, height: 3000, bytes: 1000, camera: a.camera, kinds: a.kinds,
+  asset: i + 1, path: a.path, takenAt: a.taken, width: 4000, height: 3000, bytes: a.bytes, camera: a.camera, kinds: a.kinds,
 }));
 
 describe("lokalt søk: konformitet med kjernen", () => {
@@ -54,6 +54,7 @@ describe("MockBridge.searchPhotos", () => {
     expect(shots.hits.length).toBeGreaterThan(0);
     expect(shots.hits.every((h) => h.kinds.includes("screenshot") && h.camera === false)).toBe(true);
     await expect(b.searchPhotos({ kind: "nope" as never })).rejects.toMatchObject({ code: "bad_request" });
+    await expect(b.searchPhotos({ sort: "nope" as never })).rejects.toMatchObject({ code: "bad_request" });
   });
 
   it("tar ikke med bilder som er flyttet til «Nylig slettet», og kan hentes tilbake", async () => {

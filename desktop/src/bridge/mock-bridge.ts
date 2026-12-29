@@ -11,7 +11,7 @@ import type {
   SuggestionSettings, Thresholds,
 } from "./types-v1";
 import { searchAssets, splitPath, type SearchAsset } from "./mock-search";
-import { ASSET_DETAILS_MAX, type AssetDetail, type SearchKindCode, type SearchPage, type SearchQuery } from "./types-search";
+import { ASSET_DETAILS_MAX, SEARCH_SORT_CODES, type AssetDetail, type SearchKindCode, type SearchPage, type SearchQuery } from "./types-search";
 import { MockSmart } from "./mock-smart";
 import type { SmartStatus } from "./types-smart";
 import {
@@ -878,6 +878,7 @@ export class MockBridge implements CoreBridge {
     await this.wait();
     if (this.library === null) throw err("no_library");
     if (query.kind !== undefined && !(["duplicate", "blurry", "screenshot", "series"] as string[]).includes(query.kind)) throw err("bad_request", "kind");
+    if (query.sort !== undefined && !(SEARCH_SORT_CODES as readonly string[]).includes(query.sort)) throw err("bad_request", "sort");
     return searchAssets(this.searchLibrary(), query);
   }
 

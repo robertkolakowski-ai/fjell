@@ -42,6 +42,32 @@ impl SearchKind {
     }
 }
 
+/// Rekkefølgen på treffene. Like verdier skilles på id, så sidene alltid henger sammen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Default)]
+pub enum SearchSort {
+    /// Nyeste tatt-tidspunkt først.
+    #[default]
+    Newest,
+    /// Eldste tatt-tidspunkt først.
+    Oldest,
+    /// Største fil først.
+    Largest,
+}
+
+impl SearchSort {
+    pub const ALL: [SearchSort; 3] = [Self::Newest, Self::Oldest, Self::Largest];
+    pub const fn code(self) -> &'static str {
+        match self {
+            Self::Newest => "newest",
+            Self::Oldest => "oldest",
+            Self::Largest => "largest",
+        }
+    }
+    pub fn from_code(s: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|k| k.code() == s)
+    }
+}
+
 /// Søkespørring. Alle felt er valgfrie og kombineres med OG.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct SearchSpec {
@@ -55,6 +81,7 @@ pub struct SearchSpec {
     pub to: Option<i64>,
     /// `Some(true)`: har kamera-EXIF. `Some(false)`: har ikke. Ukjent (`NULL` i indeksen) treffer ingen av dem.
     pub camera: Option<bool>,
+    pub sort: SearchSort,
     /// 0 gir standard (60); begrenses til `SEARCH_MAX_LIMIT`.
     pub limit: u32,
     pub offset: u32,

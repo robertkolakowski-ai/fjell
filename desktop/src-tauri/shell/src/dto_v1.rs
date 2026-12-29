@@ -530,16 +530,22 @@ pub struct SearchQueryDto {
     pub from: Option<i64>,
     pub to: Option<i64>,
     pub camera: Option<bool>,
+    /// `newest` (standard), `oldest` eller `largest`.
+    pub sort: Option<String>,
     pub limit: Option<u32>,
     pub offset: Option<u32>,
 }
 
 impl SearchQueryDto {
-    /// `None` hvis `kind` er ukjent.
+    /// `None` hvis `kind` eller `sort` er ukjent.
     pub fn to_core(&self) -> Option<fjell_core::model::SearchSpec> {
         let kind = match &self.kind {
             None => None,
             Some(k) => Some(fjell_core::model::SearchKind::from_code(k)?),
+        };
+        let sort = match &self.sort {
+            None => fjell_core::model::SearchSort::default(),
+            Some(s) => fjell_core::model::SearchSort::from_code(s)?,
         };
         Some(fjell_core::model::SearchSpec {
             text: self.text.clone(),
@@ -547,6 +553,7 @@ impl SearchQueryDto {
             from: self.from,
             to: self.to,
             camera: self.camera,
+            sort,
             limit: self.limit.unwrap_or(0),
             offset: self.offset.unwrap_or(0),
         })

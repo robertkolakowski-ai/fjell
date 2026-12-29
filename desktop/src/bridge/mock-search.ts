@@ -1,6 +1,6 @@
 // Lokalt søk for MockBridge: samme semantikk som `store/search.rs` i kjernen (docs/v1/SOK.md). Ren funksjon over en liste
 // med bilder, så konformitetstesten kan mate den med samme bibliotek som Rust-testen (`conformance_search.json`).
-import { SEARCH_DEFAULT_LIMIT, SEARCH_MAX_LIMIT, SEARCH_TOTAL_CAP, type SearchHit, type SearchKindCode, type SearchPage, type SearchQuery } from "./types-search";
+import { SEARCH_DEFAULT_LIMIT, SEARCH_MAX_LIMIT, SEARCH_TOTAL_CAP, type SearchHit, type SearchKindCode, type SearchPage, type SearchQuery, type SearchSortCode } from "./types-search";
 
 export interface SearchAsset {
   asset: number;
@@ -39,7 +39,14 @@ export function splitPath(src: string): { folder: string; name: string } {
   return i < 0 ? { folder: "", name: src } : { folder: src.slice(0, i), name: src.slice(i + 1) };
 }
 
-/** Nyest først (tatt-tidspunkt, deretter id), `offset`/`limit` som i kjernen. */
+/** Rekkefølgene i kjernen (`SearchSort`): like verdier skilles på id i samme retning. */
+const BY: Record<SearchSortCode, (a: SearchAsset, b: SearchAsset) => number> = {
+  newest: (a, b) => b.takenAt - a.takenAt || b.asset - a.asset,
+  oldest: (a, b) => a.takenAt - b.takenAt || a.asset - b.asset,
+  largest: (a, b) => b.bytes - a.bytes || b.asset - a.asset,
+};
+
+/** Nyest først når ikke annet er valgt, `offset`/`limit` som i kjernen. */
 export function searchAssets(assets: readonly SearchAsset[], q: SearchQuery): SearchPage {
   const limit = Math.min(q.limit && q.limit > 0 ? q.limit : SEARCH_DEFAULT_LIMIT, SEARCH_MAX_LIMIT);
   const offset = Math.max(0, q.offset ?? 0);
@@ -65,7 +72,7 @@ export function searchAssets(assets: readonly SearchAsset[], q: SearchQuery): Se
       if (q.kind !== undefined && !a.kinds.includes(q.kind)) return false;
       return true;
     })
-    .sort((a, b) => b.takenAt - a.takenAt || b.asset - a.asset);
+    .sort(BY[q.sort ?? "newest"]);
   const toHit = (a: SearchAsset): SearchHit => ({
     asset: a.asset, ...splitPath(a.path), takenAt: a.takenAt, width: a.width, height: a.height, bytes: a.bytes, camera: a.camera,
     kinds: [...a.kinds].sort((x, y) => ORDER.indexOf(x) - ORDER.indexOf(y)),
