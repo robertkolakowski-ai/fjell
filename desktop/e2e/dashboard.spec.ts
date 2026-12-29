@@ -68,6 +68,10 @@ test("tom oversikt før skann, så tall etter skann", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // Før skann viser Hjem bare «Start skanning»: panelet er ikke montert, ingen feil.
   await expect(page.getByRole("alert")).toHaveCount(0);
+  // Mappen er alt valgt: teksten ber om skanning, ikke om å velge mappe.
+  await expect(page.getByText("Mappe: C:\\Bilder")).toBeVisible();
+  await expect(page.getByText(/^Mappen er valgt\. Start skanningen/)).toBeVisible();
+  await expect(page.getByText(/^Velg en mappe/)).toHaveCount(0);
   await scanned(page);
   const p = panel(page);
   for (const name of ["Brukt plass", "I papirkurven", "Tømt"]) await expect(p.getByText(name, { exact: true }).first()).toBeVisible();

@@ -41,12 +41,15 @@
   }
   async function load(): Promise<void> {
     clearTimeout(timer);
+    // Mappen hentes samtidig, og settes før tallene vises: ellers ber skjermen et øyeblikk om en mappe som alt er valgt.
+    const folder = b.getLibrary().catch(() => library); // mappe vises bare når den er kjent
     try {
-      send({ type: "loaded", summary: await b.getState() });
+      const s = await b.getState();
+      library = await folder;
+      send({ type: "loaded", summary: s });
     } catch (e) {
       send({ type: "failed", error: e as BridgeError });
     }
-    try { library = await b.getLibrary(); } catch { /* mappe vises bare når den er kjent */ }
     if (!gone && view.kind === "scanning") timer = setTimeout(load, pollMs);
   }
   let library: string | null = $state(null);
@@ -225,7 +228,7 @@
       </Card>
     {:else if neverScanned(summary) && view.kind === "ready"}
       <Card>
-        <p class="idle">{$tr("home.idle.body")}</p>
+        <p class="idle">{$tr(library ? "home.idle.ready" : "home.idle.body")}</p>
         {#if library}
           <Button variant="primary" onclick={() => void control("start")}>{$tr("home.scan.start")}</Button>
         {/if}
