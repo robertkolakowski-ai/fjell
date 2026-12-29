@@ -31,7 +31,8 @@
 <style>
   .ph { margin-block-end: var(--space-5); }
   /* Fast høyde (V2 2.3): innholdet starter på samme linje på alle skjermer. */
-  .back { display: inline-block; margin-block-end: var(--space-1); color: var(--c-text-muted); font-size: var(--fs-sm); }
+  /* Trykkflaten er --target-min høy; den negative margen hindrer at tittelen flyttes ned like mye. */
+  .back { display: inline-flex; align-items: center; min-block-size: var(--target-min); margin-block-start: calc(-1 * var(--space-2)); padding-inline-end: var(--space-3); color: var(--c-text-muted); font-size: var(--fs-sm); }
   .row { display: flex; flex-wrap: wrap; align-items: center; min-block-size: var(--header-h); justify-content: space-between; gap: var(--space-2) var(--space-4); }
   .txt { flex: 1 1 16rem; min-inline-size: 0; }
   h1 { font-family: var(--font-display); margin: 0; font-size: var(--fs-xl); font-weight: var(--fw-semibold); line-height: var(--lh-heading); letter-spacing: var(--ls-snug); }
