@@ -3,7 +3,7 @@
  * Komponenter bruker bare var(--...). Ingen heksverdier utenfor denne filen.
  * Kontrast sjekkes av `npm run contrast` (scripts/contrast.mjs) som leser blokkene merket «theme:<navn>».
  * Skrift: Inter Variable (brødtekst) og Schibsted Grotesk Variable (overskrifter, ordmerke, store tall) bundlet lokalt (src/assets/fonts), med systemfonter som reserve. Ingen eksterne fonter.
- * Lys tema: varm papirpalett «Rydd» (docs/design/RYDD.md). Mørkt tema er uendret fra V2.
+ * Lyst og mørkt tema: varm palett «Rydd» (docs/design/RYDD.md). Scenen bak bilder er nøytral i begge.
  * Størrelser i rem slik at Windows-skalering (opptil 200 %) og nettleserens skriftstørrelse slår igjennom.
  */
 
@@ -166,26 +166,26 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme]) {
     color-scheme: dark;
-    --c-bg: #131718;
-    --c-nav-bg: #0e1112;
-    --c-surface: #1b2022;
-    --c-surface-raised: #232a2c;
-    --c-surface-sunken: #0f1314;
-    --c-surface-hover: #262e30;
-    --c-nav-active-bg: #232a2c;
-    --c-text: #e8eced;
-    --c-text-muted: #a3adb0;
-    --c-border-subtle: #2a3133;
-    --c-border: #3a4346;
-    --c-border-strong: #7d898d;
-    --c-accent: #6fc4d1;
-    --c-accent-hover: #8dd3de;
-    --c-on-accent: #06262b;
-    --c-accent-subtle: #12323a;
-    --c-focus: #8dd3de;
-    --c-selected: #6fc4d1;
-    --c-ring-track: #718085;
-    --c-ring-fill: #6fc4d1;
+    --c-bg: #171512;
+    --c-nav-bg: #110f0d;
+    --c-surface: #211e1a;
+    --c-surface-raised: #2a2621;
+    --c-surface-sunken: #13110e;
+    --c-surface-hover: #302b25;
+    --c-nav-active-bg: #2a2621;
+    --c-text: #efebe3;
+    --c-text-muted: #b3aca0;
+    --c-border-subtle: #322d27;
+    --c-border: #474037;
+    --c-border-strong: #8f8678;
+    --c-accent: #74c2c4;
+    --c-accent-hover: #95d5d5;
+    --c-on-accent: #07282a;
+    --c-accent-subtle: #1b3535;
+    --c-focus: #95d5d5;
+    --c-selected: #74c2c4;
+    --c-ring-track: #81796c;
+    --c-ring-fill: #74c2c4;
     --c-seg-1: #1fa3b3;
     --c-seg-2: #c08a2a;
     --c-seg-3: #5b8fe0;
@@ -193,17 +193,17 @@
     --c-seg-5: #74a340;
     --c-seg-6: #9a78d6;
     --c-ok: #8fce7e;
-    --c-ok-bg: #1b2a1a;
+    --c-ok-bg: #20291a;
     --c-warn: #f3cf7a;
-    --c-warn-bg: #2e2409;
-    --c-danger: #ff9d8c;
-    --c-danger-bg: #2e1814;
-    --c-info-bg: #12323a;
-    --c-badge-bg: #2a3234;
-    --c-badge-text: #e3e9ea;
+    --c-warn-bg: #33270c;
+    --c-danger: #f7a285;
+    --c-danger-bg: #351d14;
+    --c-info-bg: #1b3535;
+    --c-badge-bg: #353029;
+    --c-badge-text: #ece7dd;
     --c-badge-warn-bg: var(--c-warn-bg);
     --c-badge-warn-text: var(--c-warn);
-    --c-well: #0c0d0e;
+    --c-well: #0f0d0b;
     --c-stage: #101112;
     --c-stage-text: #f2f2f2;
     --c-stage-muted: #b4b4b4;
@@ -211,9 +211,9 @@
     --c-stage-focus: #8dd3de;
     --c-stage-ok: #8fce7e;
     --c-stage-danger: #ff9d8c;
-    --c-inverse-bg: #e8eced;
-    --c-inverse-text: #161b1d;
-    --c-inverse-action: #0a4a57;
+    --c-inverse-bg: #efebe3;
+    --c-inverse-text: #1e1a16;
+    --c-inverse-action: #0a4549;
     --c-scrim: rgb(0 0 0 / 0.6);
     --c-photo-outline: rgb(255 255 255 / 0.06);
     --photo-outline: inset 0 0 0 1px var(--c-photo-outline);
@@ -231,26 +231,26 @@
 /* theme:dark */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --c-bg: #131718;
-  --c-nav-bg: #0e1112;
-  --c-surface: #1b2022;
-  --c-surface-raised: #232a2c;
-  --c-surface-sunken: #0f1314;
-  --c-surface-hover: #262e30;
-  --c-nav-active-bg: #232a2c;
-  --c-text: #e8eced;
-  --c-text-muted: #a3adb0;
-  --c-border-subtle: #2a3133;
-  --c-border: #3a4346;
-  --c-border-strong: #7d898d;
-  --c-accent: #6fc4d1;
-  --c-accent-hover: #8dd3de;
-  --c-on-accent: #06262b;
-  --c-accent-subtle: #12323a;
-  --c-focus: #8dd3de;
-  --c-selected: #6fc4d1;
-  --c-ring-track: #718085;
-  --c-ring-fill: #6fc4d1;
+  --c-bg: #171512;
+  --c-nav-bg: #110f0d;
+  --c-surface: #211e1a;
+  --c-surface-raised: #2a2621;
+  --c-surface-sunken: #13110e;
+  --c-surface-hover: #302b25;
+  --c-nav-active-bg: #2a2621;
+  --c-text: #efebe3;
+  --c-text-muted: #b3aca0;
+  --c-border-subtle: #322d27;
+  --c-border: #474037;
+  --c-border-strong: #8f8678;
+  --c-accent: #74c2c4;
+  --c-accent-hover: #95d5d5;
+  --c-on-accent: #07282a;
+  --c-accent-subtle: #1b3535;
+  --c-focus: #95d5d5;
+  --c-selected: #74c2c4;
+  --c-ring-track: #81796c;
+  --c-ring-fill: #74c2c4;
   --c-seg-1: #1fa3b3;
   --c-seg-2: #c08a2a;
   --c-seg-3: #5b8fe0;
@@ -258,17 +258,17 @@
   --c-seg-5: #74a340;
   --c-seg-6: #9a78d6;
   --c-ok: #8fce7e;
-  --c-ok-bg: #1b2a1a;
+  --c-ok-bg: #20291a;
   --c-warn: #f3cf7a;
-  --c-warn-bg: #2e2409;
-  --c-danger: #ff9d8c;
-  --c-danger-bg: #2e1814;
-  --c-info-bg: #12323a;
-  --c-badge-bg: #2a3234;
-  --c-badge-text: #e3e9ea;
+  --c-warn-bg: #33270c;
+  --c-danger: #f7a285;
+  --c-danger-bg: #351d14;
+  --c-info-bg: #1b3535;
+  --c-badge-bg: #353029;
+  --c-badge-text: #ece7dd;
   --c-badge-warn-bg: var(--c-warn-bg);
   --c-badge-warn-text: var(--c-warn);
-  --c-well: #0c0d0e;
+  --c-well: #0f0d0b;
   --c-stage: #101112;
   --c-stage-text: #f2f2f2;
   --c-stage-muted: #b4b4b4;
@@ -276,9 +276,9 @@
   --c-stage-focus: #8dd3de;
   --c-stage-ok: #8fce7e;
   --c-stage-danger: #ff9d8c;
-  --c-inverse-bg: #e8eced;
-  --c-inverse-text: #161b1d;
-  --c-inverse-action: #0a4a57;
+  --c-inverse-bg: #efebe3;
+  --c-inverse-text: #1e1a16;
+  --c-inverse-action: #0a4549;
   --c-scrim: rgb(0 0 0 / 0.6);
   --c-photo-outline: rgb(255 255 255 / 0.06);
   --photo-outline: inset 0 0 0 1px var(--c-photo-outline);
