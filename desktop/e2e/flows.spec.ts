@@ -78,6 +78,10 @@ test("gruppe: detaljpanelet står ved siden av scenen når det er plass til begg
   await go(page, "#/group/1");
   const [scene, panel] = await Promise.all([".scene", ".panel"].map((s) => page.locator(s).boundingBox()));
   expect(panel!.x).toBeGreaterThan(scene!.x + scene!.width);
+  expect(scene!.width).toBeGreaterThan(1050); // bildene bruker den brede skjermen
+  // Hovedknappen i bunnlinjen følger innholdets høyre kant.
+  const primary = await page.getByRole("button", { name: /^Behold dette, flytt/ }).boundingBox();
+  expect(Math.abs(primary!.x + primary!.width - (panel!.x + panel!.width))).toBeLessThan(2);
 });
 
 test("kortmodus kun med tastatur", async ({ page }) => {

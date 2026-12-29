@@ -62,6 +62,7 @@
   --w-narrow: 40rem; /* skjemaer og innstillinger */
   --w-content: 64rem; /* standard arbeidsflate */
   --w-wide: 84rem; /* absolutt tak for innhold */
+  --w-stage: 120rem; /* gruppevisningen: bildene får bruke brede skjermer */
   --card-min: 14rem; /* minste kortbredde i auto-fit-rutenett */
   --tile-min: 9rem; /* minste bildeflis (tett rutenett; Papirkurv bruker 11rem selv) */
   --shell-inset: 0px; /* bredden sidemenyen tar; app.css setter den til --nav-w ≥ 900 px. Fast bunnlinje følger den */

@@ -66,8 +66,9 @@
     align-items: stretch;
     justify-content: flex-end;
     gap: var(--space-3);
-    max-inline-size: var(--w-content);
-    margin-inline: auto;
+    /* Skjermen kan sette bredde og marg, så knappene følger innholdets kanter. */
+    max-inline-size: var(--bar-w, var(--w-content));
+    margin-inline: var(--bar-margin, auto);
   }
   .spacer.off { display: none; }
   .bar.flow { position: static; box-shadow: none; margin-block-start: var(--space-4); }
