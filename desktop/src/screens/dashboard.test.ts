@@ -3,7 +3,7 @@ import { MockBridge } from "../bridge/mock-bridge";
 import { KIND_CODES } from "../bridge/types";
 import type { Dashboard } from "../bridge/types-v1";
 import { DashboardSession } from "./dashboardFlow";
-import { cleanable, freedTotals, initialDashboard, isEmpty, kindTiles, monthDate, nextTarget, progressFraction, reduceDashboard } from "./dashboardState";
+import { cleanable, freedTotals, initialDashboard, isEmpty, monthDate, nextTarget, progressFraction, reduceDashboard } from "./dashboardState";
 
 const empty: Dashboard = {
   activeCount: 0, activeBytes: 0, trashedCount: 0, trashedBytes: 0, freedBytes: 0, perKind: [], byMonth: [], topFolders: [],
@@ -53,7 +53,7 @@ describe("oversikt mot MockBridge", () => {
     await s.load();
     expect(s.state.kind).toBe("ready");
     const d = await b.getDashboard();
-    expect(kindTiles(d).map((k) => k.kind)).toEqual([...KIND_CODES]);
+    expect(d.perKind.map((k) => k.kind).sort()).toEqual([...KIND_CODES].sort());
     const home = await b.getState();
     expect(cleanable(d).bytes).toBe(home.reclaimableBytes);
     expect(cleanable(d).count).toBe(home.perKind.reduce((n, k) => n + k.count, 0));

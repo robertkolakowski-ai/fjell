@@ -64,14 +64,14 @@ test("tom oversikt før skann, så tall etter skann", async ({ page }) => {
   await expect(page.getByRole("alert")).toHaveCount(0);
   await scanned(page);
   const p = panel(page);
-  await expect(p.getByRole("heading", { level: 3, name: "Kan ryddes per type" })).toBeVisible();
-  for (const name of ["Brukt plass", "Kan ryddes", "I papirkurven", "Tømt"]) await expect(p.getByText(name, { exact: true }).first()).toBeVisible();
+  for (const name of ["Brukt plass", "I papirkurven", "Tømt"]) await expect(p.getByText(name, { exact: true }).first()).toBeVisible();
   await expect(p.getByText(/Ingenting er tømt ennå/).first()).toBeVisible();
-  // Én flis per forslagstype, alle seks, med lenke til Gjennomgang.
+  // Hver forslagstype står ett sted på Hjem: kortet øverst med lenke til Gjennomgang, og ikke en gang til i oversikten.
   for (const [name, hash] of [
     ["Eksakte duplikater", "exact_dup"], ["Like bilder", "visual_dup"], ["Uskarpe", "blurry"], ["Skjermbilder", "screenshot"], ["Serier", "series"], ["Regelforslag", "rule"],
   ] as const) {
-    await expect(p.getByRole("link", { name: new RegExp(`^${name}`) }).first()).toHaveAttribute("href", new RegExp(`#/review/${hash}$`));
+    await expect(page.locator(".cats").getByRole("link", { name: new RegExp(name) })).toHaveAttribute("href", new RegExp(`#/review/${hash}$`));
+    if (hash !== "series") await expect(p.getByRole("link", { name: new RegExp(`^${name}`) })).toHaveCount(0); // «Serier» har en egen teller under «Mer i Rydd»
   }
   await expect(p.getByRole("img", { name: /av \d+ forslag gjennomgått/ })).toBeVisible();
 });

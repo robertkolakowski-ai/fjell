@@ -55,9 +55,9 @@ Felles for alle skjermer (kryss av én gang per skjermleser, så bare avvik vide
 | # | Gjør | Forventet fokusrekkefølge og opplesning | N | NVDA |
 |---|---|---|---|---|
 | 1.1 | Tab fra overskriften. | Legg til mappe, Rask opprydding, Papirkurv (tall), kategorilenkene (Eksakte duplikater, Like bilder, Uskarpe, Skjermbilder, **Serier**, **Regelforslag**) med størrelse og antall bilder i navnet, «Gå gjennom forslagene», så tellerlenkene («Beskyttede», «Serier», «Personer», «Regler»). | [ ] | [ ] |
-| 1.2 | Les overskriftene (skannemodus, H eller 2). | «Oversikt», «Fremdrift», «Neste steg», «Kan ryddes per type», «Mer i Fjell», «Største mapper». Nivåene er logiske (2 under 1). | [ ] | [ ] |
+| 1.2 | Les overskriftene (skannemodus, H eller 2). | «Oversikt», «Fremdrift», «Neste steg», «Mer i Fjell», «Største mapper». Nivåene er logiske (2 under 1). | [ ] | [ ] |
 | 1.3 | Les «Fremdrift». | «<n> av <m> forslag gjennomgått» som tekst, ikke bare en ring. | [ ] | [ ] |
-| 1.4 | Les «Tømt» og «Kan ryddes». | «Tømt» sier at filene går til Windows Papirkurv og at plassen frigjøres først når du tømmer den. Ordet «frigjort» brukes ikke om noe som bare er flyttet. | [ ] | [ ] |
+| 1.4 | Les «Tømt». | «Tømt» sier at filene går til Windows Papirkurv og at plassen frigjøres først når du tømmer den. Ordet «frigjort» brukes ikke om noe som bare er flyttet. | [ ] | [ ] |
 | 1.5 | Les grafen/tabellen «Tømt per måned» (hvis den finnes). | Tall i en tabell med kolonnene Måned, Bilder, Størrelse; ikke bare en tegning. | [ ] | [ ] |
 | 1.6 | Enter på «Serier», «Personer», «Regler» i tellerlenkene. | Går til riktig skjerm, fokus på overskriften. | [ ] | [ ] |
 

@@ -365,7 +365,6 @@ export interface MessageParams {
   "series.count.label": { count: number };
   "series.eyes.unavailable": Record<never, never>;
   "dashboard.title.label": Record<never, never>;
-  "dashboard.cleanable.label": Record<never, never>;
   "dashboard.trash.label": Record<never, never>;
   "dashboard.freed.label": Record<never, never>;
   "dashboard.freed.empty": Record<never, never>;
@@ -443,7 +442,6 @@ export interface MessageParams {
   "protect.toggle.hint": { scope: string | number };
   "rules.name.unnamed": Record<never, never>;
   "dashboard.used.label": Record<never, never>;
-  "dashboard.kinds.label": Record<never, never>;
   "dashboard.progress.title": Record<never, never>;
   "dashboard.next.review.action": Record<never, never>;
   "dashboard.next.empty_trash.action": Record<never, never>;

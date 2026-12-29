@@ -343,6 +343,8 @@
   .legend li { display: inline-flex; align-items: center; gap: var(--space-1); }
   .sw { display: inline-block; inline-size: 0.625rem; block-size: 0.625rem; border-radius: 2px; margin-inline-end: var(--space-1); }
   .cats { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-5) var(--space-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--card-min)), 1fr)); }
+  /* Smale flater: to kort i bredden, ellers blir de seks kategoriene seks skjermhøyder. */
+  @container (max-width: 40rem) { .cats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-4) var(--space-3); } }
   /* Kollasjkort: ingen ramme eller flate; bildene er kortet. Hover/fokus løfter bare tittelen (aldri «valgt»-utseende). */
   .cat { display: grid; gap: var(--space-1); color: var(--c-text); text-decoration: none; border-radius: var(--radius-sm); }
   a.cat:hover .name { text-decoration: underline; }
