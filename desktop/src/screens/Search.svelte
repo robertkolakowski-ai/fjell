@@ -4,7 +4,7 @@
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
   import type { CoreBridge } from "../bridge/core-bridge";
-  import { SEARCH_KIND_CODES } from "../bridge/types-search";
+  import { SEARCH_KIND_CODES, SEARCH_SORT_CODES } from "../bridge/types-search";
   import { useBridge } from "../context";
   import { Badge, Banner, Button, Card, Icon, LiveRegion, PageHeader } from "../lib";
   import SearchViewer from "./SearchViewer.svelte";
@@ -41,8 +41,8 @@
     session.update($state.snapshot(form), immediate);
   }
   function reset(): void {
-    form = { ...emptyForm };
-    session.update({ ...emptyForm }, true);
+    form = { ...emptyForm, sort: form.sort };
+    session.update($state.snapshot(form), true);
   }
 
   /** Lukket: fokus til treffet som sist ble vist (det kan være et annet enn det som ble åpnet). */
@@ -105,7 +105,17 @@
   {:else if view.phase === "loading" && view.hits.length === 0}
     <p role="status">{$tr("common.loading")}</p>
   {:else}
-    <p class="status" aria-hidden="true">{status}</p>
+    <div class="top">
+      <p class="status" aria-hidden="true">{status}</p>
+      {#if view.hits.length > 0}
+        <div class="sort">
+          <label for="s-sort">{$tr("search.sort.label")}</label>
+          <select id="s-sort" value={form.sort} onchange={(e) => change({ sort: e.currentTarget.value as SearchForm["sort"] }, true)}>
+            {#each SEARCH_SORT_CODES as s (s)}<option value={s}>{$tr(`search.sort.${s}`)}</option>{/each}
+          </select>
+        </div>
+      {/if}
+    </div>
     {#if view.hits.length > 0}
       <ul class="grid" bind:this={grid} aria-label={$tr("search.results.label")}>
         {#each view.hits as h, i (h.asset)}
@@ -143,7 +153,10 @@
   }
   input:focus-visible, select:focus-visible { outline: var(--focus-width) solid var(--c-focus); outline-offset: var(--focus-offset); }
   .reset { display: flex; align-items: end; }
-  .status { margin: var(--space-4) 0 var(--space-2); color: var(--c-text-muted); font-size: var(--fs-sm); }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); margin: var(--space-4) 0 var(--space-3); }
+  .sort { display: flex; align-items: center; gap: var(--space-2); min-inline-size: 0; }
+  .sort label { flex: none; font-size: var(--fs-sm); font-weight: var(--fw-semibold); }
+  .status { margin: 0; color: var(--c-text-muted); font-size: var(--fs-sm); }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--space-4) var(--space-3); }
   .hit { display: grid; gap: var(--space-1); min-inline-size: 0; align-content: start; }
   .open { display: grid; gap: var(--space-1); min-inline-size: 0; padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }

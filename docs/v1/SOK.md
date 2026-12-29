@@ -2,7 +2,7 @@
 
 Søkefeltet under **Søk** i sidemenyen finner bilder i indeksen på **filnavn, mappe, dato/periode, type og kamera-EXIF**.
 Alt skjer lokalt: søket går mot indeksen i kjernen, ingenting sendes ut, og ingenting endres. Treffene vises som et enkelt
-rutenett med miniatyrer. Et treff åpnes i stor visning (`screens/SearchViewer.svelte`) med metadata og Forrige/Neste gjennom treffene som er hentet. «Se i Gjennomgang» finner det åpne forslaget for bildet (`reviewRoute` i `searchFlow.ts`) og går til gruppen, serien eller kategorien; har bildet ingen åpne forslag, sier visningen fra. Fra Søk kan man bare se; sletting skjer i Gjennomgang med de vanlige bekreftelsene og angre.
+rutenett med miniatyrer. Et treff åpnes i stor visning (`screens/SearchViewer.svelte`) med metadata og Forrige/Neste gjennom treffene som er hentet. «Se i Gjennomgang» finner det åpne forslaget for bildet (`reviewRoute` i `searchFlow.ts`) og går til gruppen, serien eller kategorien; har bildet ingen åpne forslag, sier visningen fra. Over treffene velges rekkefølgen (nyeste, eldste eller største først); den blir stående ved «Nullstill». Fra Søk kan man bare se; sletting skjer i Gjennomgang med de vanlige bekreftelsene og angre.
 
 Søk på innholdet i bildene med vanlig språk er klargjort som en **valgfri skyanalyse** (av som standard), se [SMARTSOK.md](SMARTSOK.md): da søker tekstfeltet også i lagrede beskrivelser. Lokal semantisk søkemodell (V3) er ikke bygget.
 

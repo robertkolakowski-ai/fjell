@@ -122,6 +122,9 @@ export function seedCards(): Card[] {
   return out;
 }
 
+/** Filstørrelse for et bilde i eksempelbiblioteket: 1,4–7,6 MB, fast per id, så «Største først» har noe å sortere. */
+const demoBytes = (id: number): number => 1_400_000 + ((id * 37) % 53) * 120_000;
+
 export class MockBridge implements CoreBridge {
   private cards = seedCards();
   private trashed: Card[] = [];
@@ -869,7 +872,7 @@ export class MockBridge implements CoreBridge {
     const of: Partial<Record<KindCode, SearchKindCode>> = { exact_dup: "duplicate", visual_dup: "duplicate", blurry: "blurry", screenshot: "screenshot", series: "series" };
     for (const c of [...this.cards, ...this.kept]) add(c.asset, of[c.kind] ?? null);
     return [...kinds].map(([asset, ks]) => ({
-      asset, path: assetPath(lib, asset), takenAt: nowS - asset * 3 * 86_400, width: 4000, height: 3000, bytes: 3_000_000 + asset,
+      asset, path: assetPath(lib, asset), takenAt: nowS - asset * 3 * 86_400, width: 4000, height: 3000, bytes: demoBytes(asset),
       camera: ks.has("screenshot") ? false : asset % 9 === 0 ? null : true, kinds: [...ks], caption: this.smart.captions.get(asset),
     }));
   }
@@ -893,7 +896,7 @@ export class MockBridge implements CoreBridge {
     const out: AssetDetail[] = [];
     for (const id of assets) {
       // Behold-kandidater er ikke kort selv, men er bilder i biblioteket.
-      const a = known.get(id) ?? (this.cards.some((c) => c.keeper === id) ? { asset: id, path: assetPath(lib, id), takenAt: nowS - id * 3 * 86_400, width: 4000, height: 3000, bytes: 3_000_000 + id } : null);
+      const a = known.get(id) ?? (this.cards.some((c) => c.keeper === id) ? { asset: id, path: assetPath(lib, id), takenAt: nowS - id * 3 * 86_400, width: 4000, height: 3000, bytes: demoBytes(id) } : null);
       if (!a) continue;
       const { folder, name } = splitPath(a.path);
       out.push({ asset: id, name, folder, takenAt: a.takenAt, width: a.width, height: a.height, bytes: a.bytes });

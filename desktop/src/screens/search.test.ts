@@ -7,7 +7,10 @@ describe("searchFlow: skjema til spørring", () => {
   it("tomt skjema gir tom spørring, og felt trimmes og oversettes", () => {
     expect(toQuery(emptyForm)).toEqual({});
     expect(isEmptyForm(emptyForm)).toBe(true);
-    const f = { text: "  ferie  ", kind: "blurry" as const, camera: "no" as const, from: "2024-07-01", to: "2024-07-31" };
+    // Rekkefølgen sendes når den er valgt, men er ikke et filter: «Nullstill» skal ikke bli aktiv av den.
+    expect(toQuery({ ...emptyForm, sort: "largest" })).toEqual({ sort: "largest" });
+    expect(isEmptyForm({ ...emptyForm, sort: "oldest" })).toBe(true);
+    const f = { text: "  ferie  ", kind: "blurry" as const, camera: "no" as const, from: "2024-07-01", to: "2024-07-31", sort: "newest" as const };
     expect(toQuery(f, 60)).toEqual({ text: "ferie", kind: "blurry", camera: false, from: Date.UTC(2024, 6, 1) / 1000, to: Date.UTC(2024, 6, 31) / 1000 + 86_399, offset: 60 });
     expect(isEmptyForm(f)).toBe(false);
   });

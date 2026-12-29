@@ -2,7 +2,7 @@
 // Søket skjer i kjernen mot indeksen; ingenting sendes ut. Siste svar vinner (gamle svar forkastes).
 import type { CoreBridge } from "../bridge/core-bridge";
 import type { BridgeError, KindCode } from "../bridge/types";
-import { SEARCH_KIND_CODES, type SearchHit, type SearchKindCode, type SearchQuery } from "../bridge/types-search";
+import { SEARCH_KIND_CODES, type SearchHit, type SearchKindCode, type SearchQuery, type SearchSortCode } from "../bridge/types-search";
 import { debounce } from "../lib/debounce";
 import type { Route } from "../router";
 
@@ -13,9 +13,11 @@ export interface SearchForm {
   /** `YYYY-MM-DD` fra `<input type="date">`, eller tom. */
   from: string;
   to: string;
+  /** Rekkefølgen er ikke et filter: den overlever «Nullstill» og teller ikke i `isEmptyForm`. */
+  sort: SearchSortCode;
 }
 
-export const emptyForm: SearchForm = { text: "", kind: "", camera: "", from: "", to: "" };
+export const emptyForm: SearchForm = { text: "", kind: "", camera: "", from: "", to: "", sort: "newest" };
 
 export const isEmptyForm = (f: SearchForm): boolean => f.text.trim() === "" && f.kind === "" && f.camera === "" && f.from === "" && f.to === "";
 
@@ -38,6 +40,7 @@ export function toQuery(f: SearchForm, offset = 0): SearchQuery {
   const to = dayToSeconds(f.to, true);
   if (from !== undefined) q.from = from;
   if (to !== undefined) q.to = to;
+  if (f.sort !== "newest") q.sort = f.sort;
   if (offset > 0) q.offset = offset;
   return q;
 }

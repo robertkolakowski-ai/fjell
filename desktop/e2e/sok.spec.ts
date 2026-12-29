@@ -45,6 +45,45 @@ test("søk på filnavn, mappe, type og kamera, og nullstill", async ({ page }) =
   await expect(page.getByRole("button", { name: "Nullstill" })).toBeDisabled();
 });
 
+test("sorter treffene: eldste og største først, valget overlever «Nullstill» og Forrige/Neste følger rekkefølgen", async ({ page }) => {
+  await open(page, "#/search");
+  const names = page.getByRole("list", { name: "Treff" }).locator(".name");
+  const metas = page.getByRole("list", { name: "Treff" }).locator(".meta");
+  await expect(names.first()).toBeVisible();
+  const newest = await names.allTextContents();
+  const sort = page.getByLabel("Sorter");
+  await expect(sort).toHaveValue("newest");
+
+  await sort.focus();
+  await sort.selectOption("oldest");
+  await expect(names.first()).not.toHaveText(newest[0]);
+  await expect(names).toHaveText([...newest].reverse());
+  await expect(sort).toBeFocused(); // fokus blir på valget når treffene byttes ut
+
+  await sort.selectOption("largest");
+  await expect(names.first()).not.toHaveText(newest[newest.length - 1]);
+  const unit = { kB: 1, MB: 1000, GB: 1e6 } as const;
+  const size = (t: string): number => {
+    const m = /([\d,]+)\s(kB|MB|GB)$/.exec(t)!;
+    return Number(m[1].replace(",", ".")) * unit[m[2] as keyof typeof unit];
+  };
+  const sizes = (await metas.allTextContents()).map(size);
+  expect(sizes).toEqual([...sizes].sort((a, b) => b - a));
+
+  await page.getByLabel("Filnavn, mappe eller dato").fill("ferie");
+  await expect(names).not.toHaveCount(newest.length);
+  await page.getByRole("button", { name: "Nullstill" }).click();
+  await expect(names).toHaveCount(newest.length);
+  await expect(sort).toHaveValue("largest");
+
+  const [first, second] = await names.allTextContents();
+  await page.getByRole("button", { name: `Vis ${first} stort` }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toContainText(first);
+  await dialog.getByRole("button", { name: "Neste" }).click();
+  await expect(dialog).toContainText(second);
+});
+
 test("åpne et treff stort, bla og lukk: fokus følger bildet", async ({ page }) => {
   await open(page, "#/search");
   const tiles = page.getByRole("list", { name: "Treff" }).getByRole("button");
