@@ -124,6 +124,8 @@ test("kortmodus kun med tastatur", async ({ page }) => {
   await expect(page.getByRole("button", { name: "Til Hjem" })).toBeVisible();
   await page.getByRole("button", { name: "Åpne papirkurven" }).click();
   await expect(page).toHaveURL(/#\/trash$/);
+  // Vent til Papirkurv er tegnet: ellers kan neste adressebytte komme før kortmodus er lukket.
+  await expect(page.getByRole("heading", { level: 1, name: "Papirkurv" })).toBeVisible();
   // Ny runde uten forslag igjen: ingen «Du flyttet 0 bilder», bare veien til Hjem.
   await go(page, "#/cards");
   await expect(page.getByText("Det er ingen forslag å gå gjennom nå.")).toBeVisible();
