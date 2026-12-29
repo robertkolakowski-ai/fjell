@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Riktig tekst før første skanning.** Er mappen allerede valgt, ber Hjem deg starte skanningen, ikke velge mappe en gang til.
 - **Kortere Innstillinger.** Terskelverdiene, diagnoserapporten og rådene om ny PC er foldet sammen og åpnes når du trenger dem. Det som gjelder personvern, skyanalyse og sletting står fortsatt synlig, og diagnoserapporten vises alltid før den kan lagres.
 - **Bedre avslutning på Rask opprydding.** Når bunken er tom, ser du hvor mye du flyttet til papirkurven, og du kan gå rett dit eller til Hjem. Var det ingenting å gå gjennom, sier skjermen det.
 - **Innstillingene tar mindre plass.** Navn og valg står på samme linje, og valgene har kortere navn: «Færre», «Normal» og «Flere» for forslag, og bare tallet for papirkurvfristen i dager.

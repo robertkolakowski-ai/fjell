@@ -237,6 +237,7 @@ export interface MessageParams {
   "home.roots.confirm.keep": Record<never, never>;
   "home.roots.confirm.go": Record<never, never>;
   "home.idle.body": Record<never, never>;
+  "home.idle.ready": Record<never, never>;
   "home.scan.start": Record<never, never>;
   "home.scan.paused": Record<never, never>;
   "home.scan.resume": Record<never, never>;
