@@ -4,7 +4,7 @@ Status: plan. **Ingen kode** før MVP og V1 er stabile (beslutning 2026-11-11; `
 
 ## 1. Utgangspunkt (ærlig status)
 
-- `core/crates/fjell-ffi` finnes (UniFFI, `Fjell`-objekt, `AssetSourceCallback`, `PurgeTicket` som ugjennomsiktig objekt) og speiler **MVP-flaten**. Den speiler **ikke** V1-flaten (V1-PLAN spørsmål 11) og ikke V2-flaten. `docs/v1/FFI.md` er en tom plassholder.
+- `core/crates/fjell-ffi` finnes (UniFFI, `Fjell`-objekt, `AssetSourceCallback`, `PurgeTicket` som ugjennomsiktig objekt) og speiler MVP- og hele V1-flaten (36 av 36, paritetstest; `docs/v1/FFI.md`). Robusthets-, søke- og smartflaten er bevisst ikke speilet (`NOT_MIRRORED_API`), og V2-flaten finnes ikke ennå. `CallbackSource` har ikke `face_image` (faller tilbake til miniatyren, `v1/MODELLER.md` avsnitt 10).
 - Kjernen er plattformnøytral (`AssetSource`-trait, ingen plattformkode i `fjell-core`). Ingen iOS-/Android-kode eller mobiladapter finnes.
 - Mobil-UI blir native og tynt (SwiftUI, Jetpack Compose); all logikk ligger i kjernen.
 
@@ -19,7 +19,7 @@ Status: plan. **Ingen kode** før MVP og V1 er stabile (beslutning 2026-11-11; `
 
 | Fase | Innhold | Gren | Avhenger av |
 |---|---|---|---|
-| FFI-speil | UniFFI-typer og metoder for V1 og V2 i `fjell-ffi`, rundtur-tester mot `MemApi`, `docs/v1/FFI.md` fylles ut | `v2/ffi` | V2-I |
+| FFI-speil | UniFFI-typer og metoder for V2-flaten (og robusthet/søk etter eiers valg) i `fjell-ffi`, rundtur-tester mot `MemApi`, `docs/v1/FFI.md` oppdateres | `v2/ffi` | V2-R |
 | iOS | `app/ios/` (SwiftUI), PhotoKit-adapter som `AssetSource`, xcframework via UniFFI, VoiceOver, iOS 17+, macOS-runner | `mobile/ios` | FFI-speil |
 | Android | `app/android/` (Kotlin, Compose), MediaStore-adapter, `cargo-ndk`/AAR, TalkBack, Android 11+ | `mobile/android` | FFI-speil |
 | Mobil-integrer | Felles kontrakttester, i18n nb + en (nn er stub), ytelse | `mobile/integrate` | iOS, Android |

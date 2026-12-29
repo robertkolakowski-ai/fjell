@@ -28,7 +28,7 @@ Detaljer og åpne spørsmål: `v1/V1-PLAN.md`.
 | UniFFI-speil av V1-flaten (`fjell-ffi`) | Ferdig med paritetstest mot `FjellApi` (`v1/FFI.md`). Ingen iOS-/Android-kode (etter MVP) |
 | Windows-verifiseringssett for V1 | Skrevet (`v1/WINDOWS-V1.md`, e2e-jobbene `v1-mock` og `v1-shell`), **ikke kjørt på Windows** |
 | Robusthet (backup, diagnose, styrt indeksering, personvern) | Kjerne, skall og skjermer integrert 2026-11-15: indeksbackup og trygg modus med «Bygg på nytt» (`v1/BACKUP.md`), diagnoserapport og feillogg (`v1/DIAGNOSE.md`), pause/prioritet/batteri (`v1/INDEKSERING.md`), behandlingsoversikt og GDPR-notat (`juridisk/`). Kjørt og grønt kun på Linux. **Ikke koblet:** `set_env`/`perf_observe` i Tauri-limet, mappenavn-bryter i diagnose, `IndexState::Offline`, Hjem-pause mot ekte pause. Manuelle Windows-punkter: `v1/WINDOWS-V1.md` 7b, `BETA.md` 8b |
-| V2 | Plan skrevet: `v2/V2-PLAN.md` (Raw og par, mobil, eksport). Ingen kode |
+| V2 | Plan skrevet og revidert 2026-12-13: `v2/V2-PLAN.md` (vertikale skiver: V2-0 ack-port i `actions::commit`, V2-1 culling for JPEG, deretter par/RAW, sammenligning, forkastede og eksport; mobil etter FFI-speil). Ingen kode |
 
 ### Hva som gjenstår før V1 er ferdig
 1. **Ekte modell, valgt av Robert**: øyemodell og ansiktsmodell (lisens, ≤ 40 MB, ONNX), kjøremotor bak `onnx` (må passere `cargo deny` og `--locked`), per-modell-omformer, `THIRD_PARTY.md`, ev. økt `ALGO_VER`, og installasjonsløype for modellmappen. Ansiktsindeksen er av som standard og øyesignalet mangler til dette er gjort.
