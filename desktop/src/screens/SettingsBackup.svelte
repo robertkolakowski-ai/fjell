@@ -6,7 +6,7 @@
   import type { CoreBridge } from "../bridge/core-bridge";
   import type { BackupKind } from "../bridge/types-robust";
   import { useBridge } from "../context";
-  import { Banner, Button, Card, LiveRegion } from "../lib";
+  import { Banner, Button, Card, Disclosure, LiveRegion } from "../lib";
   import { fmt, tr, type MessageKey } from "../lib/i18n";
   import { BackupSession, canUndo, initialBackup, type BackupState } from "./backupFlow";
   import { robustErrorKey } from "./robustErrors";
@@ -47,7 +47,6 @@
   <div class="body">
     <p class="muted">{$tr("backup.description")}</p>
     <p class="muted">{$tr("backup.privacy")}</p>
-    <p class="muted">{$tr("backup.newpc")}</p>
 
     {#if view.phase === "loading"}
       <p role="status">{$tr("common.loading")}</p>
@@ -87,6 +86,7 @@
         <Banner tone="danger" role="alert"><p>{$tr(robustErrorKey(view.error))}</p></Banner>
       {/if}
     {/if}
+    <Disclosure label={$tr("backup.newpc.title")}><p class="muted">{$tr("backup.newpc")}</p></Disclosure>
   </div>
 </Card>
 <LiveRegion message={announce} />

@@ -18,12 +18,22 @@ async function axe(page: Page, where: string): Promise<void> {
   expect(res, `axe-brudd: ${where}`).toEqual([]);
 }
 
+/** Åpner alle forklaringer, så axe og bredden også sjekkes med innholdet synlig. */
+const openAll = (page: Page): Promise<void> =>
+  page.evaluate(() => document.querySelectorAll("details").forEach((d) => { d.open = true; }));
+
 test("diagnose sier hva som er og ikke er med, og viser rapporten før lagring", async ({ page }) => {
   await open(page, "#/settings");
   const g = page.getByRole("group", { name: "Diagnose" });
   await expect(g.getByText("Ikke med:")).toBeVisible();
   await expect(g.getByText("bilder, stier, filnavn, mappenavn", { exact: false })).toBeVisible();
   await expect(g.getByText("Mappenavn er ikke med", { exact: false })).toBeVisible();
+  // Rapporten er lukket, og den kan ikke lagres før den er åpnet og synlig.
+  const save = g.getByRole("button", { name: "Lagre rapport i diagnosemappen" });
+  await expect(save).toBeHidden();
+  await g.getByText("Se og lagre rapporten").click();
+  await expect(save).toBeVisible();
+  await expect(page.getByLabel("Slik ser rapporten ut")).toBeVisible();
   await expect(g.getByText("Dette er nøyaktig teksten som lagres", { exact: false })).toBeVisible();
   const text = await page.getByLabel("Slik ser rapporten ut").inputValue();
   expect(text).not.toMatch(/[\\/:]/);
@@ -38,6 +48,7 @@ test("Lagre rapport bekrefter, og ingenting sendes", async ({ page }) => {
     if (!r.url().startsWith("http://localhost")) requests.push(r.url());
   });
   await open(page, "#/settings");
+  await page.getByText("Se og lagre rapporten").click();
   await page.getByRole("button", { name: "Lagre rapport i diagnosemappen" }).click();
   await expect(page.locator("p").filter({ hasText: "Rapporten er lagret i Rydds diagnosemappe" })).toBeVisible();
   await expect(page.getByText("Rydd sender ingenting og åpner ikke e-post", { exact: false })).toBeVisible();
@@ -49,12 +60,15 @@ for (const scheme of ["light", "dark"] as const) {
     await page.emulateMedia({ colorScheme: scheme });
     await open(page, "#/settings");
     await axe(page, scheme);
+    await openAll(page);
+    await axe(page, `${scheme}, alt åpnet`);
   });
 }
 
 test("diagnose kuttes ikke i pseudo-lokalet og på smal skjerm", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   await open(page, "#/settings", "pseudo");
+  await openAll(page);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
   expect(overflow).toBe(false);
   await expect(page.locator("#diag-text")).toBeVisible();

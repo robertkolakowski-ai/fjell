@@ -137,6 +137,9 @@ test("innstillinger: sensitivitet per forslagstype med terskler som info", async
   await open(page, "#/settings");
   const card = page.getByRole("group", { name: "Hvor mange forslag" });
   await expect(card.getByText("Appen foreslår bare.")).toBeVisible();
+  await expect(card.getByText("Største forskjell mellom like bilder: 6")).toBeHidden(); // lukket til du åpner den
+  await card.getByText("Terskler akkurat nå").focus();
+  await page.keyboard.press("Enter");
   await expect(card.getByText("Største forskjell mellom like bilder: 6")).toBeVisible();
   await expect(card.getByRole("textbox")).toHaveCount(0); // terskler er ikke redigerbare
   const group = card.getByRole("radiogroup", { name: "Like bilder" });

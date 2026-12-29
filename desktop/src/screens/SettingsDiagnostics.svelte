@@ -5,7 +5,7 @@
   import { onDestroy, onMount } from "svelte";
   import type { CoreBridge } from "../bridge/core-bridge";
   import { useBridge } from "../context";
-  import { Banner, Button, Card, LiveRegion } from "../lib";
+  import { Banner, Button, Card, Disclosure, LiveRegion } from "../lib";
   import { fmt, tr, type MessageKey } from "../lib/i18n";
   import { DiagSession, initialDiag, type DiagView } from "./diagFlow";
   import { robustErrorKey } from "./robustErrors";
@@ -47,20 +47,23 @@
         {#snippet actions()}<Button onclick={() => void session.load()}>{$tr("common.retry")}</Button>{/snippet}
       </Banner>
     {:else}
-      {#if view.report.metrics.length === 0}
-        <p class="muted">{$tr("diag.metrics.empty")}</p>
-      {:else}
-        <dl class="metrics">
-          {#each view.report.metrics as m (m.code)}
-            <dt>{$tr(metricKey[m.code])}</dt>
-            <dd>{fmt.number(m.value)}</dd>
-          {/each}
-        </dl>
-      {/if}
-      <label class="lbl" for="diag-text">{$tr("diag.preview.label")}</label>
-      <textarea id="diag-text" readonly rows="10" value={view.report.text}></textarea>
-      <p class="muted">{$tr("diag.preview.hint")}</p>
-      <div><Button disabled={view.busy} onclick={() => void session.exportReport()}>{$tr("diag.export.button")}</Button></div>
+      <!-- Lagreknappen ligger sammen med rapporten: du ser alltid hva som lagres før du kan lagre det. -->
+      <Disclosure label={$tr("diag.open")}>
+        {#if view.report.metrics.length === 0}
+          <p class="muted">{$tr("diag.metrics.empty")}</p>
+        {:else}
+          <dl class="metrics">
+            {#each view.report.metrics as m (m.code)}
+              <dt>{$tr(metricKey[m.code])}</dt>
+              <dd>{fmt.number(m.value)}</dd>
+            {/each}
+          </dl>
+        {/if}
+        <label class="lbl" for="diag-text">{$tr("diag.preview.label")}</label>
+        <textarea id="diag-text" readonly rows="10" value={view.report.text}></textarea>
+        <p class="muted">{$tr("diag.preview.hint")}</p>
+        <div><Button disabled={view.busy} onclick={() => void session.exportReport()}>{$tr("diag.export.button")}</Button></div>
+      </Disclosure>
       {#if view.exported}
         <Banner tone="ok" role="status">
           <p>{$tr("diag.export.done")}</p>

@@ -635,6 +635,7 @@ export interface MessageParams {
   "protect.target.id": { id: string | number };
   "diag.title": Record<never, never>;
   "diag.description": Record<never, never>;
+  "diag.open": Record<never, never>;
   "diag.preview.label": Record<never, never>;
   "diag.export.button": Record<never, never>;
   "diag.export.done": Record<never, never>;
@@ -727,6 +728,7 @@ export interface MessageParams {
   "error.not_implemented": Record<never, never>;
   "backup.restore.for": { date: string | number; kind: string | number };
   "backup.privacy": Record<never, never>;
+  "backup.newpc.title": Record<never, never>;
   "backup.newpc": Record<never, never>;
   "backup.restored.noundo": Record<never, never>;
   "backup.rebuild.title": Record<never, never>;
