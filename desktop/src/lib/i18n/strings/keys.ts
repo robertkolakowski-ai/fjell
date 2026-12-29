@@ -782,7 +782,6 @@ export interface MessageParams {
   "scene.group.dev.smaller": { size: string | number };
   "scene.group.dev.largest": Record<never, never>;
   "scene.group.dev.same": Record<never, never>;
-  "storage.title.label": Record<never, never>;
   "storage.map.label": { count: string | number; reclaim: string | number; size: string | number };
   "storage.map.cell": { name: string | number; reclaim: string | number; size: string | number };
   "storage.legend.total": Record<never, never>;

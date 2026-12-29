@@ -780,7 +780,6 @@
   "scene.group.dev.smaller": {"t": "{size} smaller than the largest", "ctx": "Deviation in file size. {size} = difference"},
   "scene.group.dev.largest": {"t": "Largest", "ctx": "Deviation in file size: this photo is the largest", "len": "short"},
   "scene.group.dev.same": {"t": "All measured file sizes are equal.", "ctx": "Under the details table when there is no deviation"},
-  "storage.title.label": {"t": "Storage map", "ctx": "Overskrift over kartet som viser hvor plassen går"},
   "storage.map.label": {"t": "Storage map of the {count} largest folders ({size} in total, {reclaim} can be cleaned up). A larger area means more space. The numbers are in the \"Largest folders\" list.", "ctx": "Tilgjengelig navn på kartet over mapper. {count} = antall ruter, {size} og {reclaim} = formatert størrelse"},
   "storage.map.cell": {"t": "{name}: {size}, of which {reclaim} can be cleaned up", "ctx": "Verktøytips for en rute i lagringskartet. {name} = mappenavn"},
   "storage.legend.total": {"t": "Space in the folder", "ctx": "Tegnforklaring i lagringskartet: flaten viser mappens størrelse"},

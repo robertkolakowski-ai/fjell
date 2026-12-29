@@ -783,7 +783,6 @@ export const pseudo: Readonly<Record<MessageKey, string>> = {
   "scene.group.dev.smaller": "[{size} mindræ ænn dæt størstæ·······]",
   "scene.group.dev.largest": "[Størst··]",
   "scene.group.dev.same": "[Ållæ måltæ filstørrælsær ær likæ.··········]",
-  "storage.title.label": "[Lågringskårt····]",
   "storage.map.label": "[Lågringskårt øvær dæ {count} størstæ måppænæ ({size} til såmmæn, {reclaim} kån ryddæs). Størræ flåtæ bætyr mær plåss. Tållænæ står i listæn «Størstæ måppær».·········································]",
   "storage.map.cell": "[{name}: {size}, hvøråv {reclaim} kån ryddæs·······]",
   "storage.legend.total": "[Plåss i måppæn·····]",
