@@ -133,6 +133,10 @@ export interface MessageParams {
   "cards.loading": Record<never, never>;
   "cards.empty.title": Record<never, never>;
   "cards.summary": { kept: string | number; trashed: number };
+  "cards.end.size": { size: string | number };
+  "cards.end.nothing": Record<never, never>;
+  "cards.end.trash": Record<never, never>;
+  "cards.end.home": Record<never, never>;
   "cards.undo.last": Record<never, never>;
   "cards.error.body": Record<never, never>;
   "cards.help.title": Record<never, never>;

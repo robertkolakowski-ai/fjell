@@ -11,11 +11,11 @@
   import { Badge, Banner, Button, CloudWarning, Icon, LiveRegion } from "../lib";
   import Thumb from "../lib/components/Thumb.svelte";
   import { fmt, tr as tx } from "../lib/i18n";
-  import { formatHash } from "../router";
+  import { formatHash, navigate } from "../router";
   import { cloudFromError, loadCloud } from "./cloud";
   import { CardsSession } from "./cardsFlow";
   import {
-    ariaKeys, CARD_KEYS, cardKey, dragIntent, initialCards, type CardAction, type CardsState,
+    ariaKeys, CARD_KEYS, cardKey, dragIntent, initialCards, trashedBytes, type CardAction, type CardsState,
   } from "./cardsState";
   import { cardReason, loadRuleNames, type RuleNames } from "./reason";
   import { PROTECTED_ACK } from "./protectAck";
@@ -52,6 +52,8 @@
   /** Plass i bunken («3 av 24»): ferdig behandlede + dette kortet. Hopp over flytter kortet bakerst og endrer ikke tallet. */
   const pos = $derived(Math.min(total, view.history.length + 1));
   const frac = $derived(total > 0 ? (view.phase === "deckEmpty" ? 1 : view.history.length / total) : 0);
+  /** Størrelsen på det som ble flyttet i økten. Aldri kalt «frigjort»: plassen frigjøres først når papirkurven tømmes. */
+  const movedBytes = $derived(trashedBytes(view));
   /** Kortet som er på vei ut (bare pynt, aria-hidden): tilstanden er allerede byttet. */
   let leaving: { asset: number; action: CardAction; seq: number } | null = $state(null);
   let leaveSeq = 0;
@@ -183,11 +185,23 @@
   {:else if view.phase === "deckEmpty"}
     <div class="end" bind:this={summary} tabindex="-1">
       <h2>{$tx("cards.empty.title")}</h2>
-      <p>{$tx("cards.summary", { trashed: view.trashed, kept: fmt.number(view.kept) })}</p>
+      {#if view.history.length > 0}
+        {#if movedBytes > 0}<p class="moved">{$tx("cards.end.size", { size: fmt.bytes(movedBytes) })}</p>{/if}
+        <p>{$tx("cards.summary", { trashed: view.trashed, kept: fmt.number(view.kept) })}</p>
+        {#if movedBytes > 0}<p>{$tx("trash.freed.note")}</p>{/if}
+      {:else}
+        <p>{$tx("cards.end.nothing")}</p>
+      {/if}
     </div>
-    {#if view.history.length > 0}
-      <div class="endact"><Button onStage onclick={undo} ariaKeyshortcuts={ariaKeys("undo")}>{$tx("cards.undo.last")}</Button></div>
-    {/if}
+    <div class="endact">
+      {#if movedBytes > 0}
+        <Button variant="primary" onStage onclick={() => navigate({ name: "trash" })}>{$tx("cards.end.trash")}</Button>
+      {/if}
+      <Button variant={movedBytes > 0 ? "secondary" : "primary"} onStage onclick={() => navigate({ name: "home" })}>{$tx("cards.end.home")}</Button>
+      {#if view.history.length > 0}
+        <Button variant="quiet" onStage onclick={undo} ariaKeyshortcuts={ariaKeys("undo")}>{$tx("cards.undo.last")}</Button>
+      {/if}
+    </div>
   {:else if top}
     {#if view.error}<Banner tone="danger" role="alert"><p>{$tx(cloudFromError(view.error) ? "cloud.error.blocked" : "review.error.body")}</p></Banner>{/if}
     {#if blockedShown}<Banner tone="warn" role="group"><p class="note">{$tx("cloud.key.blocked")}</p></Banner>{/if}
@@ -289,11 +303,13 @@
   .count { margin: 0; font-size: var(--fs-sm); font-variant-numeric: var(--num); }
   .status { color: var(--c-stage-muted); }
 
-  .end { margin: auto; text-align: center; }
+  .end { margin: auto auto 0; text-align: center; }
   .end:focus { outline: none; }
   .end h2 { font-family: var(--font-display); margin-block: 0 var(--space-2); font-size: var(--fs-xl); }
-  .end p { margin: 0; color: var(--c-stage-muted); }
-  .endact { display: flex; justify-content: center; margin-block-start: var(--space-4); }
+  .end { max-inline-size: 36rem; }
+  .end p { margin: var(--space-2) 0 0; color: var(--c-stage-muted); }
+  .end .moved { margin-block: var(--space-3); font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: var(--fw-semibold); line-height: var(--lh-tight); color: var(--c-stage-text); font-variant-numeric: var(--num-display); }
+  .endact { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--space-3); margin-block: var(--space-5) auto; }
 
   .work { display: flex; flex-direction: column; align-items: center; gap: var(--space-3); inline-size: 100%; max-inline-size: 64rem; min-inline-size: 0; margin-inline: auto; }
   .deck { position: relative; inline-size: 100%; touch-action: none; cursor: grab; }

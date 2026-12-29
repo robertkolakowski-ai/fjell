@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Bedre avslutning på Rask opprydding.** Når bunken er tom, ser du hvor mye du flyttet til papirkurven, og du kan gå rett dit eller til Hjem. Var det ingenting å gå gjennom, sier skjermen det.
 - **Innstillingene tar mindre plass.** Navn og valg står på samme linje, og valgene har kortere navn: «Færre», «Normal» og «Flere» for forslag, og bare tallet for papirkurvfristen i dager.
 - **Ryddigere Papirkurv.** Antall og størrelse står én gang, over listen. En tom papirkurv forklarer at bildene kan gjenopprettes og blir liggende til du tømmer den selv.
 - **Hver kategori har sin egen farge i lagringsstolpen på Hjem.** Før delte seks kategorier på fire farger. Fargene er valgt så naboer kan skilles også ved vanlig fargeblindhet.
