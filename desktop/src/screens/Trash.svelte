@@ -1,18 +1,18 @@
 <!-- Papirkurv (UX-5, PLAN-UX-I18N 3.6): «Nylig slettet» med forklaring, utløpsvarsel, liste per bilde (Utløpt / Utløper snart /
      Andre) med «Gjenopprett» og «Gjenopprett alt» (umiddelbart, uten bekreftelse), Tøm-ark (Windows Papirkurv som standard,
      permanent med eget trinn og avkrysning; filer Papirkurv ikke kan ta ligger urørt i karantenen til brukeren velger), resultat og historikk. Tilstand i trashState.ts, flyt i trashFlow.ts.
-     Loft (M10): sammendrag som StatTile-rad, tett liste i Card, dialoger i felles ark-stil (sheet.css).
+     Loft (M10): antall og størrelse står én gang, over listen (utløp står i gruppeoverskriftene); tett liste i Card, dialoger i felles ark-stil (sheet.css).
      Ikke med ennå: ekte miniatyrer (bridge har ingen), raden har en nøytral plassholder. -->
 <script lang="ts">
   import { onDestroy, onMount, tick } from "svelte";
   import type { CoreBridge } from "../bridge/core-bridge";
   import { useBridge } from "../context";
-  import { Banner, Button, Card, EmptyState, Icon, LiveRegion, PageHeader, StatTile } from "../lib";
+  import { Banner, Button, Card, EmptyState, Icon, LiveRegion, PageHeader } from "../lib";
   import "./sheet.css";
   import Thumb from "../lib/components/Thumb.svelte";
   import { fmt, tr } from "../lib/i18n";
   import { TrashSession } from "./trashFlow";
-  import { daysLeft, hasExpired, initialTrash, sectionsOf, type PurgeOutcome, type TrashSectionId, type TrashState } from "./trashState";
+  import { daysLeft, initialTrash, sectionsOf, type PurgeOutcome, type TrashSectionId, type TrashState } from "./trashState";
 
   interface Props {
     bridge?: CoreBridge;
@@ -29,7 +29,6 @@
   const info = $derived(view.info);
   const nowS = Math.floor(Date.now() / 1000);
   const sections = $derived(sectionsOf(view.items, nowS));
-  const soonCount = $derived(sections.find((x) => x.id === "soon")?.items.length ?? 0);
   const sectionKey = { expired: "trash.section.expired", soon: "trash.section.soon", other: "trash.section.other" } as const satisfies Record<TrashSectionId, string>;
   const canRestore = $derived(view.phase === "list" && !view.restoring);
   const outcome = $derived(view.outcome);
@@ -95,15 +94,8 @@
     {/if}
 
     {#if info.count === 0}
-      <Card><EmptyState motif="vann" title={$tr("trash.empty.title")} /></Card>
+      <Card><EmptyState motif="vann" title={$tr("trash.empty.title")} description={$tr("trash.empty.desc")} /></Card>
     {:else}
-      <div class="tiles">
-        <StatTile label={$tr("trash.stat.count")} value={fmt.number(info.count)} />
-        <StatTile label={$tr("trash.stat.size")} value={fmt.bytes(info.bytes)} />
-        <StatTile label={$tr("trash.section.soon")} value={fmt.number(soonCount)} tone={soonCount > 0 ? "warn" : "default"} />
-        {#if hasExpired(info)}<StatTile label={$tr("trash.row.expired")} value={fmt.number(info.expired)} tone="danger" />{/if}
-      </div>
-
       <Card padding="none">
         <div class="toolbar">
           <p class="summary">{$tr("trash.summary", { count: info.count, size: fmt.bytes(info.bytes) })}</p>
@@ -123,7 +115,8 @@
 
         <div role="group" aria-label={$tr("restore.list.label")}>
           {#each sections as sec (sec.id)}
-            <h2 class="sec {sec.id}">
+            <!-- Er alt i samme gruppe «Andre», sier overskriften ingenting på skjermen; den beholdes for skjermlesere. -->
+            <h2 class={sections.length === 1 && sec.id === "other" ? "sr-only" : `sec ${sec.id}`}>
               {#if sec.id === "expired"}<Icon name="danger" />{:else if sec.id === "soon"}<Icon name="warn" />{/if}
               {$tr(sectionKey[sec.id])}
               <span class="count">{fmt.number(sec.items.length)}</span>
@@ -206,7 +199,6 @@
 <style>
   .trash { max-inline-size: var(--w-content); }
   .muted { color: var(--c-text-muted); }
-  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(var(--tile-min), 1fr)); gap: var(--space-4); margin-block-end: var(--space-4); }
   .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: var(--space-3) var(--space-4); border-block-end: var(--border-width) solid var(--c-border-subtle); }
   .summary { margin: 0; flex: 1 1 14rem; font-weight: var(--fw-semibold); font-variant-numeric: var(--num); }
   .actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
@@ -223,6 +215,8 @@
   .meta { color: var(--c-text-muted); font-size: var(--fs-sm); font-variant-numeric: var(--num); }
   .size { min-inline-size: 4.5rem; text-align: end; }
   .moved, .exp { min-inline-size: 8rem; }
+  /* Smale flater: opplysningene står samlet under navnet i stedet for i kolonner. */
+  @media (max-width: 40rem) { .name { flex-basis: calc(100% - 6rem); } .size, .moved, .exp { min-inline-size: 0; } }
   .exp.warn { color: var(--c-text); font-weight: var(--fw-semibold); }
   .done { margin-block-end: var(--space-4); }
   .done :global(.banner) { margin-block-end: 0; }
