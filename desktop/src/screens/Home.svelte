@@ -125,10 +125,10 @@
   /** «Legg til mappe»: flermapper → ny rot (addRoot), ellers erstatter primærmappen (addFolder). */
   const kindsWithFinds = $derived(summary ? summary.perKind.filter((k) => k.count > 0).length : 0);
   const photoTotal = $derived(summary ? pendingCount(summary) : 0);
-  /** Lagringsstolpe: ett segment per kategori med funn, papirkurv, og resten («beholdes»). Brøker av `total`. */
+  /** Lagringsstolpe: ett segment per kategori med funn (fast farge per kategori, også når andre er tomme), papirkurv, og resten («beholdes»). Brøker av `total`. */
   const bar = $derived.by(() => {
     if (!summary) return null;
-    const segs = KIND_CODES.map((kind, i) => ({ kind, bytes: kindOf(summary, kind).bytes, tone: (i % 4) + 1 })).filter((x) => x.bytes > 0);
+    const segs = KIND_CODES.map((kind, i) => ({ kind, bytes: kindOf(summary, kind).bytes, tone: i + 1 })).filter((x) => x.bytes > 0);
     const found = segs.reduce((n, x) => n + x.bytes, 0);
     const total = Math.max(libraryBytes, found + summary.trashBytes);
     if (libraryBytes <= 0 || total <= 0) return null;
@@ -335,7 +335,7 @@
   .eyebrow { margin: 0 0 var(--space-2); font-size: var(--fs-2xs); font-weight: var(--fw-semibold); letter-spacing: var(--ls-caps); text-transform: uppercase; color: var(--c-text-muted); }
   .bar { display: flex; gap: 2px; block-size: 0.75rem; border-radius: var(--radius-pill); overflow: hidden; background: var(--c-surface-sunken); }
   .seg { min-inline-size: 3px; flex-basis: 0; }
-  .s1 { background: var(--c-seg-1); } .s2 { background: var(--c-seg-2); } .s3 { background: var(--c-seg-3); } .s4 { background: var(--c-seg-4); }
+  .s1 { background: var(--c-seg-1); } .s2 { background: var(--c-seg-2); } .s3 { background: var(--c-seg-3); } .s4 { background: var(--c-seg-4); } .s5 { background: var(--c-seg-5); } .s6 { background: var(--c-seg-6); }
   .trash { background: var(--c-danger); }
   .keep { background: var(--c-surface-sunken); box-shadow: inset 0 0 0 1px var(--c-border); }
   .sum { margin: var(--space-2) 0 var(--space-1); font-size: var(--fs-sm); }

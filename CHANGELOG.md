@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Hver kategori har sin egen farge i lagringsstolpen på Hjem.** Før delte seks kategorier på fire farger. Fargene er valgt så naboer kan skilles også ved vanlig fargeblindhet.
 - **Lagringskartet er foldet sammen.** Velg «Største mapper» nederst i Oversikt for å se kartet og listen. Tallene i Oversikt står dessuten to i bredden på mobil.
 - **Kortere Hjem uten gjentakelser.** Tallene per kategori står ett sted, på bildekortene, og ikke en gang til i Oversikt. På mobil og i små vinduer står kortene to i bredden.
 - **Fra søketreff til Gjennomgang.** Er et treff merket som duplikat, uskarpt, skjermbilde eller del av en serie, går «Se i Gjennomgang» i stor visning rett til gruppen, serien eller kategorien.

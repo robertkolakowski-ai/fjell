@@ -117,6 +117,15 @@ test("papirkurv og «Tømt»: ingen påstand om frigjort plass, tabell per måne
   await expect(p.getByText(/plassen frigjøres først når du tømmer den/)).toBeVisible();
 });
 
+test("lagringsstolpen: seks kategorier, seks ulike farger, og samme farge i forklaringen", async ({ page }) => {
+  await scanned(page);
+  const colors = (sel: string) => page.locator(sel).evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundColor));
+  const segs = await colors(".bar .seg:not(.trash, .keep)");
+  expect(segs).toHaveLength(6);
+  expect(new Set(segs).size).toBe(6);
+  expect(await colors(".legend .sw:not(.trash, .keep)")).toEqual(segs);
+});
+
 test("små tellere og største mapper", async ({ page }) => {
   await scanned(page);
   const p = panel(page);

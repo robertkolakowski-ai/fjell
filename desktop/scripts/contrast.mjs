@@ -96,10 +96,14 @@ export const PAIRS = [
   ["ui", "--c-seg-2", "--c-surface"],
   ["ui", "--c-seg-3", "--c-surface"],
   ["ui", "--c-seg-4", "--c-surface"],
+  ["ui", "--c-seg-5", "--c-surface"],
+  ["ui", "--c-seg-6", "--c-surface"],
   ["ui", "--c-seg-1", "--c-bg"],
   ["ui", "--c-seg-2", "--c-bg"],
   ["ui", "--c-seg-3", "--c-bg"],
   ["ui", "--c-seg-4", "--c-bg"],
+  ["ui", "--c-seg-5", "--c-bg"],
+  ["ui", "--c-seg-6", "--c-bg"],
 ];
 
 const MIN = { text: 4.5, ui: 3 };
