@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { MockBridge } from "../bridge/mock-bridge";
 import type { Card } from "../bridge/types";
 import { CardsSession, loadDeck } from "./cardsFlow";
-import { ariaKeys, CARD_KEYS, cardKey, dragIntent, initialCards, reduceCards } from "./cardsState";
+import { ariaKeys, CARD_KEYS, cardKey, dragIntent, initialCards, reduceCards, trashedBytes } from "./cardsState";
 
 const card = (id: number, protectFlags = 0): Card => ({
   id, kind: "blurry", asset: id, group: null, keeper: null, reason: "Blurry", detail: { kind: "none" }, confidence: 0.8, bytes: 10, protectFlags,
@@ -20,6 +20,13 @@ describe("kortmodus: tilstand", () => {
     s = reduceCards(s, { type: "act", action: "trash" });
     s = reduceCards(s, { type: "act", action: "keep" });
     expect(s).toMatchObject({ phase: "deckEmpty", trashed: 1, kept: 1, queue: [] });
+  });
+  it("trashedBytes teller bare det som er flyttet, og synker ved angre", () => {
+    let s = loaded(3);
+    expect(trashedBytes(s)).toBe(0);
+    for (const action of ["trash", "keep", "trash"] as const) s = reduceCards(s, { type: "act", action });
+    expect(trashedBytes(s)).toBe(20);
+    expect(trashedBytes(reduceCards(s, { type: "undo" }))).toBe(10);
   });
   it("hopp over flytter bakerst uten å telle; ett kort igjen kan ikke hoppes over", () => {
     let s = reduceCards(loaded(3), { type: "act", action: "skip" });

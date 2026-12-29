@@ -111,6 +111,10 @@ export function reduceCards(s: CardsState, e: CardsEvent): CardsState {
   }
 }
 
+/** Samlet størrelse på bildene som er flyttet til papirkurven i økten (angrede kort er ikke med). */
+export const trashedBytes = (s: CardsState): number =>
+  s.history.reduce((n, h) => n + (h.decision === "trash" ? h.card.bytes : 0), 0);
+
 /** Hurtigtaster i kortmodus (6.4). Én tabell: UI, aria-keyshortcuts og F1-hjelp leser herfra. */
 export const CARD_KEYS = [
   { id: "keep", keys: ["ArrowLeft"], label: "←" },
