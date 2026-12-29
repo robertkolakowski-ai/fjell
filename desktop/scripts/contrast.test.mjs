@@ -21,7 +21,7 @@ test("testen feiler under AA", () => {
 });
 
 test("duplikate mørk-blokker må være like", () => {
-  const bad = css.replace("--c-bg: #131718;", "--c-bg: #141718;");
+  const bad = css.replace("--c-bg: #171512;", "--c-bg: #181512;");
   expect(() => parseThemes(bad)).toThrow(/ulike/);
 });
 

@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Varmere mørkt tema.** Mørke flater går fra kald blågrå til varm brungrå, i samme familie som det lyse temaet. Teksten oppfyller fortsatt kravene til kontrast, og flaten bak bilder er fortsatt nøytral.
 - **Sorter søketreff.** Over treffene i Søk velger du nyeste, eldste eller største først. Valget blir stående når du nullstiller søket.
 - **Tilbakelenkene er lettere å treffe.** Trykkflaten øverst på hver skjerm er like høy som en knapp.
 - **Riktig tekst før første skanning.** Er mappen allerede valgt, ber Hjem deg starte skanningen, ikke velge mappe en gang til.
