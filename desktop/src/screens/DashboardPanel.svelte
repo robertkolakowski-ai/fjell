@@ -106,13 +106,7 @@
       <li><StatTile label={$tx("rules.title.label")} value={fmt.number(d.rulesActive)} href={formatHash({ name: "rules" })} /></li>
     </ul>
 
-    {#if d.topFolders.length > 0}
-      <h3 class="sub">{$tx("storage.title.label")}</h3>
-      <StorageMap folders={d.topFolders} />
-    {/if}
-
-    <div class="lists">
-      {#if d.freedByMonth.length > 0}
+    {#if d.freedByMonth.length > 0}
       <div class="block">
         <h3 class="sub">{$tx("dashboard.freedmonths.label")}</h3>
           <table>
@@ -134,9 +128,12 @@
             </tbody>
           </table>
       </div>
-      {/if}
-      <div class="block">
-        <h3 class="sub">{$tx("dashboard.folders.label")}</h3>
+    {/if}
+
+    {#if d.topFolders.length > 0}
+      <details class="where">
+        <summary><h3>{$tx("dashboard.folders.label")}</h3></summary>
+        <StorageMap folders={d.topFolders} />
         <ul class="folders">
           {#each d.topFolders as f (f.path)}
             <li>
@@ -146,8 +143,8 @@
             </li>
           {/each}
         </ul>
-      </div>
-    </div>
+      </details>
+    {/if}
   {/if}
 </Card>
 
@@ -164,11 +161,14 @@
   .next-text { font-size: var(--fs-lg); font-variant-numeric: var(--num); }
   .next-act { margin-block-start: var(--space-3); }
   ul { list-style: none; margin: 0; padding: 0; }
-  .tiles { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); margin-block-start: var(--space-4); }
+  .tiles { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); margin-block-start: var(--space-4); }
   .tiles.small { grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); margin-block-start: 0; }
   .sub + .tiles { margin-block-start: 0; }
   .note { margin-block: var(--space-3) 0; }
-  .lists { display: grid; gap: var(--space-2) var(--space-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); }
+  .where { margin-block-start: var(--space-5); border-block-start: var(--border-width) solid var(--c-border-subtle); }
+  .where summary { padding-block: var(--space-3); cursor: pointer; border-radius: var(--radius-sm); }
+  .where h3 { display: inline; margin: 0; font-size: var(--fs-md); font-weight: var(--fw-semibold); }
+  .where .folders { margin-block-start: var(--space-3); }
   .block { min-inline-size: 0; }
   table { inline-size: 100%; border-collapse: collapse; font-variant-numeric: var(--num); }
   th, td { padding: var(--space-2) var(--space-2); border-block-end: var(--border-width) solid var(--c-border-subtle); text-align: start; font-weight: var(--fw-regular); }

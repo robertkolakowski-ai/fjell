@@ -37,6 +37,12 @@ async function scanned(page: Page, lang: Lang = "nb"): Promise<void> {
   await panel(page).locator("ul.tiles").first().waitFor();
 }
 
+/** Lagringskartet og listen over største mapper er foldet sammen; strukturell velger fordi pseudo har forvrengt tekst. */
+async function openFolders(page: Page): Promise<void> {
+  await panel(page).locator("details.where > summary").click();
+  await expect(panel(page).getByTestId("storage-map")).toBeVisible();
+}
+
 /** Tøm papirkurven for godt (eneste vei der kjernen teller «Tømt» i mocken). */
 async function emptyPermanently(page: Page): Promise<void> {
   await go(page, "#/trash");
@@ -117,14 +123,20 @@ test("små tellere og største mapper", async ({ page }) => {
   await expect(p.getByRole("link", { name: /^Beskyttede/ })).toHaveAttribute("href", "#/settings");
   await expect(p.getByRole("link", { name: /^Personer/ })).toHaveAttribute("href", "#/people");
   await expect(p.getByRole("link", { name: /^Regler/ })).toHaveAttribute("href", "#/rules");
+  // Foldet sammen til brukeren åpner med mus eller tastatur; overskriften er alltid synlig.
   await expect(p.getByRole("heading", { level: 3, name: "Største mapper" })).toBeVisible();
+  await expect(p.getByTestId("storage-map")).toBeHidden();
+  await expect(p.getByRole("listitem").filter({ hasText: /Familie/ })).toHaveCount(0);
+  await p.locator("details.where > summary").focus();
+  await page.keyboard.press("Enter");
+  await expect(p.getByTestId("storage-map")).toBeVisible();
   await expect(p.getByRole("listitem").filter({ hasText: /Familie/ })).toHaveCount(1);
 });
 
 test("lagringskart: SVG med navn, alle mapper som ruter, og listen har samme tall", async ({ page }) => {
   await scanned(page);
   const p = panel(page);
-  await expect(p.getByRole("heading", { level: 3, name: "Lagringskart" })).toBeVisible();
+  await openFolders(page);
   const map = p.getByTestId("storage-map").getByRole("img", { name: /Lagringskart over de 3 største mappene/ });
   await expect(map).toBeVisible();
   await expect(p.locator("[data-testid=storage-map] g[data-folder]")).toHaveCount(3);
@@ -143,6 +155,8 @@ for (const scheme of ["light", "dark"] as const) {
       await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
       await scanned(page);
       await axe(page, "oversikt med forslag");
+      await openFolders(page);
+      await axe(page, "oversikt med mapper åpnet");
       await trashBlurry(page);
       await emptyPermanently(page);
       await go(page, "#/");
@@ -157,6 +171,7 @@ for (const lang of ["pseudo", "en"] as const) {
     test(`ingen avkutting i ${lang} (${vp})`, async ({ page }) => {
       await page.setViewportSize(size);
       await scanned(page, lang);
+      await openFolders(page);
       const out = await page.evaluate(() => {
         const out: string[] = [];
         const de = document.documentElement;

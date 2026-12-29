@@ -780,7 +780,6 @@
   "scene.group.dev.smaller": {"t": "{size} mindre enn det største", "ctx": "Avvik i filstørrelse. {size} = forskjell"},
   "scene.group.dev.largest": {"t": "Størst", "ctx": "Avvik i filstørrelse: dette bildet er størst", "len": "short"},
   "scene.group.dev.same": {"t": "Alle målte filstørrelser er like.", "ctx": "Under detaljtabellen når det ikke er noe avvik"},
-  "storage.title.label": {"t": "Lagringskart", "ctx": "Overskrift over kartet som viser hvor plassen går"},
   "storage.map.label": {"t": "Lagringskart over de {count} største mappene ({size} til sammen, {reclaim} kan ryddes). Større flate betyr mer plass. Tallene står i listen «Største mapper».", "ctx": "Tilgjengelig navn på kartet over mapper. {count} = antall ruter, {size} og {reclaim} = formatert størrelse"},
   "storage.map.cell": {"t": "{name}: {size}, hvorav {reclaim} kan ryddes", "ctx": "Verktøytips for en rute i lagringskartet. {name} = mappenavn"},
   "storage.legend.total": {"t": "Plass i mappen", "ctx": "Tegnforklaring i lagringskartet: flaten viser mappens størrelse"},

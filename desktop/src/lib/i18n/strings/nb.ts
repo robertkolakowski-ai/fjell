@@ -783,7 +783,6 @@ export const nb: Readonly<Record<MessageKey, string>> = {
   "scene.group.dev.smaller": "{size} mindre enn det største",
   "scene.group.dev.largest": "Størst",
   "scene.group.dev.same": "Alle målte filstørrelser er like.",
-  "storage.title.label": "Lagringskart",
   "storage.map.label": "Lagringskart over de {count} største mappene ({size} til sammen, {reclaim} kan ryddes). Større flate betyr mer plass. Tallene står i listen «Største mapper».",
   "storage.map.cell": "{name}: {size}, hvorav {reclaim} kan ryddes",
   "storage.legend.total": "Plass i mappen",

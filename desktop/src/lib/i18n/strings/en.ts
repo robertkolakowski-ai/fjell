@@ -783,7 +783,6 @@ export const en: Readonly<Record<MessageKey, string>> = {
   "scene.group.dev.smaller": "{size} smaller than the largest",
   "scene.group.dev.largest": "Largest",
   "scene.group.dev.same": "All measured file sizes are equal.",
-  "storage.title.label": "Storage map",
   "storage.map.label": "Storage map of the {count} largest folders ({size} in total, {reclaim} can be cleaned up). A larger area means more space. The numbers are in the \"Largest folders\" list.",
   "storage.map.cell": "{name}: {size}, of which {reclaim} can be cleaned up",
   "storage.legend.total": "Space in the folder",
