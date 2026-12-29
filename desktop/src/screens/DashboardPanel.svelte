@@ -1,5 +1,6 @@
-<!-- Oversikt (dashboard) på Hjem. Viser tall fra Dashboard-bridgen: brukt plass, kan ryddes per forslagstype, papirkurv, «Tømt»,
+<!-- Oversikt (dashboard) på Hjem. Viser tall fra Dashboard-bridgen: brukt plass, papirkurv, «Tømt»,
      fremdrift (ring med tekstekvivalent), «Neste beste grep», tømt per måned (tabell), største mapper og små tellere.
+     Samlet «kan ryddes» og tallene per forslagstype står bare øverst på Hjem, ikke her også.
      Panelet foreslår bare: knapper og lenker åpner andre skjermer, ingenting flyttes, slettes eller tømmes herfra.
      «Tømt» er det Fjell har tømt (standard «Tøm» går til Windows Papirkurv): aldri påstand om frigjort diskplass.
      Tilstand i dashboardState.ts, henting i dashboardFlow.ts. -->
@@ -14,7 +15,7 @@
   import { formatHash, navigate } from "../router";
   import StorageMap from "./StorageMap.svelte";
   import { DashboardSession } from "./dashboardFlow";
-  import { cleanable, freedTotals, initialDashboard, kindTiles, monthDate, nextTarget, progressFraction, type DashboardView } from "./dashboardState";
+  import { freedTotals, initialDashboard, monthDate, nextTarget, progressFraction, type DashboardView } from "./dashboardState";
 
   interface Props {
     bridge?: CoreBridge;
@@ -67,7 +68,6 @@
     <EmptyState title={$tx("dashboard.empty.title")} description={$tx("dashboard.empty.body")} headingLevel={3} />
   {:else if data}
     {@const d = data}
-    {@const can = cleanable(d)}
     {@const freed = freedTotals(d.freedByMonth)}
     <div class="top">
       <div class="progress">
@@ -93,18 +93,10 @@
 
     <ul class="tiles">
       <li><StatTile label={$tx("dashboard.used.label")} value={fmt.bytes(d.activeBytes)} hint={$tx("common.count.photos", { count: d.activeCount })} /></li>
-      <li><StatTile label={$tx("dashboard.cleanable.label")} value={fmt.bytes(can.bytes)} hint={$tx("common.count.photos", { count: can.count })} href={formatHash({ name: "review", kind: null })} /></li>
       <li><StatTile label={$tx("dashboard.trash.label")} value={fmt.bytes(d.trashedBytes)} hint={$tx("common.count.photos", { count: d.trashedCount })} href={formatHash({ name: "trash" })} /></li>
       <li><StatTile label={$tx("dashboard.freed.label")} value={fmt.bytes(d.freedBytes)} hint={d.freedBytes > 0 ? $tx("common.count.photos", { count: freed.count }) : undefined} /></li>
     </ul>
     <p class="muted note">{d.freedBytes > 0 ? $tx("dashboard.freed.note") : $tx("dashboard.freed.empty")}</p>
-
-    <h3 class="sub">{$tx("dashboard.kinds.label")}</h3>
-    <ul class="tiles">
-      {#each kindTiles(d) as k (k.kind)}
-        <li><StatTile label={$tx(catKey[k.kind])} value={fmt.bytes(k.bytes)} hint={$tx("common.count.photos", { count: k.count })} href={formatHash({ name: "review", kind: k.kind })} /></li>
-      {/each}
-    </ul>
 
     <h3 class="sub">{$tx("dashboard.counters.label")}</h3>
     <ul class="tiles small">

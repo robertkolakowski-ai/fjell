@@ -35,11 +35,6 @@ export function reduceDashboard(s: DashboardView, e: DashboardEvent): DashboardV
   }
 }
 
-/** Én flis per forslagstype i fast rekkefølge (alle seks, også med 0), slik at tallene alltid stemmer med typene. */
-export function kindTiles(d: Dashboard): KindStat[] {
-  return KIND_CODES.map((kind) => d.perKind.find((k) => k.kind === kind) ?? { kind, count: 0, bytes: 0 });
-}
-
 /** 0..1 for fremdriftsringen. */
 export function progressFraction(d: Dashboard): number {
   const p = d.progress.permille;
