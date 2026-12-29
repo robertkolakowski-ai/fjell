@@ -7,6 +7,7 @@
   import { SEARCH_KIND_CODES } from "../bridge/types-search";
   import { useBridge } from "../context";
   import { Badge, Banner, Button, Card, Icon, LiveRegion, PageHeader } from "../lib";
+  import SearchViewer from "./SearchViewer.svelte";
   import Thumb from "../lib/components/Thumb.svelte";
   import { fmt, tr } from "../lib/i18n";
   import { emptyForm, initialSearch, isEmptyForm, SearchSession, type SearchForm, type SearchState } from "./searchFlow";
@@ -18,6 +19,13 @@
   const session = new SearchSession(b, (s) => (view = s));
 
   let view: SearchState = $state(initialSearch);
+  /** Treffet som vises stort (plass i listen), eller null. */
+  let viewing: number | null = $state(null);
+  /** Feilkode per miniatyr: forklaringen tegnes på flisen og står i knappens navn (som i PhotoTile). */
+  let errs: Record<number, string | null> = $state({});
+  const KNOWN = ["unavailable", "cloud_placeholder", "corrupt", "not_found", "no_library"];
+  const explain = (code: string): string => $tr(`thumb.error.${KNOWN.includes(code) ? code : "unavailable"}` as "thumb.error.unavailable");
+  let grid: HTMLElement | undefined = $state();
   let form: SearchForm = $state({ ...emptyForm });
 
   const kindLabel = (k: (typeof SEARCH_KIND_CODES)[number]): string => $tr(`search.kind.${k}` as "search.kind.duplicate");
@@ -35,6 +43,13 @@
   function reset(): void {
     form = { ...emptyForm };
     session.update({ ...emptyForm }, true);
+  }
+
+  /** Lukket: fokus til treffet som sist ble vist (det kan være et annet enn det som ble åpnet). */
+  function closeViewer(): void {
+    const i = viewing;
+    viewing = null;
+    if (i !== null) grid?.querySelectorAll<HTMLElement>("button.open")[i]?.focus();
   }
 
   onMount(() => void session.run());
@@ -92,11 +107,13 @@
   {:else}
     <p class="status" aria-hidden="true">{status}</p>
     {#if view.hits.length > 0}
-      <ul class="grid" aria-label={$tr("search.results.label")}>
-        {#each view.hits as h (h.asset)}
+      <ul class="grid" bind:this={grid} aria-label={$tr("search.results.label")}>
+        {#each view.hits as h, i (h.asset)}
           <li class="hit">
-            <span class="img"><Thumb id={h.asset} alt={h.name} /></span>
-            <span class="name" title={h.name}>{h.name}</span>
+            <button type="button" class="open" aria-haspopup="dialog" aria-label={$tr("search.view.open", { name: h.name }) + (errs[h.asset] ? `. ${explain(errs[h.asset]!)}` : "")} onclick={() => (viewing = i)}>
+              <span class="img"><Thumb id={h.asset} generated onerror={(c) => { errs[h.asset] = c; }} /></span>
+              <span class="name" title={h.name}>{h.name}</span>
+            </button>
             <span class="meta">{fmt.date(h.takenAt * 1000)} · {fmt.bytes(h.bytes)}</span>
             {#if h.kinds.length > 0}
               <span class="kinds">{#each h.kinds.slice(0, 2) as k (k)}<Badge label={kindLabel(k)} />{/each}</span>
@@ -109,6 +126,7 @@
       {/if}
     {/if}
   {/if}
+  <SearchViewer hits={view.hits} index={viewing} {kindLabel} onMove={(i) => (viewing = i)} onClose={closeViewer} />
 </section>
 
 <style>
@@ -128,6 +146,9 @@
   .status { margin: var(--space-4) 0 var(--space-2); color: var(--c-text-muted); font-size: var(--fs-sm); }
   .grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: var(--space-4) var(--space-3); }
   .hit { display: grid; gap: var(--space-1); min-inline-size: 0; align-content: start; }
+  .open { display: grid; gap: var(--space-1); min-inline-size: 0; padding: 0; border: 0; border-radius: var(--radius-md); background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; }
+  .open:focus-visible { outline: var(--focus-width) solid var(--c-focus); outline-offset: var(--focus-offset); }
+  .open:hover .name { text-decoration: underline; }
   .img { display: block; aspect-ratio: 1 / 1; border-radius: var(--radius-md); overflow: hidden; background: var(--c-surface-sunken); }
   .name { font-size: var(--fs-sm); font-weight: var(--fw-medium); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .meta { color: var(--c-text-muted); font-size: var(--fs-xs); font-variant-numeric: var(--num); }
