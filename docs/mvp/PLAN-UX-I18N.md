@@ -77,7 +77,7 @@ Ringen har alltid tekstekvivalent (tall i klartekst), aldri bare farge/vinkel.
 - Horisontal visning (karusell) med miniatyrstripe under; ←/→ blar. «Beste» markert med ikon + tekst. Valgt kort har tydelig ramme (ikke bare farge).
 - Under bildet: kort tabell for aktivt bilde: oppløsning, filstørrelse, dato, relativ skarphet («Skarpere enn de andre»). Gir «zoom for forskjeller» uten Sammenligning-skjerm: dobbeltklikk, +/− og Ctrl+hjul zoomer, zoomnivå beholdes ved sidevending.
 - Handlinger: «Behold dette, flytt N til papirkurv» (primær), «Behold alle» (sekundær, `keep` på hele gruppen), «Gjør dette til beste» (bytter keeper, ett trykk, `set_keeper`).
-- Eksakte grupper bruker samme visning. Forklaring: «Identiske filer».
+- Eksakte grupper bruker samme visning. Forklaring: «Identiske filer». Grupper med like bilder har sin egen forklaring, fordi filene er forskjellige.
 - Skjermleser: grupper vises som liste (ikke karusell). Se 8.
 
 ### 3.5 Kortmodus (swipe)

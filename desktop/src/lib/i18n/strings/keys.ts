@@ -103,12 +103,12 @@ export interface MessageParams {
   "review.confirm.preview": { count: number; size: string | number };
   "group.title": Record<never, never>;
   "group.exact.note": Record<never, never>;
+  "group.visual.note": Record<never, never>;
   "group.keep.primary": { count: number };
   "group.keep.all": Record<never, never>;
   "group.make.best": Record<never, never>;
   "group.best": Record<never, never>;
   "group.prev": Record<never, never>;
-  "group.next": Record<never, never>;
   "group.zoom.in": Record<never, never>;
   "group.zoom.out": Record<never, never>;
   "group.info.resolution": Record<never, never>;
@@ -902,6 +902,7 @@ export interface MessageParams {
   "group.toggle.move": Record<never, never>;
   "group.skip": Record<never, never>;
   "group.reset": Record<never, never>;
+  "group.next": Record<never, never>;
   "group.status": { count: number; size: string | number };
   "group.status.none": Record<never, never>;
 }
@@ -972,7 +973,6 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "group.make.best",
   "group.best",
   "group.prev",
-  "group.next",
   "group.zoom.in",
   "group.zoom.out",
   "group.back",
@@ -1196,5 +1196,6 @@ export const SHORT_KEYS: ReadonlySet<MessageKey> = new Set<MessageKey>([
   "group.toggle.move",
   "group.skip",
   "group.reset",
+  "group.next",
   "group.status.none",
 ]);
