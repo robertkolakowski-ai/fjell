@@ -179,11 +179,21 @@ def pseudo(msg):
     return "[" + conv(msg) + "·" * pad + "]"
 
 
+def no_duplicates(pairs):
+    """json beholder ellers stille den siste av to like nøkler, så den første teksten blir borte."""
+    out = {}
+    for k, v in pairs:
+        if k in out:
+            raise ValueError(f"nøkkelen {k!r} finnes to ganger")
+        out[k] = v
+    return out
+
+
 def load(i18n_dir, loc, errors):
     path = i18n_dir / f"{loc}.json"
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as e:
+        data = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=no_duplicates)
+    except (OSError, ValueError) as e:
         errors.append(f"{path}: kan ikke leses: {e}")
         return {}
     meta = data.pop("_meta", {})

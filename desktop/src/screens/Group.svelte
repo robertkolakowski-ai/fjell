@@ -283,7 +283,7 @@
       {#if wide}{@render rail()}{/if}
 
       <div class="main">
-        <p class="muted lead">{$tx("group.exact.note")}<br />{$tx("group.keys.hint")}</p>
+        <p class="muted lead">{$tx(view.group.cards.every((c) => c.reason === "ExactCopy") ? "group.exact.note" : "group.visual.note")}<br />{$tx("group.keys.hint")}</p>
         <LiveRegion message={live} />
         <div class="scene">
           <div class="tools" role="group" aria-label={$tx("common.zoom")}>

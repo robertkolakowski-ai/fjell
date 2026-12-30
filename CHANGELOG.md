@@ -9,6 +9,8 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Riktig forklaring over like bilder.** Det sto «Identiske filer» også over bilder som bare ligner. Nå står det at filene er forskjellige, og at du bør sammenligne før du velger.
+- **Ryddigere Innstillinger.** «Oppdateringer» står som overskrift én gang, ikke to, og språkvalget får plass på én linje på mobil.
 - **Mappebeskyttelse gjelder uansett store og små bokstaver.** Beskytter du `C:\bilder`, er også `C:\Bilder` beskyttet, slik Windows selv ser på mapper. Det gjelder Æ, Ø og Å også. Før kunne en annen skrivemåte gi en mappe uten beskyttelse.
 - **Internt: oppdateringstesten på Windows finner Innstillinger igjen.** Testen lette etter én overskrift som heter «Oppdateringer», men skjermen har to etter ombyggingen. Appen er uendret.
 - **Varmere mørkt tema.** Mørke flater går fra kald blågrå til varm brungrå, i samme familie som det lyse temaet. Teksten oppfyller fortsatt kravene til kontrast, og flaten bak bilder er fortsatt nøytral.

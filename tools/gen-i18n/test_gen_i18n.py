@@ -23,6 +23,12 @@ class Parity(unittest.TestCase):
     def test_missing_key(self):
         self.assertTrue(any("mangler nøkkel" in e for e in run({"a.b": "x", "a.c": "y"}, {"a.b": "x"})))
 
+    def test_duplicate_key(self):
+        with tempfile.TemporaryDirectory() as d:
+            for loc in ("nb", "en"):
+                Path(d, f"{loc}.json").write_text('{"_meta": {"locale": "%s"}, "a.b": {"t": "x"}, "a.b": {"t": "y"}}' % loc, encoding="utf-8")
+            self.assertTrue(any("to ganger" in e for e in gen_i18n.check(Path(d))[0]))
+
     def test_placeholder_mismatch(self):
         self.assertTrue(any("plassholdere ulike" in e for e in run({"a.b": "{size}"}, {"a.b": "{count}"})))
 

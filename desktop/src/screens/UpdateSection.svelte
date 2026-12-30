@@ -76,11 +76,9 @@
 </script>
 
 <Card>
-<section class="update" aria-labelledby="update-h">
-  <header class="hd">
-    <h2 id="update-h">{$tr("update.title")}</h2>
-    {#if view.version !== null}<p class="ver">{$tr("update.version", { version: view.version })}</p>{/if}
-  </header>
+<section class="update" aria-label={$tr("update.title")}>
+  <!-- Ingen egen overskrift: gruppen i Innstillinger heter allerede «Oppdateringer». -->
+  {#if view.version !== null}<p class="ver">{$tr("update.version", { version: view.version })}</p>{/if}
   <LiveRegion message={message} />
 
   <div class="row">
@@ -155,11 +153,9 @@
 
 <style>
   .update { display: grid; gap: var(--space-3); }
-  .hd { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: var(--space-1) var(--space-4); }
-  h2 { margin: 0; font-size: var(--fs-lg); line-height: var(--lh-tight); }
   h3 { margin: 0; font-size: var(--fs-md); }
   p { margin: 0; }
-  .ver { color: var(--c-text-muted); font-size: var(--fs-sm); font-variant-numeric: var(--num); }
+  .ver { font-weight: var(--fw-semibold); font-variant-numeric: var(--num); }
   .muted { color: var(--c-text-muted); font-size: var(--fs-sm); }
   .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
   .status { flex: 1 1 14rem; min-inline-size: 0; }

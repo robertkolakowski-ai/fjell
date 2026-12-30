@@ -204,7 +204,7 @@
     {#if keyNote}<Banner tone="warn" role="group"><p class="note">{$tr("cloud.key.blocked")}</p></Banner>{/if}
     <LiveRegion message={keyNote ? $tr("cloud.key.blocked") : ""} />
     {#if kind === "series" || kind === "rule"}<p class="muted lead">{$tr(helpKey[kind])}</p>
-    {:else if grouped}<p class="muted lead">{$tr("group.exact.note")}</p>{/if}
+    {:else if grouped}<p class="muted lead">{$tr(kind === "exact_dup" ? "group.exact.note" : "group.visual.note")}</p>{/if}
 
     {#if !grouped}
       <div class="tools">
