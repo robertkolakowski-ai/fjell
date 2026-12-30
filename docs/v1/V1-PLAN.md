@@ -159,7 +159,7 @@ De tre punktene etter sammenslåingen:
 
 | # | Avklaring | Status |
 |---|---|---|
-| 17 | To mappebeskyttelser består: keeper-regelen `ProtectFolder` er en regel som holder bilder helt utenfor forslag (hele stikomponenter, uavhengig av store/små bokstaver), og `protection.folder` er brukerens beskyttelse som krever bekreftelse. Begge bygger nå på hele stikomponenter i bekreftelsesporten. Ett forbehold: `protection.folder` sammenlignes tegn for tegn, så på Windows beskytter «C:\bilder» ikke «C:\Bilder\...» (under-beskyttelse, målt i konformitetstesten «annen skrivemåte»). Anbefaling: sammenlign uavhengig av store/små bokstaver på Windows i `store/protection.rs` (protect-grenens delte fil, ikke gjort her), og samle begge i ett Beskyttelser-bilde i UI. | Å beholde begge i V1: **besluttet**. Case-ufølsom sammenligning og samling: **anbefaling, ikke besluttet** |
+| 17 | To mappebeskyttelser består: keeper-regelen `ProtectFolder` er en regel som holder bilder helt utenfor forslag (hele stikomponenter, uavhengig av store/små bokstaver), og `protection.folder` er brukerens beskyttelse som krever bekreftelse. Begge bygger nå på hele stikomponenter i bekreftelsesporten. `protection.folder` sammenlignes uavhengig av store/små bokstaver og av `/` mot `\` (`FolderScope` i `model/v1.rs`), på alle plattformer: «C:\bilder» beskytter også «C:\Bilder\...». Anbefaling: samle begge i ett Beskyttelser-bilde i UI. | Å beholde begge i V1: **besluttet**. Case-ufølsom sammenligning: **besluttet og gjort 2026-12-30**. Samling: **anbefaling, ikke besluttet** |
 | 18 | `InFolder` i forslagsregler er rent prefiks (`suggest_rules/eval.rs`), og regelskanningen hopper over beskyttede mapper med rent prefiks (`store/suggest_rules.rs`). Det er over-beskyttende (flere bilder utelates enn porten ville stoppet), altså trygg retning. Beholdes. | **Besluttet** (trygg retning) |
 | 19 | Endret sensitivitet for visuelle duplikater bygger klyngeindeksen på nytt ved neste utregning. Engangskostnad ved en innstilling brukeren sjelden endrer; ingen kodeendring. | **Anbefaling, ikke besluttet** |
 
@@ -177,7 +177,7 @@ Seks grener er slått sammen (`models`, `calibrate`, `ux`, `ffi`, `winkit`, `v2p
 Åpne funn (ikke rettet, krever produktvalg eller delte filer):
 - `Store::apply_series` beholder lagret keeper også når brukeren ikke valgte den, så øyeanalysen flytter ikke keeper i en allerede lagret serie. Forslag: egen markør for manuelt valgt keeper.
 - `set_settings` (sensitivitet) utløser ingen ny gruppering; gjelder fra neste skanning.
-- `ProtectScope::Folder` følger mappegrenser, ikke tegnprefiks; Windows-skrivemåte (`C:\bilder` mot `C:\Bilder`) er ikke case-ufølsom.
+- `ProtectScope::Folder` følger mappegrenser, ikke tegnprefiks; og skiller ikke mellom store og små bokstaver (`C:\bilder` beskytter også `C:\Bilder`).
 - `suggest_rules::validate` godtar 0 dager (konformitetsfixturen låser det; snu begge samtidig).
 - `listAlbums` mangler (SKJERMER del 9).
 - Dokumentkommentaren på `protect_flags` (`api/types.rs`, `types.ts`) bør nevne bit 16.

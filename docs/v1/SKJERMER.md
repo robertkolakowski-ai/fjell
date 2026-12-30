@@ -106,7 +106,7 @@ Skjermer og e2e kjører mot `MockBridge`; den ekte appen kjører mot kjernen. Fo
 - Kjernen: `api/fjell_v1_tests/conformance.rs` (`core_matches_conformance_fixture`) mot en ekte `Fjell` med syntetisk korpus.
 - Mocken: `desktop/src/bridge/conformance.test.ts` mot `MockBridge`.
 
-Fixturen dekker, for hver forslagstype (eksakt, visuell, serie, regel, uskarp) og for beskyttelse av bilde og mappe: merket (`SCOPE_FLAG`), `ack_required` med `protected_by_scope`, bekreftet flytting, behold uten bekreftelse, fjernet beskyttelse, «alt eller ingenting» når ett kort i runden er beskyttet, medlemsflagg i serie og beskyttet behold-kandidat, regeltreff som forsvinner og kommer tilbake, at samme bilde aldri står i flere kort, mappebeskyttelse (hele mappenavn og eksakt skrivemåte), wipe av ansiktsindeksen (personbeskyttelse blir bildebeskyttelse, ingen mister vernet) og 20 feilkoder. Endres kontrakten, endres fixturen og begge sidene i samme commit.
+Fixturen dekker, for hver forslagstype (eksakt, visuell, serie, regel, uskarp) og for beskyttelse av bilde og mappe: merket (`SCOPE_FLAG`), `ack_required` med `protected_by_scope`, bekreftet flytting, behold uten bekreftelse, fjernet beskyttelse, «alt eller ingenting» når ett kort i runden er beskyttet, medlemsflagg i serie og beskyttet behold-kandidat, regeltreff som forsvinner og kommer tilbake, at samme bilde aldri står i flere kort, mappebeskyttelse (hele mappenavn, uansett store og små bokstaver), wipe av ansiktsindeksen (personbeskyttelse blir bildebeskyttelse, ingen mister vernet) og 20 feilkoder. Endres kontrakten, endres fixturen og begge sidene i samme commit.
 
 Forskjeller konformitetstesten avdekket (kjernen vant, mocken er rettet):
 
@@ -115,7 +115,7 @@ Forskjeller konformitetstesten avdekket (kjernen vant, mocken er rettet):
 | Forhåndsvisning av tom regel | `empty_rule` | 0 treff, ingen feil (en tom regel treffer aldri alt) |
 | Forhåndsvisning av tomt mime- eller mappevilkår | `invalid_condition` | 0 treff, ingen feil |
 | Tall i vilkår (`older_than_days: 0` osv.) | `invalid_condition` for alt ≤ 0 | Tar imot heltall fra 0; avviser bare tomme tekstvilkår ved lagring |
-| Mappebeskyttelse | rent prefiks, uavhengig av store/små bokstaver | hele stikomponenter, tegn for tegn |
+| Mappebeskyttelse | rent prefiks, uavhengig av store/små bokstaver | hele stikomponenter, uavhengig av store/små bokstaver |
 
 ## 8. Det skjermen selv må fange
 

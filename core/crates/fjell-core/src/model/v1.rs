@@ -28,7 +28,7 @@ pub struct RuleId(pub u64);
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum ProtectScope {
     Asset(AssetId),
-    /// Mappeprefiks (normalisert `source_id`-prefiks). Gjelder alle bilder under mappen.
+    /// Mappesti. Gjelder alle bilder under mappen, uavhengig av store og små bokstaver (`FolderScope`).
     Folder(String),
     Album(u64),
     Person(PersonId),
@@ -65,6 +65,91 @@ impl ProtectScope {
             _ => None,
         }
     }
+}
+
+/// En beskyttet mappe, klar til å sammenlignes med stier (`asset.source_id`).
+///
+/// Hele mappenavn må stemme («arkiv» dekker ikke «arkivert»), men store og små bokstaver og `/` mot `\` spiller ingen
+/// rolle: Windows skiller ikke mellom dem, og da skal heller ikke beskyttelsen gjøre det. Der filsystemet skiller, dekker
+/// den heller for mye enn for lite.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct FolderScope {
+    target: String,
+    /// Målet uten avsluttende skilletegn, med `/` og foldede bokstaver. Tom når målet er roten («/»).
+    folded: String,
+}
+
+impl FolderScope {
+    /// `None` for tomt mål (dekker ingenting).
+    pub fn new(target: &str) -> Option<Self> {
+        if target.is_empty() {
+            return None;
+        }
+        let folded: String = target
+            .trim_end_matches(['/', '\\'])
+            .chars()
+            .flat_map(fold)
+            .collect();
+        Some(Self {
+            target: target.to_string(),
+            folded,
+        })
+    }
+
+    /// Stien slik brukeren beskyttet den.
+    pub fn target(&self) -> &str {
+        &self.target
+    }
+
+    /// Er `path` mappen selv eller noe under den? Bekreftelsesporten bruker denne.
+    pub fn covers(&self, path: &str) -> bool {
+        matches!(self.after_prefix(path), Some(None | Some('/')))
+    }
+
+    /// Som `covers`, men uten krav om hele mappenavn («arkiv» treffer også «arkivert»). Brukes der bilder bare skal
+    /// holdes utenfor tall og regelforslag, og heller for mange enn for få (V1-PLAN, beslutning 18).
+    pub fn covers_loosely(&self, path: &str) -> bool {
+        match self.after_prefix(path) {
+            Some(None | Some('/')) => true,
+            Some(_) => !self.target.ends_with(['/', '\\']),
+            None => false,
+        }
+    }
+
+    /// Første foldede tegn etter mappen (`Some(None)` når stien er selve mappen), eller `None` når stien ikke begynner
+    /// med den.
+    fn after_prefix(&self, path: &str) -> Option<Option<char>> {
+        // Rask vei uten allokering så lenge stien er ASCII; det avgjør nesten alle stier.
+        let want = self.folded.as_bytes();
+        let mut i = 0;
+        for &b in path.as_bytes().iter().take(want.len()) {
+            if !b.is_ascii() {
+                break;
+            }
+            let b = if b == b'\\' {
+                b'/'
+            } else {
+                b.to_ascii_lowercase()
+            };
+            if b != want[i] {
+                return None;
+            }
+            i += 1;
+        }
+        // Alt før `i` er ASCII i begge, så `i` er en tegngrense.
+        let mut rest = path[i..].chars().flat_map(fold);
+        self.folded[i..]
+            .chars()
+            .all(|c| rest.next() == Some(c))
+            .then(|| rest.next())
+    }
+}
+
+/// Ett tegn uten forskjell på store og små bokstaver, med `/` som eneste skilletegn. Via stor bokstav, slik Windows
+/// sammenligner filnavn, så også tegn med to små former (σ og ς) blir like.
+fn fold(c: char) -> impl Iterator<Item = char> {
+    let c = if c == '\\' { '/' } else { c };
+    c.to_uppercase().flat_map(char::to_lowercase)
 }
 
 /// Tall eller ID bak et begrunnelsesmerke. UI setter dem inn i i18n-malen.

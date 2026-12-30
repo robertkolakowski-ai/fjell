@@ -97,13 +97,25 @@
       ]
     },
     {
-      "name": "mappebeskyttelse gjelder hele mappenavn og eksakt skrivemåte (som i kjernen)",
+      "name": "mappebeskyttelse gjelder hele mappenavn (som i kjernen)",
       "kinds": ["exact_dup", "series"],
-      "scopes": ["folder_truncated", "folder_upper"],
+      "scopes": ["folder_truncated"],
       "steps": [
         { "op": "protect", "card": 0, "on": true },
         { "op": "expect_flag", "card": 0, "flagged": false },
         { "op": "decide", "cards": [0], "decision": "trash", "confirmed": [], "expect": "ok" }
+      ]
+    },
+    {
+      "name": "mappebeskyttelse gjelder uansett store og små bokstaver (som i kjernen)",
+      "kinds": ["exact_dup", "series"],
+      "scopes": ["folder_upper"],
+      "steps": [
+        { "op": "protect", "card": 0, "on": true },
+        { "op": "expect_flag", "card": 0, "flagged": true },
+        { "op": "decide", "cards": [0], "decision": "trash", "confirmed": [], "expect": { "code": "ack_required", "detail": "protected_by_scope" } },
+        { "op": "protect", "card": 0, "on": false },
+        { "op": "expect_flag", "card": 0, "flagged": false }
       ]
     },
     {

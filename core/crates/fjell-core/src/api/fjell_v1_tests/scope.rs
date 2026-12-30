@@ -65,8 +65,8 @@ fn scope_protected_cards_and_series_members_carry_scope_flag() {
     assert_eq!(SCOPE_FLAG & 0x0F, 0);
 }
 
-/// Mappebeskyttelse (V1-PLAN åpent spørsmål 5, 17 og 18): hele stikomponenter og tegn for tegn (store/små
-/// bokstaver teller), og beskyttelsen følger ikke med når filen flyttes utenfor Fjell (beslutning 21: «borte + ny»).
+/// Mappebeskyttelse (V1-PLAN åpent spørsmål 5, 17 og 18): hele stikomponenter, uavhengig av store og små
+/// bokstaver, og beskyttelsen følger ikke med når filen flyttes utenfor Fjell (beslutning 21: «borte + ny»).
 /// Testen låser dagens oppførsel så en senere endring er et bevisst valg.
 #[test]
 fn folder_protection_is_a_prefix_and_does_not_follow_a_move() {
@@ -101,10 +101,11 @@ fn folder_protection_is_a_prefix_and_does_not_follow_a_move() {
         "hele stikomponenter: «arkiv» beskytter ikke søskenmappen «arkivert»"
     );
     assert!(!protected(id_of("annet/c.jpg")));
-    // Skrivemåten må være eksakt (kjent svakhet på Windows, se V1-PLAN): «ARKIV» beskytter ikke «arkiv/».
+    // Windows skiller ikke mellom store og små bokstaver, så «ARKIV» beskytter også «arkiv/», men fortsatt ikke «arkivert/».
     f.unprotect(ProtectScope::Folder("arkiv".into())).unwrap();
     f.protect_set(ProtectScope::Folder("ARKIV".into())).unwrap();
-    assert!(!protected(id_of("arkiv/a.jpg")));
+    assert!(protected(id_of("arkiv/a.jpg")));
+    assert!(!protected(id_of("arkivert/b.jpg")));
     f.unprotect(ProtectScope::Folder("ARKIV".into())).unwrap();
     f.protect_set(ProtectScope::Folder("arkiv".into())).unwrap();
     assert!(protected(id_of("arkiv/a.jpg")));

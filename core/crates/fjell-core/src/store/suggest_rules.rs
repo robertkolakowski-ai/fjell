@@ -249,11 +249,7 @@ impl Store {
             ),
         )?);
         let mut protected = IdCursor::new(protected);
-        let folders: Vec<String> = {
-            let mut st = c.prepare("SELECT target FROM protection WHERE scope = 'folder'")?;
-            let rows = st.query_map([], |r| r.get(0))?;
-            rows.collect::<Result<_, _>>()?
-        };
+        let folders = self.protected_folders()?;
         text |= !folders.is_empty();
         let mut shot = IdCursor::new(if screenshot {
             let mut v = id_list(
@@ -318,7 +314,7 @@ impl Store {
             let id: i64 = r.get(0)?;
             let source_id = r.get_ref(4)?.as_str().map_err(rusqlite::Error::from)?;
             if (!protected.is_empty() && protected.has(id))
-                || folders.iter().any(|p| source_id.starts_with(p.as_str()))
+                || folders.iter().any(|f| f.covers_loosely(source_id))
             {
                 continue;
             }
