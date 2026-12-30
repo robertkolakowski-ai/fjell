@@ -83,7 +83,7 @@ Nye eller bekreftet for V1:
 - **Terskler er ikke kalibrert mot ekte bilder.** Standardene er uendret; anbefalingen High `blur_scale` 1,3 til 1,1 er ikke tatt inn.
 - **Manuelt valgt beste i en serie** blir liggende; en senere øyeanalyse flytter det ikke (`apply_series` beholder lagret keeper).
 - **Endret følsomhet** gir ny gruppering først ved neste skanning; endring av visuell følsomhet bygger klyngeindeksen på nytt (engangskostnad).
-- **Mappebeskyttelse** følger hele stikomponenter, ikke tegn, og er ikke uavhengig av store/små bokstaver på Windows (`C:\bilder` beskytter ikke `C:\Bilder`): under-beskyttelse. Flyttes et bilde utenfor Fjell, ses det som «borte + ny» og er ubeskyttet. To mappebeskyttelser (keeper-regel `ProtectFolder` og `protection.folder`) lever side om side.
+- **Mappebeskyttelse** følger hele stikomponenter, ikke tegn, og er uavhengig av store/små bokstaver (`C:\bilder` beskytter også `C:\Bilder`). Flyttes et bilde utenfor Fjell, ses det som «borte + ny» og er ubeskyttet. To mappebeskyttelser (keeper-regel `ProtectFolder` og `protection.folder`) lever side om side.
 - **Regler:** `InFolder` er rent prefiks (over-beskyttende, trygg retning); «0 dager» godtas av kjernen; `listAlbums` mangler, så «i album» bør skjules i regelbyggeren i den ekte appen.
 - **Bilder uten ansikter analyseres på nytt** ved hver kjøring med indeksen på (ingen `face_scan`-markør); må løses før en ekte modell.
 - **«Tømt» i stedet for «frigjort»:** kjernen vet ikke om «Tøm» gikk til Windows Papirkurv eller var permanent, så Hjem viser «Tømt».

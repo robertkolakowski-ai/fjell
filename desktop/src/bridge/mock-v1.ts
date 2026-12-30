@@ -144,16 +144,17 @@ export function normalizeScope(s: Scope): Scope {
 export const scopeKey = (s: Scope): string => `${s.scope}:${s.scope === "folder" ? normPath(s.target) : s.target}`;
 
 /**
- * Mappebeskyttelse som i kjernen (`EFFECTIVE_SQL`): hele stikomponenter, ikke rent prefiks («Fer» beskytter ikke «Ferie»),
- * og tegn for tegn (case-sensitivt; V1-PLAN åpent spørsmål 17 og 18). Bildet selv matcher også når stien er identisk.
+ * Mappebeskyttelse som i kjernen (`FolderScope`): hele stikomponenter, ikke rent prefiks («Fer» beskytter ikke «Ferie»),
+ * og uavhengig av store og små bokstaver, som i Windows. Bildet selv matcher også når stien er identisk.
  */
 export function folderMatches(library: string, asset: number, prefix: string): boolean {
-  const path = assetPath(library, asset);
-  const p = normPath(prefix);
+  const fold = (x: string): string => x.replace(/\\/g, "/").toUpperCase().toLowerCase();
+  const path = fold(assetPath(library, asset));
+  const p = fold(normPath(prefix));
   if (p === "") return false;
   if (path === p) return true;
   if (!path.startsWith(p)) return false;
-  return /[\\/]$/.test(p) || /[\\/]/.test(path.charAt(p.length));
+  return p.endsWith("/") || path.charAt(p.length) === "/";
 }
 
 // ---- Terskler (V1-PLAN del 7: sensitivitet flytter startverdiene) ----

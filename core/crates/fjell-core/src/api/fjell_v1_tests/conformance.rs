@@ -296,7 +296,7 @@ impl Env {
             "folder" => dir,
             // Ikke hele mappenavnet: beskytter ikke (hele stikomponenter).
             "folder_truncated" => dir[..dir.len() - 1].to_string(),
-            // Annen skrivemåte: beskytter ikke (tegn for tegn, som i kjernen).
+            // Annen skrivemåte: beskytter (Windows skiller ikke mellom store og små bokstaver).
             "folder_upper" => dir.to_uppercase(),
             s => panic!("ukjent omfang {s}"),
         })

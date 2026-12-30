@@ -123,6 +123,43 @@ fn windows_separators_work_in_folder_scope() {
 }
 
 #[test]
+fn folder_scope_ignores_letter_case_and_separator() {
+    let s = store_with(&[
+        "C:\\Bilder\\ÅRSFEST Ærlig\\x.jpg",
+        "c:/bilder/årsfest ærlig/under/y.jpg",
+        "C:\\Bilder\\Årsfest Ærlig 2\\z.jpg",
+        "C:\\Bilder\\Arsfest Ærlig\\w.jpg",
+    ]);
+    set(&s, &folder("c:\\BILDER\\årsfest ærlig"), 1).unwrap();
+    let eff = effective(&s, &[a(1), a(2), a(3), a(4)]).unwrap();
+    assert_eq!(eff.ids(), vec![a(1), a(2)]);
+    // Omfanget vises slik brukeren skrev det.
+    assert_eq!(eff.scopes(a(1)), &[folder("c:\\BILDER\\årsfest ærlig")]);
+    // Dashboardet teller minst de samme (rent prefiks, med vilje litt for mange: «Årsfest Ærlig 2»).
+    let mut dash: Vec<i64> = s.dash_protected_ids().unwrap().into_iter().collect();
+    dash.sort_unstable();
+    assert_eq!(dash, vec![1, 2, 3]);
+}
+
+#[test]
+fn folder_scope_never_covers_less_than_an_exact_prefix() {
+    use crate::model::FolderScope;
+    let covers = |t: &str, p: &str| FolderScope::new(t).unwrap().covers(p);
+    assert!(FolderScope::new("").is_none());
+    assert!(covers("/", "/home/a.jpg"));
+    assert!(covers("C:\\", "c:\\a.jpg"));
+    assert!(covers("a/b//", "A\\B/c.jpg"));
+    assert!(covers("ΟΔΟΣ", "οδος/a.jpg") && covers("οδοσ", "οδος/a.jpg"));
+    assert!(covers("Straße", "STRASSE/a.jpg"));
+    assert!(!covers("Straß", "strasse/a.jpg"));
+    assert!(!covers("mappe/lang", "mappe"));
+    let loose = |t: &str, p: &str| FolderScope::new(t).unwrap().covers_loosely(p);
+    assert!(loose("arkiv", "ARKIVERT/a.jpg") && !covers("arkiv", "ARKIVERT/a.jpg"));
+    assert!(!loose("arkiv/", "arkivert/a.jpg") && loose("arkiv/", "Arkiv/a.jpg"));
+    assert!(!covers("blå", "bla/a.jpg") && !covers("bla", "blå/a.jpg"));
+}
+
+#[test]
 fn album_scope_covers_members() {
     let s = store_with(&["a", "b", "c"]);
     s.conn()

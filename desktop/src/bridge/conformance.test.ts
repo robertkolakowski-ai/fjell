@@ -65,7 +65,7 @@ class Env {
     if (this.scope === "asset") return { scope: "asset", target: String(a) };
     const p = assetPath(LIBRARY, a);
     const dir = p.slice(0, p.lastIndexOf("\\"));
-    // Samme varianter som Rust-siden: hele mappenavnet, avkortet (beskytter ikke), annen skrivemåte (beskytter ikke).
+    // Samme varianter som Rust-siden: hele mappenavnet, avkortet (beskytter ikke), annen skrivemåte (beskytter).
     const target = this.scope === "folder_truncated" ? dir.slice(0, -1) : this.scope === "folder_upper" ? dir.toUpperCase() : dir;
     return { scope: "folder", target };
   }

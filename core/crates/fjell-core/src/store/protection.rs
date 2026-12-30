@@ -5,17 +5,19 @@
 //! Grensesnitt:
 //! - `Store::protection_count`, `protection_add` (idempotent), `protection_restore` (angre av fjerning,
 //!   bevarer opprinnelig tidspunkt), `protection_remove`, `protection_list`, `protection_target_exists`.
-//! - `Store::protected_by_scope(ids)`: effektiv beskyttelse for en mengde bilder, ett kall via `json_each`
-//!   (ingen variabelgrense). Dekker enkeltbilde, mappe (prefiks på `source_id`, på mappegrense),
+//! - `Store::protected_by_scope(ids)`: effektiv beskyttelse for en mengde bilder via `json_each`
+//!   (ingen variabelgrense). Dekker enkeltbilde, mappe (hele mappenavn, uavhengig av store og små bokstaver),
 //!   album og person (inkludert personer slått sammen inn i den beskyttede).
+//! - `Store::protected_folders`: de beskyttede mappene, klare til å sammenlignes med stier.
 //!
 //! Å fjerne en beskyttelse er konfigurasjon, ikke sletting av bilder, og kan angres (`protection_restore`).
 
 use super::{Store, StoreError};
-use crate::model::{AssetId, ProtectScope};
+use crate::model::{AssetId, FolderScope, ProtectScope};
 use rusqlite::params;
 
-/// Effektiv beskyttelse: (bilde, omfangskode, mål) for hvert omfang som dekker bildet.
+/// Effektiv beskyttelse uten mapper: (bilde, omfangskode, mål) for hvert omfang som dekker bildet.
+/// Mapper sammenlignes i Rust (`FolderScope`): SQLite kan bare gjøre A-Z om til små bokstaver, ikke Æ, Ø og Å.
 const EFFECTIVE_SQL: &str = "\
 WITH RECURSIVE tree(root, id) AS ( \
     SELECT target, CAST(target AS INTEGER) FROM protection WHERE scope = 'person' \
@@ -28,15 +30,6 @@ UNION ALL \
 SELECT j.value, 'album', p.target FROM json_each(?1) j \
     JOIN asset_album aa ON aa.asset_id = j.value \
     JOIN protection p ON p.scope = 'album' AND p.target = CAST(aa.album_id AS TEXT) \
-UNION ALL \
-SELECT j.value, 'folder', p.target FROM json_each(?1) j \
-    JOIN asset a ON a.id = j.value \
-    JOIN protection p ON p.scope = 'folder' AND p.target <> '' AND ( \
-        a.source_id = p.target OR ( \
-            substr(a.source_id, 1, length(p.target)) = p.target AND ( \
-                substr(p.target, -1) IN ('/', char(92)) \
-                OR substr(a.source_id, length(p.target) + 1, 1) IN ('/', char(92)) \
-            ))) \
 UNION ALL \
 SELECT j.value, 'person', tree.root FROM json_each(?1) j \
     JOIN face_embedding f ON f.asset_id = j.value \
@@ -133,6 +126,19 @@ impl Store {
         Ok(st.exists([id as i64])?)
     }
 
+    /// De beskyttede mappene, klare til å sammenlignes med `source_id`.
+    pub(crate) fn protected_folders(&self) -> Result<Vec<FolderScope>, StoreError> {
+        let mut st = self
+            .conn
+            .prepare_cached("SELECT target FROM protection WHERE scope = 'folder'")?;
+        let rows = st.query_map([], |r| r.get::<_, String>(0))?;
+        let mut out = Vec::new();
+        for target in rows {
+            out.extend(FolderScope::new(&target?));
+        }
+        Ok(out)
+    }
+
     /// Effektiv beskyttelse for `ids`: (bilde, omfang som beskytter), sortert på bilde og omfang.
     /// Et bilde kan stå med flere omfang. Bilder uten beskyttelse er ikke med.
     pub fn protected_by_scope(
@@ -155,6 +161,23 @@ impl Store {
             let (id, scope, target) = row?;
             if let Some(s) = ProtectScope::from_parts(&scope, &target) {
                 out.push((AssetId(id as u64), s));
+            }
+        }
+        let folders = self.protected_folders()?;
+        if !folders.is_empty() {
+            let mut st = self.conn.prepare_cached(
+                "SELECT a.id, a.source_id FROM json_each(?1) j CROSS JOIN asset a ON a.id = j.value",
+            )?;
+            let mut rows = st.query([ids_json(ids)])?;
+            while let Some(r) = rows.next()? {
+                let id: i64 = r.get(0)?;
+                let path = r.get_ref(1)?.as_str().map_err(rusqlite::Error::from)?;
+                for f in folders.iter().filter(|f| f.covers(path)) {
+                    out.push((
+                        AssetId(id as u64),
+                        ProtectScope::Folder(f.target().to_string()),
+                    ));
+                }
             }
         }
         out.sort();

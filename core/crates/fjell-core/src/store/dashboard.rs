@@ -16,21 +16,20 @@
 //! - `dash_progress`: avgjorte og totale forslag.
 //!
 //! Beskyttelse: et bilde regnes som beskyttet hvis `protect_flags <> 0`, eller det finnes en `protection`-rad
-//! for bildet, for et mappeprefiks av `source_id`, for et album bildet er med i, eller for en person (inkl.
+//! for bildet, for en mappe bildet ligger i (eller et mappenavn som begynner likt, `FolderScope::covers_loosely`), for et album bildet er med i, eller for en person (inkl.
 //! sammenslåtte personer) med ansikt i bildet. Dette er bevisst konservativt: heller for mye enn for lite
 //! beskyttet. Ansiktsbeskyttelse som henger etter «Slett ansiktsindeks» har ingen embeddings å treffe.
 //!
 //! Ytelse (budsjett i `dashboard/tests.rs`): de beskyttede bilde-ID-ene bygges fra indeksene i `protection`,
-//! `asset_album`, `face_embedding` og `asset.source_id` (arbeid proporsjonalt med det som er beskyttet, ikke med
-//! biblioteket). Resten av biblioteket sjekkes med ett `IN`-oppslag per rad.
+//! `asset_album` og `face_embedding` (arbeid proporsjonalt med det som er beskyttet, ikke med biblioteket). Er minst
+//! én mappe beskyttet, leses i tillegg alle stiene fra `source_id`-indeksen, fordi skrivemåten kan variere. Resten av biblioteket sjekkes med ett `IN`-oppslag per rad.
 
 use super::{Store, StoreError};
 use crate::model::SuggestionKind;
 use std::collections::{HashMap, HashSet};
 
 /// Beskyttede bilde-ID-er (`prot_ids`), bygget fra indeksene. `pp` er beskyttede personer, inkludert alle som er
-/// slått sammen inn i en beskyttet person (rekursivt). Mappeprefiks bruker områdesøk på `source_id`-indeksen
-/// (alle strenger med prefikset er mindre enn prefikset + U+10FFFF); `substr`-sjekken gjør treffet nøyaktig.
+/// slått sammen inn i en beskyttet person (rekursivt). Mapper legges til i Rust (`dash_protected_ids`).
 const PROT_CTE: &str = "WITH RECURSIVE \
      pp(id) AS MATERIALIZED ( \
        SELECT CAST(target AS INTEGER) FROM protection WHERE scope = 'person' \
@@ -39,11 +38,7 @@ const PROT_CTE: &str = "WITH RECURSIVE \
        SELECT CAST(target AS INTEGER) FROM protection WHERE scope = 'asset' \
        UNION ALL SELECT aa.asset_id FROM protection p JOIN asset_album aa ON aa.album_id = CAST(p.target AS INTEGER) \
              WHERE p.scope = 'album' \
-       UNION ALL SELECT f.asset_id FROM face_embedding f WHERE f.person_id IN (SELECT id FROM pp) \
-       UNION ALL SELECT a2.id FROM protection p JOIN asset a2 \
-             ON a2.source_id >= p.target AND a2.source_id < p.target || char(1114111) \
-            AND substr(a2.source_id, 1, length(p.target)) = p.target \
-             WHERE p.scope = 'folder') ";
+       UNION ALL SELECT f.asset_id FROM face_embedding f WHERE f.person_id IN (SELECT id FROM pp)) ";
 
 /// Total rekkefølge på forslagstyper (lavest vinner), slik at hvert bilde havner under én type.
 const RANKED: [SuggestionKind; 6] = [
@@ -126,7 +121,7 @@ impl Store {
     }
 
     /// ID-ene til alle beskyttede bilder (alle tilstander) via `protection`: enkeltbilde, album, person (inkl.
-    /// sammenslåtte) og mappeprefiks. Bilder med `protect_flags <> 0` er ikke med; de leses fra `asset`.
+    /// sammenslåtte) og mappe. Bilder med `protect_flags <> 0` er ikke med; de leses fra `asset`.
     pub fn dash_protected_ids(&self) -> Result<HashSet<i64>, StoreError> {
         let sql = format!("{PROT_CTE}SELECT id FROM prot_ids");
         let mut st = self.conn.prepare_cached(&sql)?;
@@ -134,6 +129,19 @@ impl Store {
         let mut out = HashSet::new();
         while let Some(r) = rows.next()? {
             out.insert(r.get(0)?);
+        }
+        let folders = self.protected_folders()?;
+        if !folders.is_empty() {
+            let mut st = self
+                .conn
+                .prepare_cached("SELECT id, source_id FROM asset")?;
+            let mut rows = st.query([])?;
+            while let Some(r) = rows.next()? {
+                let path = r.get_ref(1)?.as_str().map_err(rusqlite::Error::from)?;
+                if folders.iter().any(|f| f.covers_loosely(path)) {
+                    out.insert(r.get(0)?);
+                }
+            }
         }
         Ok(out)
     }
