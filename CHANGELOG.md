@@ -9,6 +9,7 @@ Utgivelsesworkflowen (`.github/workflows/release.yml`) henter utdraget til GitHu
 Status per 2026-12-05 (agentgraf, runde 1): alt som kan kjøres i miljøet er målt grønt; Windows-verifisering og ekte kalibrering kjøres når eksterne ressurser er tilgjengelige. Se `docs/agent-graph/status.md`.
 
 ### Endret
+- **Internt: oppdateringstesten på Windows finner Innstillinger igjen.** Testen lette etter én overskrift som heter «Oppdateringer», men skjermen har to etter ombyggingen. Appen er uendret.
 - **Varmere mørkt tema.** Mørke flater går fra kald blågrå til varm brungrå, i samme familie som det lyse temaet. Teksten oppfyller fortsatt kravene til kontrast, og flaten bak bilder er fortsatt nøytral.
 - **Sorter søketreff.** Over treffene i Søk velger du nyeste, eldste eller største først. Valget blir stående når du nullstiller søket.
 - **Tilbakelenkene er lettere å treffe.** Trykkflaten øverst på hver skjerm er like høy som en knapp.
