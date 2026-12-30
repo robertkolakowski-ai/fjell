@@ -59,7 +59,8 @@ test.describe("oppdatering via appen", () => {
     // Førstegangs-onboarding kan sende oss tilbake til Hjem like etter oppstart; prøv på nytt.
     for (let i = 0; i < 6; i++) {
       await page.evaluate(() => { location.hash = "#/settings"; });
-      try { await page.getByRole("heading", { level: 2, name: T.heading }).waitFor({ timeout: 3000 }); return; } catch { /* prøv igjen */ }
+      // Regionen, ikke overskriften: gruppen og kortet i Innstillinger heter begge «Oppdateringer» (samme lokator som e2e/update.spec.ts).
+      try { await page.getByRole("region", { name: T.heading }).waitFor({ timeout: 3000 }); return; } catch { /* prøv igjen */ }
     }
     throw new Error("Fant ikke Innstillinger med oppdateringsseksjon.");
   }
